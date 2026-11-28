@@ -9,5 +9,6 @@ data class AssembleWordConfig(
     val colorSyllables: Boolean = true,
     val firstStepVowelsOnly: Boolean = false,
     val emojiHints: Boolean = false,
-    val addAnswerSheet: Boolean = true
+    val addAnswerSheet: Boolean = true,
+    val wordCount: Int = 7
 )
