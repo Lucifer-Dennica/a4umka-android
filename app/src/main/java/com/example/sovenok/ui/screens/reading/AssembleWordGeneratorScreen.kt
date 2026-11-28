@@ -149,12 +149,12 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.firstStepVowelsOnly, onCheckedChange = { config = config.copy(firstStepVowelsOnly = it) })
-                            Text("Только гласные первой ступени", fontSize = 14.sp)
+                            Text("Только гласные первой ступени (А О У Ы И)", fontSize = 14.sp)
                         }
                         if (config.taskType == AssembleTaskType.CONNECT) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = config.emojiHints, onCheckedChange = { config = config.copy(emojiHints = it) })
-                                Text("Эмодзи-подсказки (в центре)", fontSize = 14.sp)
+                                Text("Эмодзи-подсказки", fontSize = 14.sp)
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
