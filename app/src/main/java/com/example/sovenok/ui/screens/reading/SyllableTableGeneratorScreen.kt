@@ -178,6 +178,29 @@ fun SyllableTableGeneratorScreen(onBack: () -> Unit) {
                                 Text("Со стечением — СТА ТРА КРО")
                             }
                         }
+                        // Конечная буква — только для закрытых слогов
+                        if (config.syllableType == SyllableType.CLOSED) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            var suffixExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = suffixExpanded, onExpandedChange = { suffixExpanded = it }) {
+                                OutlinedTextField(
+                                    value = config.closedSuffix,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Конечная буква") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = suffixExpanded) },
+                                    modifier = Modifier.menuAnchor().width(180.dp)
+                                )
+                                ExposedDropdownMenu(expanded = suffixExpanded, onDismissRequest = { suffixExpanded = false }) {
+                                    SyllableTableData.allConsonants.forEach { letter ->
+                                        DropdownMenuItem(
+                                            text = { Text(letter) },
+                                            onClick = { config = config.copy(closedSuffix = letter); suffixExpanded = false }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
