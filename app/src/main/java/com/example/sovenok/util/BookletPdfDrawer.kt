@@ -78,14 +78,17 @@ object BookletPdfDrawer {
             canvas.drawLine(cellW, cellH, cellW * 3, cellH, cutPaint)
         }
 
-        drawCell(canvas, pages[7], config, 0, 0, cellW, cellH, mainColor, lineColor, false, context, 8)
-        drawCell(canvas, pages[0], config, 1, 0, cellW, cellH, mainColor, lineColor, false, context, 1)
-        drawCell(canvas, pages[3], config, 2, 0, cellW, cellH, mainColor, lineColor, false, context, 4)
-        drawCell(canvas, pages[4], config, 3, 0, cellW, cellH, mainColor, lineColor, false, context, 5)
-        drawCell(canvas, pages[6], config, 0, 1, cellW, cellH, mainColor, lineColor, true, context, 7)
-        drawCell(canvas, pages[1], config, 1, 1, cellW, cellH, mainColor, lineColor, true, context, 2)
-        drawCell(canvas, pages[2], config, 2, 1, cellW, cellH, mainColor, lineColor, true, context, 3)
-        drawCell(canvas, pages[5], config, 3, 1, cellW, cellH, mainColor, lineColor, true, context, 6)
+        fun safePage(index: Int): PageContent =
+            if (index < pages.size) pages[index] else pages.last()
+
+        drawCell(canvas, safePage(7), config, 0, 0, cellW, cellH, mainColor, lineColor, false, context, 8)
+        drawCell(canvas, safePage(0), config, 1, 0, cellW, cellH, mainColor, lineColor, false, context, 1)
+        drawCell(canvas, safePage(3), config, 2, 0, cellW, cellH, mainColor, lineColor, false, context, 4)
+        drawCell(canvas, safePage(4), config, 3, 0, cellW, cellH, mainColor, lineColor, false, context, 5)
+        drawCell(canvas, safePage(6), config, 0, 1, cellW, cellH, mainColor, lineColor, true, context, 7)
+        drawCell(canvas, safePage(1), config, 1, 1, cellW, cellH, mainColor, lineColor, true, context, 2)
+        drawCell(canvas, safePage(2), config, 2, 1, cellW, cellH, mainColor, lineColor, true, context, 3)
+        drawCell(canvas, safePage(5), config, 3, 1, cellW, cellH, mainColor, lineColor, true, context, 6)
 
         val cutLineY = gridHeight + 5f
         val cutLinePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1f; style = Paint.Style.STROKE; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
