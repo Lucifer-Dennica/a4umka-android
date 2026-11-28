@@ -53,7 +53,7 @@ object AssembleWordData {
 
     private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'и')
 
-    fun getWordsForTask(config: AssembleWordConfig, count: Int = 7): List<WordItem> {
+    fun getWordsForTask(config: AssembleWordConfig, count: Int = config.wordCount): List<WordItem> {
         var filtered = allWords.filter { 
             when (config.difficulty) {
                 AssembleDifficulty.EASY -> it.difficulty == AssembleDifficulty.EASY
