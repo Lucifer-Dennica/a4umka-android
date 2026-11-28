@@ -4,12 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.*
-import kotlin.random.Random
+import kotlin.math.ceil
 
 object AssembleWordPdfDrawer {
     const val PAGE_WIDTH = 595f
@@ -83,9 +84,31 @@ object AssembleWordPdfDrawer {
         return total
     }
 
+    // Сколько слов влезает на лист в режиме "по картинке" (с переносом слогов по 3 в ряд)
+    private fun fitPictureWords(words: List<WordItem>): List<WordItem> {
+        val boxH = 45f
+        val rowGap = 16f
+        val groupGap = 34f
+        val startY = 160f
+        val bottomLimit = PAGE_HEIGHT - 50f
+        var y = startY
+        val result = mutableListOf<WordItem>()
+        for (w in words) {
+            val rows = ceil(w.syllables.size / 3f).toInt()
+            val h = rows * boxH + (rows - 1) * rowGap
+            if (y + h > bottomLimit) break
+            result.add(w)
+            y += h + groupGap
+        }
+        return result
+    }
+
     private fun drawMainPage(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
+
+        // В режиме картинок подрезаем список слов, чтобы всё влезло на лист
+        val displayWords = if (config.taskType == AssembleTaskType.PICTURE) fitPictureWords(words) else words
 
         val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
@@ -96,7 +119,7 @@ object AssembleWordPdfDrawer {
         canvas.drawText("Дата:", margin + 8f, 39f, headerPaint)
         canvas.drawLine(margin + 42f, 38f, margin + 100f, 38f, linePaint)
 
-        val countStr = "Слов: ${words.size}"
+        val countStr = "Слов: ${displayWords.size}"
         val countWidth = headerPaint.measureText(countStr)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipFillPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipBorderPaint)
@@ -115,15 +138,15 @@ object AssembleWordPdfDrawer {
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         val subtitle = when (config.taskType) {
             AssembleTaskType.CONNECT -> "проведи линии от слога к слогу — получатся слова"
-            AssembleTaskType.PICTURE -> "посмотри на картинку и впиши слоги в клеточки"
+            AssembleTaskType.PICTURE -> "посмотри на картинку, расставь слоги и впиши слово в клеточки"
             AssembleTaskType.CARDS -> "вырежи карточки и собери из них слова"
         }
         canvas.drawText(subtitle, PAGE_WIDTH / 2f, 110f, subtitlePaint)
 
         when (config.taskType) {
-            AssembleTaskType.CONNECT -> drawConnectTask(canvas, config, words)
-            AssembleTaskType.PICTURE -> drawPictureTask(canvas, config, words)
-            AssembleTaskType.CARDS -> drawCardsTask(canvas, config, words)
+            AssembleTaskType.CONNECT -> drawConnectTask(canvas, config, displayWords)
+            AssembleTaskType.PICTURE -> drawPictureTask(canvas, config, displayWords)
+            AssembleTaskType.CARDS -> drawCardsTask(canvas, config, displayWords)
         }
     }
 
@@ -131,24 +154,22 @@ object AssembleWordPdfDrawer {
         val startY = 170f
         val rowHeight = 75f
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; typeface = Typeface.DEFAULT_BOLD }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 18f }
         val boxBorderPaint = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
         val dotPaint = Paint().apply { color = Color.parseColor("#8B7355"); style = Paint.Style.FILL }
 
-        val boxW = 70f
-        val boxH = 45f
-        val colGap = 60f // расстояние между центрами колонок минус boxW
-
-        // Определяем максимальное количество слогов среди слов
         val maxSyllables = words.maxOfOrNull { it.syllables.size } ?: 2
+        // Для 4 колонок рамки чуть уже, чтобы эмодзи слева влез
+        val boxW = if (maxSyllables >= 4) 64f else 70f
+        val colGap = if (maxSyllables >= 4) 40f else 60f
+        val boxH = 45f
 
-        // Вычисляем позиции центров колонок
         val totalWidth = maxSyllables * boxW + (maxSyllables - 1) * colGap
         val startX = (PAGE_WIDTH - totalWidth) / 2f
         val colCenters = (0 until maxSyllables).map { i ->
             startX + i * (boxW + colGap) + boxW / 2f
         }
 
-        // Собираем колонки: для каждой позиции слога — список слогов всех слов
         val columns = (0 until maxSyllables).map { colIdx ->
             words.map { word ->
                 if (colIdx < word.syllables.size) word.syllables[colIdx].uppercase() else ""
@@ -162,20 +183,24 @@ object AssembleWordPdfDrawer {
         for (rowIdx in words.indices) {
             val y = startY + rowIdx * rowHeight
 
-            // Рисуем точки между колонками (по две точки между каждой парой)
+            // ★ Эмодзи-подсказка слева от строки
+            if (config.emojiHints) {
+                canvas.drawText(words[rowIdx].emoji, 18f, y + boxH / 2f + 6f, emojiPaint)
+            }
+
+            // Точки между колонками
             for (c in 0 until maxSyllables - 1) {
                 val midX = (colCenters[c] + colCenters[c + 1]) / 2f
                 canvas.drawCircle(midX - 15f, y + boxH / 2f, 3f, dotPaint)
                 canvas.drawCircle(midX + 15f, y + boxH / 2f, 3f, dotPaint)
             }
 
-            // Рисуем слоги в каждой колонке
             for (c in 0 until maxSyllables) {
                 val cx = colCenters[c]
                 val syl = columns[c][rowIdx]
                 if (syl.isNotEmpty()) {
-                    val lRect = RectF(cx - boxW / 2f, y, cx + boxW / 2f, y + boxH)
-                    canvas.drawRoundRect(lRect, 6f, 6f, boxBorderPaint)
+                    val rect = RectF(cx - boxW / 2f, y, cx + boxW / 2f, y + boxH)
+                    canvas.drawRoundRect(rect, 6f, 6f, boxBorderPaint)
                     val sylWidth = measureColoredSyllable(syl, 22f, textPaint, config.colorSyllables)
                     drawColoredSyllable(canvas, cx - sylWidth / 2f, y + boxH / 2f + 7f, syl, 22f, textPaint, config.colorSyllables)
                 }
@@ -186,31 +211,59 @@ object AssembleWordPdfDrawer {
     private fun drawPictureTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
         val startY = 160f
-        val rowHeight = 90f
-        val emojiPaint = Paint().apply { textSize = 36f }
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val boxPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
-        for (i in words.indices) {
-            if (i >= 7) break
-            val word = words[i]
-            val y = startY + i * rowHeight
-            canvas.drawText(word.emoji, margin, y, emojiPaint)
-            val shuffled = word.syllables.shuffled()
-            var xOffset = margin + 50f
-            for (syl in shuffled) {
-                val sylText = syl.uppercase()
-                val w = textPaint.measureText(sylText) + 20f
-                val rect = RectF(xOffset, y - 25f, xOffset + w, y + 15f)
-                canvas.drawRoundRect(rect, 5f, 5f, boxPaint)
-                drawColoredSyllable(canvas, xOffset + 10f, y, sylText, 20f, textPaint, config.colorSyllables)
-                xOffset += w + 10f
+        val boxW = 70f
+        val boxH = 45f
+        val boxGap = 14f
+        val rowGap = 16f
+        val groupGap = 34f
+        val cellSize = 34f
+        val cellGap = 8f
+
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; typeface = Typeface.DEFAULT_BOLD }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 20f }
+        val boxBorderPaint = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.DKGRAY }
+        val dashPaint = Paint().apply {
+            isAntiAlias = true; color = Color.parseColor("#A9BFA9"); style = Paint.Style.STROKE; strokeWidth = 1.2f
+            pathEffect = DashPathEffect(floatArrayOf(5f, 4f), 0f)
+        }
+
+        var groupTop = startY
+        for (word in words) {
+            val syls = word.syllables.map { it.uppercase() }
+            val n = syls.size
+            val rows = ceil(n / 3f).toInt()
+            val groupH = rows * boxH + (rows - 1) * rowGap
+            val blockLeft = margin + 55f
+
+            // Эмодзи — вертикально по центру группы
+            canvas.drawText(word.emoji, margin + 12f, groupTop + groupH / 2f + 7f, emojiPaint)
+
+            // Слоги вразброс, перенос по 3 в ряд
+            val shuffled = syls.shuffled()
+            for (i in shuffled.indices) {
+                val r = i / 3
+                val c = i % 3
+                val x = blockLeft + c * (boxW + boxGap)
+                val y = groupTop + r * (boxH + rowGap)
+                canvas.drawRoundRect(RectF(x, y, x + boxW, y + boxH), 6f, 6f, boxBorderPaint)
+                val sylWidth = measureColoredSyllable(shuffled[i], 22f, textPaint, config.colorSyllables)
+                drawColoredSyllable(canvas, x + boxW / 2f - sylWidth / 2f, y + boxH / 2f + 7f, shuffled[i], 22f, textPaint, config.colorSyllables)
             }
-            xOffset += 20f
-            for (j in word.syllables.indices) {
-                val cellRect = RectF(xOffset, y - 25f, xOffset + 30f, y + 15f)
-                canvas.drawRect(cellRect, boxPaint)
-                xOffset += 35f
+
+            // Стрелка + пунктирные клеточки — по вертикали центру группы
+            val midY = groupTop + groupH / 2f + 6f
+            val arrowX = blockLeft + minOf(n, 3) * (boxW + boxGap) + 12f
+            canvas.drawText("→", arrowX, midY, arrowPaint)
+
+            var cx = arrowX + 26f
+            val cellTop = groupTop + (groupH - cellSize) / 2f
+            for (j in 0 until n) {
+                canvas.drawRoundRect(RectF(cx, cellTop, cx + cellSize, cellTop + cellSize), 3f, 3f, dashPaint)
+                cx += cellSize + cellGap
             }
+
+            groupTop += groupH + groupGap
         }
     }
 
@@ -248,13 +301,29 @@ object AssembleWordPdfDrawer {
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText("слова, которые должны получиться", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f }
-        val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.DKGRAY }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 24f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f; textAlign = Paint.Align.CENTER }
+        val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 24f; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
 
         val startY = 180f
         val rowHeight = 80f
+        val gap = 18f
+
+        // ★ Колонки выравниваются по самым широким элементам
+        val emojiColW = 28f
+        val maxSylW = words.maxOf {
+            measureColoredSyllable(it.syllables.joinToString("-").uppercase(), 20f, sylPaint, config.colorSyllables)
+        }
+        val maxWordW = words.maxOf { wordPaint.measureText(it.word.uppercase()) }
+        val arrowW = arrowPaint.measureText("→")
+
+        val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
+        val startX = (PAGE_WIDTH - totalW) / 2f
+
+        val sylColX = startX + emojiColW + gap
+        val arrowX = sylColX + maxSylW + gap
+        val wordColX = arrowX + arrowW + gap
 
         for (i in words.indices) {
             val word = words[i]
@@ -262,30 +331,10 @@ object AssembleWordPdfDrawer {
             val fullWord = word.syllables.joinToString("-").uppercase()
             val joined = word.word.uppercase()
 
-            // Измеряем ширины всех элементов
-            val emojiW = emojiPaint.measureText(word.emoji)
-            val sylW = measureColoredSyllable(fullWord, 20f, sylPaint, config.colorSyllables)
-            val arrowW = arrowPaint.measureText("→")
-            val wordW = wordPaint.measureText(joined)
-            val gap = 24f
-
-            val totalW = emojiW + gap + sylW + gap + arrowW + gap + wordW
-            var x = (PAGE_WIDTH - totalW) / 2f
-
-            // Эмодзи (по центру своей области)
-            canvas.drawText(word.emoji, x + emojiW / 2f, y + 8f, emojiPaint)
-            x += emojiW + gap
-
-            // Слоги цветные (рисуем от x вправо)
-            drawColoredSyllable(canvas, x, y + 8f, fullWord, 20f, sylPaint, config.colorSyllables)
-            x += sylW + gap
-
-            // Стрелка (по центру своей области)
-            canvas.drawText("→", x + arrowW / 2f, y + 8f, arrowPaint)
-            x += arrowW + gap
-
-            // Слово жирным (по центру своей области)
-            canvas.drawText(joined, x + wordW / 2f, y + 8f, wordPaint)
+            canvas.drawText(word.emoji, startX + emojiColW / 2f, y + 8f, emojiPaint)
+            drawColoredSyllable(canvas, sylColX, y + 8f, fullWord, 20f, sylPaint, config.colorSyllables)
+            canvas.drawText("→", arrowX + arrowW / 2f, y + 8f, arrowPaint)
+            canvas.drawText(joined, wordColX, y + 8f, wordPaint)
         }
     }
 }
