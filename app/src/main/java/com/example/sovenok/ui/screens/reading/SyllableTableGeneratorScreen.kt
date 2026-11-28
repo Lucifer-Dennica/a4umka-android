@@ -90,38 +90,63 @@ fun SyllableTableGeneratorScreen(onBack: () -> Unit) {
                             FilterChip(selected = config.workType == SyllableWorkType.TABLE, onClick = { config = config.copy(workType = SyllableWorkType.TABLE) }, label = { Text("Таблица") })
                             FilterChip(selected = config.workType == SyllableWorkType.CARDS, onClick = { config = config.copy(workType = SyllableWorkType.CARDS) }, label = { Text("Карточки") })
                         }
+                        if (config.workType == SyllableWorkType.CARDS) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "В карточках доступны открытые (МА) и обратные (АМ) слоги. По 4 карточки на лист, листы для вырезания.",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
                     }
                 }
             }
 
-            // БЛОК: Согласные
+            // БЛОК: Согласные / Сочетания
             item {
+                val useClusters = config.workType == SyllableWorkType.TABLE && config.syllableType == SyllableType.CLUSTER
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Согласные (до 8)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { config = config.copy(consonants = SyllableTableData.firstConsonants.toSet()) }) { Text("Первые", fontSize = 10.sp) }
-                            TextButton(onClick = { config = config.copy(consonants = SyllableTableData.allConsonants.take(8).toSet()) }) { Text("8", fontSize = 10.sp) }
-                            TextButton(onClick = { config = config.copy(consonants = emptySet()) }) { Text("Снять", fontSize = 10.sp) }
+                            Text(
+                                if (useClusters) "Сочетания согласных (до 8)" else "Согласные (до 8)",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = {
+                                if (useClusters) config = config.copy(clusters = SyllableTableData.firstClusters.toSet())
+                                else config = config.copy(consonants = SyllableTableData.firstConsonants.toSet())
+                            }) { Text("первые", fontSize = 10.sp) }
+                            TextButton(onClick = {
+                                if (useClusters) config = config.copy(clusters = SyllableTableData.allClusters.take(8).toSet())
+                                else config = config.copy(consonants = SyllableTableData.allConsonants.take(8).toSet())
+                            }) { Text("первые 8", fontSize = 10.sp) }
+                            TextButton(onClick = {
+                                if (useClusters) config = config.copy(clusters = emptySet())
+                                else config = config.copy(consonants = emptySet())
+                            }) { Text("снять", fontSize = 10.sp) }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            SyllableTableData.allConsonants.forEach { letter ->
-                                val isSelected = config.consonants.contains(letter)
+                            val source = if (useClusters) SyllableTableData.allClusters else SyllableTableData.allConsonants
+                            source.forEach { item ->
+                                val selectedSet = if (useClusters) config.clusters else config.consonants
+                                val isSelected = selectedSet.contains(item)
                                 FilterChip(
                                     selected = isSelected,
                                     onClick = {
-                                        val newSet = config.consonants.toMutableSet()
-                                        if (isSelected) newSet.remove(letter) else {
-                                            if (newSet.size < 8) newSet.add(letter)
+                                        val newSet = selectedSet.toMutableSet()
+                                        if (isSelected) newSet.remove(item) else {
+                                            if (newSet.size < 8) newSet.add(item)
                                         }
-                                        config = config.copy(consonants = newSet)
+                                        config = if (useClusters) config.copy(clusters = newSet) else config.copy(consonants = newSet)
                                     },
-                                    label = { Text(letter) },
-                                    modifier = Modifier.width(40.dp)
+                                    label = { Text(item) },
+                                    modifier = if (useClusters) Modifier else Modifier.width(40.dp)
                                 )
                             }
                         }
@@ -219,18 +244,33 @@ fun SyllableTableGeneratorScreen(onBack: () -> Unit) {
                             Checkbox(checked = config.shuffle, onCheckedChange = { config = config.copy(shuffle = it) })
                             Text("Вперемешку (слоги вразброс)")
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.findGame, onCheckedChange = { config = config.copy(findGame = it) })
-                            Text("Игра «найди слог» — 3 слога-цели внизу листа", modifier = Modifier.weight(1f))
-                            if (config.findGame) {
-                                IconButton(onClick = { config = config.copy(findSeed = config.findSeed + 1) }) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "Обновить слоги", modifier = Modifier.size(18.dp))
+                        // Игра и слог дня — только для таблицы
+                        if (config.workType == SyllableWorkType.TABLE) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = config.findGame, onCheckedChange = { config = config.copy(findGame = it) })
+                                Text("Игра «найди слог» — 3 слога-цели внизу листа", modifier = Modifier.weight(1f))
+                                if (config.findGame) {
+                                    IconButton(onClick = { config = config.copy(findSeed = config.findSeed + 1) }) {
+                                        Icon(Icons.Default.Refresh, contentDescription = "Обновить слоги", modifier = Modifier.size(18.dp))
+                                    }
                                 }
                             }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = config.syllableOfTheDay, onCheckedChange = { config = config.copy(syllableOfTheDay = it) })
+                                Text("«Слог дня» (выделяется рамкой)")
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.syllableOfTheDay, onCheckedChange = { config = config.copy(syllableOfTheDay = it) })
-                            Text("«Слог дня» (выделяется рамкой)")
+                        // Цвет рамки карточек — только для карточек
+                        if (config.workType == SyllableWorkType.CARDS) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Цвет рамки карточек", style = MaterialTheme.typography.labelMedium)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = config.cardFrameColor == CardFrameColor.NEUTRAL, onClick = { config = config.copy(cardFrameColor = CardFrameColor.NEUTRAL) }, label = { Text("Бежевый") })
+                                FilterChip(selected = config.cardFrameColor == CardFrameColor.GREEN, onClick = { config = config.copy(cardFrameColor = CardFrameColor.GREEN) }, label = { Text("Зелёный") })
+                                FilterChip(selected = config.cardFrameColor == CardFrameColor.BLUE, onClick = { config = config.copy(cardFrameColor = CardFrameColor.BLUE) }, label = { Text("Синий") })
+                                FilterChip(selected = config.cardFrameColor == CardFrameColor.RED, onClick = { config = config.copy(cardFrameColor = CardFrameColor.RED) }, label = { Text("Красный") })
+                            }
                         }
                     }
                 }
