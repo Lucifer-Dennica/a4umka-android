@@ -62,13 +62,12 @@ object AssembleWordData {
                 AssembleDifficulty.SUPER_HARD -> it.difficulty == AssembleDifficulty.SUPER_HARD
             }
         }
-
         if (config.firstStepVowelsOnly) {
             filtered = filtered.filter { word ->
-                word.word.all { char -> char !in "яёюе" } // Упрощенная проверка
+                word.word.all { char -> char !in "яёюе" }
             }
         }
-
-        return filtered.shuffled().take(count)
+        val maxCount = config.maxWordCount()
+        return filtered.shuffled().take(minOf(count, maxCount))
     }
 }
