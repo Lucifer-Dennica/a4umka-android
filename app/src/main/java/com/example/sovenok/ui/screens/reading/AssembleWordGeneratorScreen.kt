@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
@@ -95,7 +96,10 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                                 Text("Собери по картинке (эмодзи + клеточки)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.taskType == AssembleTaskType.CARDS, onClick = { config = config.copy(taskType = AssembleTaskType.CARDS) })
+                                RadioButton(
+                                    selected = config.taskType == AssembleTaskType.CARDS,
+                                    onClick = { config = config.copy(taskType = AssembleTaskType.CARDS, addAnswerSheet = false) }
+                                )
                                 Text("Карточки-резалки")
                             }
                         }
@@ -157,9 +161,33 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                                 Text("Эмодзи-подсказки", fontSize = 14.sp)
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.addAnswerSheet, onCheckedChange = { config = config.copy(addAnswerSheet = it) })
-                            Text("Добавить лист с ответами", fontSize = 14.sp)
+                        // Количество слов — dropdown от 5 до 10
+                        Spacer(modifier = Modifier.height(8.dp))
+                        var countExpanded by remember { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }) {
+                            OutlinedTextField(
+                                value = "Слов: ${config.wordCount}",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Количество слов") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countExpanded) },
+                                modifier = Modifier.menuAnchor().width(180.dp)
+                            )
+                            ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
+                                (5..10).toList().forEach { count ->
+                                    DropdownMenuItem(
+                                        text = { Text("$count") },
+                                        onClick = { config = config.copy(wordCount = count); countExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                        // Лист с ответами — только не для карточек (там ответы уже внизу)
+                        if (config.taskType != AssembleTaskType.CARDS) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = config.addAnswerSheet, onCheckedChange = { config = config.copy(addAnswerSheet = it) })
+                                Text("Добавить лист с ответами", fontSize = 14.sp)
+                            }
                         }
                     }
                 }
