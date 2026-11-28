@@ -258,7 +258,7 @@ object AssembleWordPdfDrawer {
 
             var cx = arrowX + 26f
             val cellTop = groupTop + (groupH - cellSize) / 2f
-            for (j in 0 until n) {
+            for (j in n - 1 downTo 0) {
                 canvas.drawRoundRect(RectF(cx, cellTop, cx + cellSize, cellTop + cellSize), 3f, 3f, dashPaint)
                 cx += cellSize + cellGap
             }
