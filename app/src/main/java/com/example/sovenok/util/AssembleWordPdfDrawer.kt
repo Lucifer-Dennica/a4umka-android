@@ -77,8 +77,7 @@ object AssembleWordPdfDrawer {
         for (char in syllable) {
             val charStr = char.toString()
             val isVowel = char.lowercaseChar() in VOWELS
-            val p = if (isVowel) Color.parseColor("#D32F2F") else Color.parseColor("#1976D2")
-            probe.color = p
+            probe.color = if (isVowel) Color.parseColor("#D32F2F") else Color.parseColor("#1976D2")
             total += probe.measureText(charStr)
         }
         return total
@@ -131,41 +130,56 @@ object AssembleWordPdfDrawer {
     private fun drawConnectTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val startY = 170f
         val rowHeight = 75f
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 18f; textAlign = Paint.Align.CENTER }
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; typeface = Typeface.DEFAULT_BOLD }
         val boxBorderPaint = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
         val dotPaint = Paint().apply { color = Color.parseColor("#8B7355"); style = Paint.Style.FILL }
 
-        val leftX = PAGE_WIDTH / 2f - 90f
-        val rightX = PAGE_WIDTH / 2f + 90f
         val boxW = 70f
         val boxH = 45f
+        val colGap = 60f // расстояние между центрами колонок минус boxW
 
-        val rightSyllables = words.map { it.syllables.drop(1).joinToString("") }.shuffled()
+        // Определяем максимальное количество слогов среди слов
+        val maxSyllables = words.maxOfOrNull { it.syllables.size } ?: 2
 
-        for (i in words.indices) {
-            val y = startY + i * rowHeight
-            val leftSyl = words[i].syllables.first().uppercase()
-            val rightSyl = rightSyllables[i].uppercase()
+        // Вычисляем позиции центров колонок
+        val totalWidth = maxSyllables * boxW + (maxSyllables - 1) * colGap
+        val startX = (PAGE_WIDTH - totalWidth) / 2f
+        val colCenters = (0 until maxSyllables).map { i ->
+            startX + i * (boxW + colGap) + boxW / 2f
+        }
 
-            if (config.emojiHints) {
-                canvas.drawText(words[i].emoji, 20f, y + boxH / 2f + 6f, emojiPaint)
+        // Собираем колонки: для каждой позиции слога — список слогов всех слов
+        val columns = (0 until maxSyllables).map { colIdx ->
+            words.map { word ->
+                if (colIdx < word.syllables.size) word.syllables[colIdx].uppercase() else ""
+            }.toMutableList()
+        }
+        // Первую колонку не перемешиваем, остальные перемешиваем
+        for (i in 1 until columns.size) {
+            columns[i].shuffle()
+        }
+
+        for (rowIdx in words.indices) {
+            val y = startY + rowIdx * rowHeight
+
+            // Рисуем точки между колонками (по две точки между каждой парой)
+            for (c in 0 until maxSyllables - 1) {
+                val midX = (colCenters[c] + colCenters[c + 1]) / 2f
+                canvas.drawCircle(midX - 15f, y + boxH / 2f, 3f, dotPaint)
+                canvas.drawCircle(midX + 15f, y + boxH / 2f, 3f, dotPaint)
             }
 
-            val lRect = RectF(leftX - boxW / 2f, y, leftX + boxW / 2f, y + boxH)
-            canvas.drawRoundRect(lRect, 6f, 6f, boxBorderPaint)
-            // ★ ИСПРАВЛЕНО: центрируем слог внутри рамки
-            val leftSylWidth = measureColoredSyllable(leftSyl, 22f, textPaint, config.colorSyllables)
-            drawColoredSyllable(canvas, leftX - leftSylWidth / 2f, y + boxH / 2f + 7f, leftSyl, 22f, textPaint, config.colorSyllables)
-
-            canvas.drawCircle(leftX + boxW / 2f + 15f, y + boxH / 2f, 3f, dotPaint)
-            canvas.drawCircle(rightX - boxW / 2f - 15f, y + boxH / 2f, 3f, dotPaint)
-
-            val rRect = RectF(rightX - boxW / 2f, y, rightX + boxW / 2f, y + boxH)
-            canvas.drawRoundRect(rRect, 6f, 6f, boxBorderPaint)
-            // ★ ИСПРАВЛЕНО: центрируем слог внутри рамки
-            val rightSylWidth = measureColoredSyllable(rightSyl, 22f, textPaint, config.colorSyllables)
-            drawColoredSyllable(canvas, rightX - rightSylWidth / 2f, y + boxH / 2f + 7f, rightSyl, 22f, textPaint, config.colorSyllables)
+            // Рисуем слоги в каждой колонке
+            for (c in 0 until maxSyllables) {
+                val cx = colCenters[c]
+                val syl = columns[c][rowIdx]
+                if (syl.isNotEmpty()) {
+                    val lRect = RectF(cx - boxW / 2f, y, cx + boxW / 2f, y + boxH)
+                    canvas.drawRoundRect(lRect, 6f, 6f, boxBorderPaint)
+                    val sylWidth = measureColoredSyllable(syl, 22f, textPaint, config.colorSyllables)
+                    drawColoredSyllable(canvas, cx - sylWidth / 2f, y + boxH / 2f + 7f, syl, 22f, textPaint, config.colorSyllables)
+                }
+            }
         }
     }
 
@@ -234,13 +248,13 @@ object AssembleWordPdfDrawer {
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText("слова, которые должны получиться", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f; textAlign = Paint.Align.LEFT }
-        val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 24f; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f }
+        val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.DKGRAY }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 24f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
 
         val startY = 180f
-        val rowHeight = 80f  // ★ УВЕЛИЧЕНО с 70f до 80f
+        val rowHeight = 80f
 
         for (i in words.indices) {
             val word = words[i]
@@ -248,21 +262,30 @@ object AssembleWordPdfDrawer {
             val fullWord = word.syllables.joinToString("-").uppercase()
             val joined = word.word.uppercase()
 
-            // Эмодзи слева
-            canvas.drawText(word.emoji, 60f, y + 8f, emojiPaint)
+            // Измеряем ширины всех элементов
+            val emojiW = emojiPaint.measureText(word.emoji)
+            val sylW = measureColoredSyllable(fullWord, 20f, sylPaint, config.colorSyllables)
+            val arrowW = arrowPaint.measureText("→")
+            val wordW = wordPaint.measureText(joined)
+            val gap = 24f
 
-            // Слоги с дефисом (цветные) — начинаем после эмодзи
-            val sylStartX = 90f
-            val sylWidth = measureColoredSyllable(fullWord, 20f, sylPaint, config.colorSyllables)
-            drawColoredSyllable(canvas, sylStartX, y + 8f, fullWord, 20f, sylPaint, config.colorSyllables)
+            val totalW = emojiW + gap + sylW + gap + arrowW + gap + wordW
+            var x = (PAGE_WIDTH - totalW) / 2f
 
-            // Стрелка — по центру между слогами и словом
-            val arrowX = sylStartX + sylWidth + 20f
-            canvas.drawText("→", arrowX, y + 8f, arrowPaint)
+            // Эмодзи (по центру своей области)
+            canvas.drawText(word.emoji, x + emojiW / 2f, y + 8f, emojiPaint)
+            x += emojiW + gap
 
-            // Полное слово жирным — после стрелки
-            val wordStartX = arrowX + 30f
-            canvas.drawText(joined, wordStartX, y + 8f, wordPaint)
+            // Слоги цветные (рисуем от x вправо)
+            drawColoredSyllable(canvas, x, y + 8f, fullWord, 20f, sylPaint, config.colorSyllables)
+            x += sylW + gap
+
+            // Стрелка (по центру своей области)
+            canvas.drawText("→", x + arrowW / 2f, y + 8f, arrowPaint)
+            x += arrowW + gap
+
+            // Слово жирным (по центру своей области)
+            canvas.drawText(joined, x + wordW / 2f, y + 8f, wordPaint)
         }
     }
 }
