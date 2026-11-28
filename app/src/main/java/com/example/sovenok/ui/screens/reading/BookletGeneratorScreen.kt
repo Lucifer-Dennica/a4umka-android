@@ -245,6 +245,144 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
+            // БЛОК: Свои настройки
+            item {
+                var customExpanded by remember { mutableStateOf(false) }
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable { customExpanded = !customExpanded }
+                        ) {
+                            Icon(
+                                Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                modifier = Modifier.rotate(if (customExpanded) 90f else 0f)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Свои настройки", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (customExpanded) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            
+                            // Свои заголовки (для темы "Своя сказка")
+                            if (config.type == BookletType.STORY) {
+                                Text("Свои заголовки страниц", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("Добавьте до 6 заголовков для страниц вашей сказки", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                                Spacer(modifier = Modifier.height(8.dp))
+                    
+                                config.customTitles.forEachIndexed { index, title ->
+                                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                        OutlinedTextField(
+                                            value = title,
+                                            onValueChange = { newTitle ->
+                                                val newList = config.customTitles.toMutableList()
+                                                newList[index] = newTitle
+                                                config = config.copy(customTitles = newList)
+                                            },
+                                            label = { Text("Заголовок ${index + 1}") },
+                                            modifier = Modifier.weight(1f),
+                                            singleLine = true
+                                        )
+                                        IconButton(onClick = {
+                                            val newList = config.customTitles.toMutableList()
+                                            newList.removeAt(index)
+                                            config = config.copy(customTitles = newList)
+                                       }) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
+                    
+                                if (config.customTitles.size < 6) {
+                                    TextButton(onClick = {
+                                        val newList = config.customTitles.toMutableList()
+                                        newList.add("")
+                                        config = config.copy(customTitles = newList)
+                                    }) {
+                                        Icon(Icons.Default.Add, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text("Добавить заголовок")
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+                
+                            // Свои загадки (для темы "Загадки")
+                            if (config.type == BookletType.RIDDLES) {
+                                Text("Свои загадки", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("Добавьте до 6 загадок с ответами", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                                Spacer(modifier = Modifier.height(8.dp))
+                    
+                                config.customRiddles.forEachIndexed { index, riddle ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                                    ) {
+                                        Column(modifier = Modifier.padding(8.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text("Загадка ${index + 1}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                                IconButton(onClick = {
+                                                    val newList = config.customRiddles.toMutableList()
+                                                    newList.removeAt(index)
+                                                    config = config.copy(customRiddles = newList)
+                                                }) {
+                                                    Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.error)
+                                                }
+                                            }
+                                            OutlinedTextField(
+                                                value = riddle.first,
+                                                onValueChange = { newQuestion ->
+                                                    val newList = config.customRiddles.toMutableList()
+                                                    newList[index] = newQuestion to newList[index].second
+                                                    config = config.copy(customRiddles = newList)
+                                                },
+                                                label = { Text("Вопрос") },
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            OutlinedTextField(
+                                                value = riddle.second,
+                                                onValueChange = { newAnswer ->
+                                                    val newList = config.customRiddles.toMutableList()
+                                                    newList[index] = newList[index].first to newAnswer
+                                                    config = config.copy(customRiddles = newList)
+                                                },
+                                                label = { Text("Ответ") },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                singleLine = true
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
+                    
+                                if (config.customRiddles.size < 6) {
+                                    TextButton(onClick = {
+                                        val newList = config.customRiddles.toMutableList()
+                                       newList.add("" to "")
+                                        config = config.copy(customRiddles = newList)
+                                    }) {
+                                        Icon(Icons.Default.Add, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text("Добавить загадку")
+                                    }
+                                }
+                            }
+                
+                            if (config.type != BookletType.STORY && config.type != BookletType.RIDDLES) {
+                                Text("Свои настройки доступны для тем «Своя сказка» и «Загадки»", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                            }
+                        }
+                    }
+                }
+            }
+
             // КНОПКА ИНСТРУКЦИИ
             item {
                 OutlinedButton(
