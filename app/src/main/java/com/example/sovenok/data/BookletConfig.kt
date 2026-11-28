@@ -70,12 +70,10 @@ object BookletData {
         val pages = mutableListOf<PageContent>()
         pages.add(PageContent(isCover = true, showLines = false, showDrawingBox = true))
 
-        // Если есть свои заголовки — используем их для STORY
         if (config.type == BookletType.STORY && config.customTitles.isNotEmpty()) {
             config.customTitles.take(6).forEach { title ->
                 pages.add(PageContent(title = title, showLines = true, showDrawingBox = true))
             }
-            // Дополняем до 6 страниц если своих заголовков меньше
             val remaining = 6 - config.customTitles.size.coerceAtMost(6)
             for (i in 1..remaining) {
                 pages.add(PageContent(showLines = true, showDrawingBox = true))
@@ -110,7 +108,6 @@ object BookletData {
                     titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
                 BookletType.RIDDLES -> {
-                    // Если есть свои загадки — используем их
                     val riddlesToUse = if (config.customRiddles.isNotEmpty()) {
                         config.customRiddles.take(6)
                     } else {
@@ -137,13 +134,13 @@ object BookletData {
 
                     riddlesToUse.forEachIndexed { i, riddle ->
                         if (i == 0) {
-                            pages.add(PageContent(prompt = riddle.first, showLines = true, showDrawingBox = false))
+                            pages.add(PageContent(prompt = riddle.first, showLines = true, showDrawingBox = true))
                         } else {
                             pages.add(PageContent(
                                 prompt = riddle.first,
                                 previousAnswer = riddlesToUse[i - 1].second,
                                 showLines = true,
-                                showDrawingBox = false
+                                showDrawingBox = true
                             ))
                         }
                     }
