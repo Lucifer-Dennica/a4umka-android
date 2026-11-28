@@ -88,17 +88,32 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.taskType == AssembleTaskType.CONNECT, onClick = { config = config.copy(taskType = AssembleTaskType.CONNECT) })
+                                RadioButton(
+                                    selected = config.taskType == AssembleTaskType.CONNECT,
+                                    onClick = { 
+                                        val newMax = config.copy(taskType = AssembleTaskType.CONNECT).maxWordCount()
+                                        config = config.copy(taskType = AssembleTaskType.CONNECT, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Соедини слоги (проводим линии)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.taskType == AssembleTaskType.PICTURE, onClick = { config = config.copy(taskType = AssembleTaskType.PICTURE) })
+                                RadioButton(
+                                    selected = config.taskType == AssembleTaskType.PICTURE,
+                                    onClick = { 
+                                        val newMax = config.copy(taskType = AssembleTaskType.PICTURE).maxWordCount()
+                                        config = config.copy(taskType = AssembleTaskType.PICTURE, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Собери по картинке (эмодзи + клеточки)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(
                                     selected = config.taskType == AssembleTaskType.CARDS,
-                                    onClick = { config = config.copy(taskType = AssembleTaskType.CARDS, addAnswerSheet = false) }
+                                    onClick = { 
+                                        val newMax = config.copy(taskType = AssembleTaskType.CARDS).maxWordCount()
+                                        config = config.copy(taskType = AssembleTaskType.CARDS, wordCount = minOf(config.wordCount, newMax))
+                                    }
                                 )
                                 Text("Карточки-резалки")
                             }
@@ -118,19 +133,43 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.difficulty == AssembleDifficulty.EASY, onClick = { config = config.copy(difficulty = AssembleDifficulty.EASY) })
+                                RadioButton(
+                                    selected = config.difficulty == AssembleDifficulty.EASY,
+                                    onClick = {
+                                        val newMax = config.copy(difficulty = AssembleDifficulty.EASY).maxWordCount()
+                                        config = config.copy(difficulty = AssembleDifficulty.EASY, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Легко (2 слога)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.difficulty == AssembleDifficulty.MEDIUM, onClick = { config = config.copy(difficulty = AssembleDifficulty.MEDIUM) })
+                                RadioButton(
+                                    selected = config.difficulty == AssembleDifficulty.MEDIUM,
+                                    onClick = {
+                                        val newMax = config.copy(difficulty = AssembleDifficulty.MEDIUM).maxWordCount()
+                                        config = config.copy(difficulty = AssembleDifficulty.MEDIUM, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Средне (3 слога)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.difficulty == AssembleDifficulty.HARD, onClick = { config = config.copy(difficulty = AssembleDifficulty.HARD) })
+                                RadioButton(
+                                    selected = config.difficulty == AssembleDifficulty.HARD,
+                                    onClick = {
+                                        val newMax = config.copy(difficulty = AssembleDifficulty.HARD).maxWordCount()
+                                        config = config.copy(difficulty = AssembleDifficulty.HARD, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Сложно (2 и 3 вперемешку)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.difficulty == AssembleDifficulty.SUPER_HARD, onClick = { config = config.copy(difficulty = AssembleDifficulty.SUPER_HARD) })
+                                RadioButton(
+                                    selected = config.difficulty == AssembleDifficulty.SUPER_HARD,
+                                    onClick = {
+                                        val newMax = config.copy(difficulty = AssembleDifficulty.SUPER_HARD).maxWordCount()
+                                        config = config.copy(difficulty = AssembleDifficulty.SUPER_HARD, wordCount = minOf(config.wordCount, newMax))
+                                    }
+                                )
                                 Text("Суперсложно (4 слога)")
                             }
                         }
@@ -174,7 +213,8 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier.menuAnchor().width(180.dp)
                             )
                             ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
-                                (5..10).toList().forEach { count ->
+                                val maxCount = config.maxWordCount()
+                                (5..maxCount).toList().forEach { count ->
                                     DropdownMenuItem(
                                         text = { Text("$count") },
                                         onClick = { config = config.copy(wordCount = count); countExpanded = false }
