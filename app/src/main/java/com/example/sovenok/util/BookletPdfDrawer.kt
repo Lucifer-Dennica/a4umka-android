@@ -94,6 +94,27 @@ object BookletPdfDrawer {
         canvas.drawText("✂ Отрежьте полоску. Сложите пополам 3 раза, надрежьте по жирной линии, разверните, сложите вдоль и сдвиньте края — книжка соберётся сама.", 10f, cutLineY + 12f, instructionPaint)
     }
 
+    private fun drawWrappedCenter(canvas: Canvas, text: String, cx: Float, startY: Float, paint: Paint, maxWidth: Float, lineH: Float): Float {
+        val words = text.split(" ")
+        var line = ""
+        var y = startY
+        for (w in words) {
+            val test = if (line.isEmpty()) w else "$line $w"
+            if (paint.measureText(test) > maxWidth) {
+                canvas.drawText(line, cx, y, paint)
+                y += lineH
+                line = w
+            } else {
+                line = test
+            }
+        }
+        if (line.isNotEmpty()) {
+            canvas.drawText(line, cx, y, paint)
+            y += lineH
+        }
+        return y
+    }
+
     private fun drawCell(
         canvas: Canvas, page: PageContent, config: BookletConfig,
         col: Int, row: Int, cellW: Float, cellH: Float,
@@ -114,7 +135,8 @@ object BookletPdfDrawer {
         val centerX = left + width / 2f
         val isBW = config.isBlackAndWhite
         val tf = titleTypeface(context, config.titleFont)
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = mainColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        // ★ ИСПРАВЛЕНО: titlePaint теперь использует tf и ts()
+        val titlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 14f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
         val bodyPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
         val linePaint = Paint().apply { color = lineColor; strokeWidth = 1f }
 
@@ -122,28 +144,14 @@ object BookletPdfDrawer {
             val coverTitlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 18f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
             canvas.drawText("МОЯ ПЕРВАЯ КНИГА", centerX, top + 20f, Paint().apply { isAntiAlias = true; textSize = 8f; color = Color.GRAY; textAlign = Paint.Align.CENTER })
             val titleStr = if (config.title.isNotBlank()) config.title else "Моя книжка"
-            val words = titleStr.split(" ")
-            var line = ""
-            var curY = top + 50f
-            for (w in words) {
-                val test = if (line.isEmpty()) w else "$line $w"
-                if (coverTitlePaint.measureText(test) > width - 20) {
-                    canvas.drawText(line, centerX, curY, coverTitlePaint)
-                    curY += 20f
-                    line = w
-                } else { line = test }
-            }
-            if (line.isNotEmpty()) {
-                canvas.drawText(line, centerX, curY, coverTitlePaint)
-                curY += 20f
-            }
+            val endY = drawWrappedCenter(canvas, titleStr, centerX, top + 50f, coverTitlePaint, width - 20f, 20f)
             val charFile = when (config.character) {
                 BookletCharacter.BOY -> "1"
                 BookletCharacter.GIRL -> "2"
                 else -> null
             }
             if (charFile == null) {
-                val boxRect = RectF(left + 10f, curY + 10f, right - 10f, bottom - 50f)
+                val boxRect = RectF(left + 10f, endY + 10f, right - 10f, bottom - 50f)
                 val boxPaint = Paint().apply { color = if (isBW) Color.LTGRAY else lineColor; style = Paint.Style.STROKE; strokeWidth = 1f; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
                 canvas.drawRect(boxRect, boxPaint)
             }
@@ -161,7 +169,7 @@ object BookletPdfDrawer {
             canvas.drawLine(left + 20f, bottom - 10f, right - 20f, bottom - 10f, linePaint)
         } else if (page.isEnd) {
             if (page.riddleAnswers != null) {
-                val tableTitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = mainColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+                val tableTitlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 12f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
                 canvas.drawText("Ответы на загадки:", centerX, startY + 25f, tableTitlePaint)
                 val tableTop = startY + 35f
                 val tableBottom = startY + cellH / 2f - 30f
@@ -179,26 +187,12 @@ object BookletPdfDrawer {
             var curY = top + 20f
             if (page.prompt != null) {
                 val promptPaint = if (config.type == BookletType.RIDDLES) Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER } else titlePaint
-                val words = page.prompt.split(" ")
-                var line = ""
-                for (w in words) {
-                    val test = if (line.isEmpty()) w else "$line $w"
-                    if (promptPaint.measureText(test) > width - 10) {
-                        canvas.drawText(line, centerX, curY, promptPaint)
-                        curY += 15f
-                        line = w
-                    } else { line = test }
-                }
-                if (line.isNotEmpty()) {
-                    canvas.drawText(line, centerX, curY, promptPaint)
-                    curY += 15f
-                }
+                curY = drawWrappedCenter(canvas, page.prompt, centerX, curY, promptPaint, width - 10f, 15f)
                 curY += 10f
             } else if (page.title != null) {
-                canvas.drawText(page.title, centerX, curY, titlePaint)
-                curY += 20f
+                curY = drawWrappedCenter(canvas, page.title, centerX, curY, titlePaint, width - 6f, 16f)
+                curY += 6f
             }
-
             if (page.showDrawingBox) {
                 val boxHeight = height * 0.4f
                 val boxRect = RectF(left, curY, right, curY + boxHeight)
@@ -206,12 +200,9 @@ object BookletPdfDrawer {
                 canvas.drawRect(boxRect, boxPaint)
                 curY += boxHeight + 15f
             }
-
             if (page.showLines) {
-                // ★ ГЛАВНАЯ ПРАВКА: нижняя граница разлиновки — выше номера страницы
                 val numberReserve = 16f
                 val linesBottom = bottom - numberReserve
-
                 if (page.fullPageLines) {
                     val step = when (config.ruling) {
                         BookletRuling.LINE_8MM -> 8f * 2.83f
@@ -246,7 +237,7 @@ object BookletPdfDrawer {
                             val step = 8f * 2.83f
                             for (i in 0 until linesCount) {
                                 curY += step
-                                if (curY > linesBottom) break   // ★ не лезем под номер страницы
+                                if (curY > linesBottom) break
                                 canvas.drawLine(left, curY, right, curY, linePaint)
                             }
                         }
@@ -255,14 +246,11 @@ object BookletPdfDrawer {
                             val step = 10f * 2.83f
                             for (i in 0 until linesCount) {
                                 curY += step
-                                if (curY > linesBottom) break   // ★ не лезем под номер страницы
+                                if (curY > linesBottom) break
                                 canvas.drawLine(left, curY, right, curY, linePaint)
                             }
                         }
                         BookletRuling.GRID_5MM -> {
-                            // ★ ПРАВКА: клетка начинается сразу после поля рисунка (curY),
-                            // а не привязана к низу листа — больше не налезает на рамку рисунка,
-                            // и обрывается выше номера страницы
                             val step = 5f * 2.83f
                             var y = curY
                             while (y <= linesBottom) {
