@@ -268,25 +268,50 @@ object AssembleWordPdfDrawer {
     }
 
     private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 36f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val boxPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 48f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val dashPaint = Paint().apply { 
+            isAntiAlias = true; color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1.5f
+            pathEffect = DashPathEffect(floatArrayOf(8f, 6f), 0f)
+        }
+        val innerPaint = Paint().apply { 
+            isAntiAlias = true; color = Color.parseColor("#E8E0D0"); style = Paint.Style.STROKE; strokeWidth = 2f 
+        }
+    
         val allSyllables = mutableListOf<String>()
         for (w in words) allSyllables.addAll(w.syllables)
         allSyllables.shuffle()
-        val cols = 3
-        val rows = 4
-        val cardW = (PAGE_WIDTH - 80f) / cols
-        val cardH = (PAGE_HEIGHT - 200f) / rows
+    
+        val cols = 2
+        val rows = 2
+        val margin = 40f
+        val gap = 30f
+        val cardW = (PAGE_WIDTH - margin * 2 - gap) / cols
+        val cardH = (PAGE_HEIGHT - 250f) / rows
+        val top = 160f
+    
         for (i in 0 until (cols * rows)) {
             if (i >= allSyllables.size) break
             val col = i % cols
             val row = i / cols
-            val left = 40f + col * cardW
-            val top = 160f + row * cardH
-            canvas.drawRoundRect(RectF(left + 5f, top + 5f, left + cardW - 5f, top + cardH - 5f), 10f, 10f, boxPaint)
+            val left = margin + col * (cardW + gap)
+            val t = top + row * (cardH + gap)
+        
+            
+            canvas.drawRoundRect(RectF(left, t, left + cardW, t + cardH), 12f, 12f, dashPaint)
+            
+            canvas.drawRoundRect(RectF(left + 10f, t + 10f, left + cardW - 10f, t + cardH - 10f), 8f, 8f, innerPaint)
+        
             val sylText = allSyllables[i].uppercase()
-            drawColoredSyllable(canvas, left + cardW / 2f - textPaint.measureText(sylText) / 2f, top + cardH / 2f + 10f, sylText, 36f, textPaint, config.colorSyllables)
+            drawColoredSyllable(canvas, left + cardW / 2f, t + cardH / 2f + 15f, sylText, 48f, textPaint, config.colorSyllables)
         }
+    
+        
+        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.DKGRAY }
+        val footerY = PAGE_HEIGHT - 60f
+        canvas.drawText("✂ Разрежь по пунктиру и собери слова:", margin, footerY, footerPaint)
+    
+        val wordsText = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
+        canvas.drawText(wordsText, margin, footerY + 20f, footerPaint)
     }
 
     private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
