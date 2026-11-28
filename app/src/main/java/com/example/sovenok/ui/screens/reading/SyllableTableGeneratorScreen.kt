@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -220,7 +221,12 @@ fun SyllableTableGeneratorScreen(onBack: () -> Unit) {
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.findGame, onCheckedChange = { config = config.copy(findGame = it) })
-                            Text("Игра «найди слог» внизу листа")
+                            Text("Игра «найди слог» — 3 слога-цели внизу листа", modifier = Modifier.weight(1f))
+                            if (config.findGame) {
+                                IconButton(onClick = { config = config.copy(findSeed = config.findSeed + 1) }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = "Обновить слоги", modifier = Modifier.size(18.dp))
+                                }
+                            }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.syllableOfTheDay, onCheckedChange = { config = config.copy(syllableOfTheDay = it) })
