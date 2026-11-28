@@ -108,7 +108,7 @@ object BookletData {
                     titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
                 BookletType.RIDDLES -> {
-                    val riddlesToUse = if (config.customRiddles.isNotEmpty()) {
+                    val baseRiddles = if (config.customRiddles.isNotEmpty()) {
                         config.customRiddles.take(6)
                     } else {
                         val allRiddles = listOf(
@@ -130,7 +130,10 @@ object BookletData {
                         )
                         if (config.riddleSeed == 0) allRiddles.shuffled()
                         else allRiddles.shuffled(Random(config.riddleSeed))
-                    }.take(6)
+                    }
+                    // ★ ГЛАВНЫЙ ФИКС: всегда ровно 6 загадок — дополняем пустыми, если пользователь добавил меньше
+                    val riddlesToUse = baseRiddles.take(6) +
+                        List((6 - baseRiddles.size.coerceAtMost(6)).coerceAtLeast(0)) { "" to "" }
 
                     riddlesToUse.forEachIndexed { i, riddle ->
                         if (i == 0) {
