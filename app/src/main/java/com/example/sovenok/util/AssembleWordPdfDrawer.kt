@@ -260,12 +260,15 @@ object AssembleWordPdfDrawer {
         }
     }
 
-        private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
-        val textSize = 30f 
+        val textSize = 30f
         val textPaint = Paint().apply { isAntiAlias = true; textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
         val dashPaint = Paint().apply {
-            isAntiAlias = true; color = Color.parseColor("#9AA8A0"); style = Paint.Style.STROKE; strokeWidth = 1.2f
+            isAntiAlias = true
+            color = Color.parseColor("#9AA8A0")
+            style = Paint.Style.STROKE
+            strokeWidth = 1.2f
             pathEffect = DashPathEffect(floatArrayOf(6f, 4f), 0f)
         }
 
@@ -278,12 +281,18 @@ object AssembleWordPdfDrawer {
         val cellH = 80f
         val rows = ceil(allSyllables.size / cols.toFloat()).toInt().coerceAtMost(5)
 
-        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val footerPaint = Paint().apply {
+            isAntiAlias = true
+            textSize = 13f
+            color = Color.DKGRAY
+            textAlign = Paint.Align.CENTER
+        }
         val prefix = "✂ Разрежь по пунктиру и собери слова: "
         val list = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
         val footerY = PAGE_HEIGHT - 70f
 
         val gridTop = 150f + (footerY - 130f - rows * cellH) / 2f
+
         for (i in allSyllables.indices) {
             if (i >= cols * rows) break
             val row = i / cols
