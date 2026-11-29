@@ -13,13 +13,18 @@ data class AssembleWordConfig(
     val wordCount: Int = 7
 ) {
     fun maxWordCount(): Int = when (taskType) {
-        AssembleTaskType.CONNECT -> 7
-        AssembleTaskType.CARDS -> 4
+        AssembleTaskType.CONNECT -> 8
+        AssembleTaskType.CARDS -> when (difficulty) {
+            AssembleDifficulty.EASY -> 8
+            AssembleDifficulty.MEDIUM -> 5
+            AssembleDifficulty.HARD -> 5
+            AssembleDifficulty.SUPER_HARD -> 4
+        }
         AssembleTaskType.PICTURE -> when (difficulty) {
-            AssembleDifficulty.EASY -> 7
-            AssembleDifficulty.MEDIUM -> 6
-            AssembleDifficulty.HARD -> 6
-            AssembleDifficulty.SUPER_HARD -> 5
+            AssembleDifficulty.EASY -> 8
+            AssembleDifficulty.MEDIUM -> 8
+            AssembleDifficulty.HARD -> 8
+            AssembleDifficulty.SUPER_HARD -> 4
         }
     }
 }
