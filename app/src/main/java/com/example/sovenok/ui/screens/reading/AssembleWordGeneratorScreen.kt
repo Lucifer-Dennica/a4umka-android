@@ -214,7 +214,7 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                             )
                             ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
                                 val maxCount = config.maxWordCount()
-                                (5..maxCount).toList().forEach { count ->
+                                (minOf(5, maxCount)..maxCount).toList().forEach { count ->
                                     DropdownMenuItem(
                                         text = { Text("$count") },
                                         onClick = { config = config.copy(wordCount = count); countExpanded = false }
