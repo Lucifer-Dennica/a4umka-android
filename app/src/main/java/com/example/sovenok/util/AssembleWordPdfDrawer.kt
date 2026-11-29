@@ -270,7 +270,6 @@ object AssembleWordPdfDrawer {
     }
 
     private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
-        // ★ УБРАН textAlign = Paint.Align.CENTER — он ломал посимвольную раскраску
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 36f; typeface = Typeface.DEFAULT_BOLD }
         val boxPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val allSyllables = mutableListOf<String>()
@@ -280,18 +279,19 @@ object AssembleWordPdfDrawer {
         val rows = 4
         val cardW = (PAGE_WIDTH - 80f) / cols
         val cardH = (PAGE_HEIGHT - 200f) / rows
+        val startY = 160f
+        val totalH = rows * cardH
         for (i in 0 until (cols * rows)) {
             if (i >= allSyllables.size) break
             val col = i % cols
             val row = i / cols
             val left = 40f + col * cardW
-            val top = 160f + row * cardH
+            val top = startY + row * cardH
             canvas.drawRoundRect(RectF(left + 5f, top + 5f, left + cardW - 5f, top + cardH - 5f), 10f, 10f, boxPaint)
             val sylText = allSyllables[i].uppercase()
-            // ★ центрируем по реальной ширине цветного слога
             val sylWidth = measureColoredSyllable(sylText, 36f, textPaint, config.colorSyllables)
             drawColoredSyllable(canvas, left + cardW / 2f - sylWidth / 2f, top + cardH / 2f + 10f, sylText, 36f, textPaint, config.colorSyllables)
-        }   
+        }
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val footerY = startY + totalH + 40f
         canvas.drawText("✂ Разрежь по пунктиру и собери слова:", PAGE_WIDTH / 2f, footerY, footerPaint)
