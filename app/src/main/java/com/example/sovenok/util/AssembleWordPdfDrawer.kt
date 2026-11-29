@@ -260,10 +260,9 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+        private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
-        val textSize = 30f
-        // ★ БЕЗ textAlign = CENTER — он ломал посимвольную раскраску и центрирование
+        val textSize = 30f 
         val textPaint = Paint().apply { isAntiAlias = true; textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
         val dashPaint = Paint().apply {
             isAntiAlias = true; color = Color.parseColor("#9AA8A0"); style = Paint.Style.STROKE; strokeWidth = 1.2f
@@ -285,7 +284,6 @@ object AssembleWordPdfDrawer {
         val footerY = PAGE_HEIGHT - 70f
 
         val gridTop = 150f + (footerY - 130f - rows * cellH) / 2f
-
         for (i in allSyllables.indices) {
             if (i >= cols * rows) break
             val row = i / cols
