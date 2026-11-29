@@ -24,7 +24,7 @@ data class AssembleWordConfig(
             AssembleDifficulty.EASY -> 8
             AssembleDifficulty.MEDIUM -> 8
             AssembleDifficulty.HARD -> 8
-            AssembleDifficulty.SUPER_HARD -> 4
+            AssembleDifficulty.SUPER_HARD -> 5
         }
     }
 }
