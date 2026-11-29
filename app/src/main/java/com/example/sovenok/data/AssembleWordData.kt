@@ -53,8 +53,8 @@ object AssembleWordData {
 
     private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'и')
 
-    fun getWordsForTask(config: AssembleWordConfig, count: Int = config.wordCount): List<WordItem> {
-        var filtered = allWords.filter { 
+    fun getWordsForTask(config: AssembleWordConfig): List<WordItem> {
+        var filtered = allWords.filter {
             when (config.difficulty) {
                 AssembleDifficulty.EASY -> it.difficulty == AssembleDifficulty.EASY
                 AssembleDifficulty.MEDIUM -> it.difficulty == AssembleDifficulty.MEDIUM
@@ -67,7 +67,7 @@ object AssembleWordData {
                 word.word.all { char -> char !in "яёюе" }
             }
         }
-        val maxCount = config.maxWordCount()
-        return filtered.shuffled().take(minOf(count, maxCount))
+        val limit = minOf(config.wordCount, config.maxWordCount())
+        return filtered.shuffled().take(limit)
     }
 }
