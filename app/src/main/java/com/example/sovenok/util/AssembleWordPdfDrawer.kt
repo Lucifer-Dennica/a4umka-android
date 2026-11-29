@@ -258,45 +258,54 @@ object AssembleWordPdfDrawer {
     }
 
     private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 36f; typeface = Typeface.DEFAULT_BOLD }
+        val margin = 40f
+        val textSize = 32f
+        // ★ БЕЗ textAlign = CENTER — иначе посимвольная раскраска уезжает влево
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
         val dashPaint = Paint().apply {
-            isAntiAlias = true; color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1.5f
-            pathEffect = DashPathEffect(floatArrayOf(8f, 6f), 0f)
-        }
-        val innerPaint = Paint().apply {
-            isAntiAlias = true; color = Color.parseColor("#E8E0D0"); style = Paint.Style.STROKE; strokeWidth = 2f
+            isAntiAlias = true; color = Color.parseColor("#9AA8A0"); style = Paint.Style.STROKE; strokeWidth = 1.2f
+            pathEffect = DashPathEffect(floatArrayOf(6f, 4f), 0f)
         }
 
         val allSyllables = mutableListOf<String>()
         for (w in words) allSyllables.addAll(w.syllables)
         allSyllables.shuffle()
 
-        val cols = 2
-        val rows = 2
-        val margin = 40f
-        val gap = 30f
-        val cardW = (PAGE_WIDTH - margin * 2 - gap) / cols
-        val cardH = (PAGE_HEIGHT - 250f) / rows
-        val top = 160f
+        val cols = 4
+        val cellW = (PAGE_WIDTH - margin * 2) / cols   // ~128.75
+        val cellH = 80f                                // ★ маленькие прямоугольные
+        val rows = ceil(allSyllables.size / cols.toFloat()).toInt().coerceAtMost(4)  // ★ до 5 рядов = 20 слогов
 
-        for (i in 0 until (cols * rows)) {
-            if (i >= allSyllables.size) break
-            val col = i % cols
+        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val prefix = "✂ Разрежь по пунктиру и собери слова: "
+        val list = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
+        val footerY = PAGE_HEIGHT - 70f
+
+        // Сетка центрируется по вертикали между подзаголовком и футером
+        val gridTop = 160f + ((footerY - 110f) - 160f - rows * cellH) / 2f
+
+        for (i in allSyllables.indices) {
+            if (i >= cols * rows) break
             val row = i / cols
-            val left = margin + col * (cardW + gap)
-            val t = top + row * (cardH + gap)
-            canvas.drawRoundRect(RectF(left, t, left + cardW, t + cardH), 12f, 12f, dashPaint)
-            canvas.drawRoundRect(RectF(left + 10f, t + 10f, left + cardW - 10f, t + cardH - 10f), 8f, 8f, innerPaint)
+            val inRow = if (row == rows - 1) allSyllables.size - row * cols else cols
+            val col = i - row * cols
+            val rowWidth = inRow * cellW
+            val rowLeft = (PAGE_WIDTH - rowWidth) / 2f   // неполный ряд — по центру
+            val left = rowLeft + col * cellW
+            val t = gridTop + row * cellH
+            canvas.drawRect(RectF(left, t, left + cellW, t + cellH), dashPaint)
             val sylText = allSyllables[i].uppercase()
-            val sylWidth = measureColoredSyllable(sylText, 48f, textPaint, config.colorSyllables)
-            drawColoredSyllable(canvas, left + cardW / 2f - sylWidth / 2f, t + cardH / 2f + 15f, sylText, 48f, textPaint, config.colorSyllables)
+            val sylWidth = measureColoredSyllable(sylText, textSize, textPaint, config.colorSyllables)
+            drawColoredSyllable(canvas, left + cellW / 2f - sylWidth / 2f, t + cellH / 2f + textSize / 3f, sylText, textSize, textPaint, config.colorSyllables)
         }
 
-        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val footerY = PAGE_HEIGHT - 60f
-        canvas.drawText("✂ Разрежь по пунктиру и собери слова:", PAGE_WIDTH / 2f, footerY, footerPaint)
-        val wordsText = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
-        canvas.drawText(wordsText, PAGE_WIDTH / 2f, footerY + 20f, footerPaint)
+        val full = prefix + list
+        if (footerPaint.measureText(full) <= PAGE_WIDTH - margin * 2) {
+            canvas.drawText(full, PAGE_WIDTH / 2f, footerY, footerPaint)
+        } else {
+            canvas.drawText(prefix, PAGE_WIDTH / 2f, footerY - 10f, footerPaint)
+            canvas.drawText(list, PAGE_WIDTH / 2f, footerY + 10f, footerPaint)
+        }
     }
 
     // ★ ИСПРАВЛЕНО: все позиции вычисляются через val, никаких переназначений
