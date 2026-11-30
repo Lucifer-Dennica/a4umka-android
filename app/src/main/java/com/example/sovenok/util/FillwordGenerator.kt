@@ -97,7 +97,8 @@ object FillwordGenerator {
             val trapCount = if (Random.nextBoolean()) 2 else 1
             repeat(trapCount) {
                 val lastChar = pw.word.last()
-                val newLastChar = alphabet.random { it != lastChar }
+                // ★ ИСПРАВЛЕНО: сначала фильтруем, потом random()
+                val newLastChar = alphabet.filter { it != lastChar }.random()
                 val trapWord = pw.word.dropLast(1) + newLastChar
 
                 val originalDir = Pair(pw.dx, pw.dy)
@@ -105,7 +106,7 @@ object FillwordGenerator {
 
                 for (dir in candidateDirs.shuffled()) {
                     if (tryPlaceTrap(grid, trapWord, pw.startX, pw.startY, dir.first, dir.second, size)) {
-                        break 
+                        break
                     }
                 }
             }
@@ -124,14 +125,12 @@ object FillwordGenerator {
         val endX = startX + (word.length - 1) * dx
         val endY = startY + (word.length - 1) * dy
         if (endX < 0 || endX >= size || endY < 0 || endY >= size) return false
-
         for (i in word.indices) {
             val x = startX + i * dx
             val y = startY + i * dy
             val existing = grid[y][x]
             if (existing != ' ' && existing != word[i]) return false
         }
-
         for (i in word.indices) {
             val x = startX + i * dx
             val y = startY + i * dy
