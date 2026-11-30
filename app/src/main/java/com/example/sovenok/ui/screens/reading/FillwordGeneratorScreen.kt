@@ -166,6 +166,10 @@ fun FillwordGeneratorScreen(
                             Checkbox(checked = config.addAnswers, onCheckedChange = { config = config.copy(addAnswers = it) })
                             Text("Добавить лист ответов")
                         }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.addTraps, onCheckedChange = { config = config.copy(addTraps = it) })
+                            Text("Ловушки — «почти-слова» в сетке (ЛИСО рядом с ЛИСА)", fontSize = 14.sp)
+                        }
                     }
                 }
             }
