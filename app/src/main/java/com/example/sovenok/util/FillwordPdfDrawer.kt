@@ -29,7 +29,7 @@ object FillwordPdfDrawer {
         for (v in 1..variantsCount) {
             // Генерируем сетку (если нужно)
             val manualSize = if (config.sizeMode == com.example.sovenok.data.FillwordSizeMode.MANUAL) config.manualSize else null
-            val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards)
+            val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards, allowVertical = true, addTraps = config.addTraps)
             
             // Основной лист
             var bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
@@ -64,7 +64,7 @@ object FillwordPdfDrawer {
 
         for (v in 1..variantsCount) {
             val manualSize = if (config.sizeMode == com.example.sovenok.data.FillwordSizeMode.MANUAL) config.manualSize else null
-            val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards)
+            val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards, allowVertical = true, addTraps = config.addTraps)
 
             // Основной лист
             var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
