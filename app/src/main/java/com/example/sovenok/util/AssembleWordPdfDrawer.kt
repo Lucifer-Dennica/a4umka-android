@@ -260,7 +260,7 @@ object AssembleWordPdfDrawer {
     private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
         val textSize = 32f
-        // ★ БЕЗ textAlign = CENTER — иначе посимвольная раскраска уезжает влево
+        
         val textPaint = Paint().apply { isAntiAlias = true; textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
         val dashPaint = Paint().apply {
             isAntiAlias = true; color = Color.parseColor("#9AA8A0"); style = Paint.Style.STROKE; strokeWidth = 1.2f
@@ -272,16 +272,16 @@ object AssembleWordPdfDrawer {
         allSyllables.shuffle()
 
         val cols = 4
-        val cellW = (PAGE_WIDTH - margin * 2) / cols   // ~128.75
-        val cellH = 80f                                // ★ маленькие прямоугольные
-        val rows = ceil(allSyllables.size / cols.toFloat()).toInt().coerceAtMost(4)  // ★ до 5 рядов = 20 слогов
+        val cellW = (PAGE_WIDTH - margin * 2) / cols
+        val cellH = 80f
+        val rows = ceil(allSyllables.size / cols.toFloat()).toInt().coerceAtMost(4)
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val prefix = "✂ Разрежь по пунктиру и собери слова: "
         val list = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
         val footerY = PAGE_HEIGHT - 70f
 
-        // Сетка центрируется по вертикали между подзаголовком и футером
+        
         val gridTop = 160f + ((footerY - 110f) - 160f - rows * cellH) / 2f
 
         for (i in allSyllables.indices) {
@@ -290,7 +290,7 @@ object AssembleWordPdfDrawer {
             val inRow = if (row == rows - 1) allSyllables.size - row * cols else cols
             val col = i - row * cols
             val rowWidth = inRow * cellW
-            val rowLeft = (PAGE_WIDTH - rowWidth) / 2f   // неполный ряд — по центру
+            val rowLeft = (PAGE_WIDTH - rowWidth) / 2f
             val left = rowLeft + col * cellW
             val t = gridTop + row * cellH
             canvas.drawRect(RectF(left, t, left + cellW, t + cellH), dashPaint)
@@ -308,7 +308,7 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    // ★ ИСПРАВЛЕНО: все позиции вычисляются через val, никаких переназначений
+    
     private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val textColor = Color.parseColor("#33691E")
 
@@ -340,7 +340,7 @@ object AssembleWordPdfDrawer {
         val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
         val startX = (PAGE_WIDTH - totalW) / 2f
 
-        // ★ Все позиции вычисляются один раз через val
+        
         val emojiX = startX + emojiColW / 2f
         val sylX = startX + emojiColW + gap
         val arrowX = sylX + maxSylW + gap + arrowW / 2f
@@ -358,4 +358,3 @@ object AssembleWordPdfDrawer {
             canvas.drawText(joined, wordX, y + 8f, wordPaint)
         }
     }
-}
