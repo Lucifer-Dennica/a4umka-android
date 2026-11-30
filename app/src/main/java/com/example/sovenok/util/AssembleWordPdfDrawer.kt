@@ -260,7 +260,6 @@ object AssembleWordPdfDrawer {
     private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val margin = 40f
         val textSize = 32f
-        
         val textPaint = Paint().apply { isAntiAlias = true; textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
         val dashPaint = Paint().apply {
             isAntiAlias = true; color = Color.parseColor("#9AA8A0"); style = Paint.Style.STROKE; strokeWidth = 1.2f
@@ -281,7 +280,6 @@ object AssembleWordPdfDrawer {
         val list = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
         val footerY = PAGE_HEIGHT - 70f
 
-        
         val gridTop = 160f + ((footerY - 110f) - 160f - rows * cellH) / 2f
 
         for (i in allSyllables.indices) {
@@ -308,7 +306,6 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    
     private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
         val textColor = Color.parseColor("#33691E")
 
@@ -340,7 +337,6 @@ object AssembleWordPdfDrawer {
         val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
         val startX = (PAGE_WIDTH - totalW) / 2f
 
-        
         val emojiX = startX + emojiColW / 2f
         val sylX = startX + emojiColW + gap
         val arrowX = sylX + maxSylW + gap + arrowW / 2f
@@ -358,3 +354,4 @@ object AssembleWordPdfDrawer {
             canvas.drawText(joined, wordX, y + 8f, wordPaint)
         }
     }
+}
