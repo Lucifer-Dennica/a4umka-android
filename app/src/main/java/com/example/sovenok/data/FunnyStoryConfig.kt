@@ -15,5 +15,7 @@ data class FunnyStoryConfig(
     val count: Int = 3,
     val writer: FunnyStoryWriter = FunnyStoryWriter.ADULT,
     val isBlackAndWhite: Boolean = false,
-    val currentStories: List<FunnyStory> = emptyList()
+    val currentStories: List<FunnyStory> = emptyList(),
+    val customStories: List<FunnyStory> = emptyList(),
+    val includeCustom: Boolean = false
 )
