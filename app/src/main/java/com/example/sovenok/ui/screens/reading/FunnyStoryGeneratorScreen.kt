@@ -3,7 +3,6 @@ package com.example.sovenok.ui.screens.reading
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -32,7 +31,6 @@ import com.example.sovenok.util.FunnyStoryPdfDrawer
 import com.example.sovenok.util.PdfExporter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +45,7 @@ fun FunnyStoryGeneratorScreen(
     var config by remember { mutableStateOf(FunnyStoryConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
     var editorStory by remember { mutableStateOf<FunnyStory?>(null) }
-    var editorIndex by remember { mutableStateOf<Int?>(null) } // null = новая
+    var editorIndex by remember { mutableStateOf<Int?>(null) }
     var showEditor by remember { mutableStateOf(false) }
 
     LaunchedEffect(config.theme, config.count, config.customStories, config.includeCustom) {
@@ -126,8 +124,10 @@ fun FunnyStoryGeneratorScreen(
                                 FunnyStoryTheme.entries.forEach { theme ->
                                     DropdownMenuItem(
                                         text = { Text(when (theme) {
-                                            FunnyStoryTheme.ALL -> "Все темы"; FunnyStoryTheme.FAIRY_TALE -> "Сказка наизнанку"
-                                            FunnyStoryTheme.ABOUT_ME -> "Про меня"; FunnyStoryTheme.ADVENTURE -> "Приключения"
+                                            FunnyStoryTheme.ALL -> "Все темы"
+                                            FunnyStoryTheme.FAIRY_TALE -> "Сказка наизнанку"
+                                            FunnyStoryTheme.ABOUT_ME -> "Про меня"
+                                            FunnyStoryTheme.ADVENTURE -> "Приключения"
                                             FunnyStoryTheme.ANIMALS -> "Животные"
                                         }) },
                                         onClick = { config = config.copy(theme = theme); themeExpanded = false }
@@ -188,7 +188,12 @@ fun FunnyStoryGeneratorScreen(
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Свои истории", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Button(onClick = { editorStory = FunnyStory("Моя история", config.theme, listOf("животное", "цвет", "еда"), "Жил-был {1}. Он был {2} цвета и любил есть {3}.") }) {
+                            Button(onClick = {
+                                val q = listOf("животное", "цвет", "еда")
+                                editorStory = FunnyStory("Моя история", config.theme, q, q, "Жил-был {1}. Он был {2} цвета и любил есть {3}.")
+                                editorIndex = null
+                                showEditor = true
+                            }) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("Новая")
@@ -203,7 +208,11 @@ fun FunnyStoryGeneratorScreen(
                                         Text(story.title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                         Text("вопросов: ${story.questions.size}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                                     }
-                                    IconButton(onClick = { editorStory = story; editorIndex = idx }) {
+                                    IconButton(onClick = {
+                                        editorStory = story
+                                        editorIndex = idx
+                                        showEditor = true
+                                    }) {
                                         Icon(Icons.Default.Edit, contentDescription = "Редактировать")
                                     }
                                     IconButton(onClick = {
@@ -319,7 +328,8 @@ fun FunnyStoryGeneratorScreen(
                 onDismiss = { showEditor = false; editorStory = null; editorIndex = null },
                 onSave = { saved ->
                     val list = config.customStories.toMutableList()
-                    if (editorIndex != null && editorIndex < list.size) list[editorIndex] = saved
+                    val idx = editorIndex
+                    if (idx != null && idx < list.size) list[idx] = saved
                     else list.add(saved)
                     config = config.copy(customStories = list, includeCustom = true)
                     showEditor = false; editorStory = null; editorIndex = null
@@ -369,7 +379,13 @@ private fun StoryEditorDialog(
                     ExposedDropdownMenu(expanded = themeExpanded, onDismissRequest = { themeExpanded = false }) {
                         listOf(FunnyStoryTheme.FAIRY_TALE, FunnyStoryTheme.ABOUT_ME, FunnyStoryTheme.ADVENTURE, FunnyStoryTheme.ANIMALS).forEach { t ->
                             DropdownMenuItem(
-                                text = { Text(when (t) { FunnyStoryTheme.FAIRY_TALE -> "Сказка наизнанку"; FunnyStoryTheme.ABOUT_ME -> "Про меня"; FunnyStoryTheme.ADVENTURE -> "Приключения"; FunnyStoryTheme.ANIMALS -> "Животные"; FunnyStoryTheme.ALL -> "Все" }) },
+                                text = { Text(when (t) {
+                                    FunnyStoryTheme.FAIRY_TALE -> "Сказка наизнанку"
+                                    FunnyStoryTheme.ABOUT_ME -> "Про меня"
+                                    FunnyStoryTheme.ADVENTURE -> "Приключения"
+                                    FunnyStoryTheme.ANIMALS -> "Животные"
+                                    FunnyStoryTheme.ALL -> "Все"
+                                }) },
                                 onClick = { theme = t; themeExpanded = false }
                             )
                         }
@@ -396,7 +412,12 @@ private fun StoryEditorDialog(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Отмена") }
-                    Button(onClick = { onSave(FunnyStory(title.ifBlank { "Моя история" }, theme, qList, template)) }, modifier = Modifier.weight(1f)) { Text("Сохранить") }
+                    Button(
+                        onClick = {
+                            onSave(FunnyStory(title.ifBlank { "Моя история" }, theme, qList, qList, template))
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Сохранить") }
                 }
             }
         }
