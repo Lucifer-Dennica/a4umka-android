@@ -308,12 +308,133 @@ fun FunnyStoryGeneratorScreen(
 
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Весёлые истории", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        "Словесные игры: истории с пропусками",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Взрослый спрашивает слова — «животное», «цвет», «еда» — а ребёнок отвечает наугад, не видя текста. Потом слова вписываются в пропуски на листе, и история читается вслух. Получается смешно: «Слон красит хобот в цвет: тапок».",
-                        style = MaterialTheme.typography.bodyLarge
+                        "Есть игра, в которую можно играть с ребёнком, который ещё не читает и не пишет, — и смеяться будут все. Взрослый спрашивает слова: «назови животное», «назови цвет», «назови самое смешное слово». Ребёнок отвечает наугад, не зная, куда эти слова попадут. А потом слова вставляются в готовую историю и она читается вслух — получается чепуха, от которой хохочет вся семья. Листы печатаются на обычном принтере A4.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Почему это работает даже с малышами",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Обычные задания требуют от ребёнка усилия: сосчитай, прочитай, обведи. Здесь усилия нет — есть только называние слов, а это дошкольник умеет с трёх лет. Зато польза остаётся:",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Словарный запас — ребёнок вспоминает слова по категориям: животные, еда, цвета", style = MaterialTheme.typography.bodySmall)
+                    Text("• Связная речь — историю потом хочется пересказать своими словами", style = MaterialTheme.typography.bodySmall)
+                    Text("• Чувство языка — слышно, когда фраза звучит нелепо, и это смешно", style = MaterialTheme.typography.bodySmall)
+                    Text("• Внимание к смыслу — ребёнок ловит, что история изменилась из-за его слова", style = MaterialTheme.typography.bodySmall)
+                    Text("• Общение — играть в одиночку нельзя, нужен хотя бы один собеседник", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Как играть",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("1. Нажмите «Сохранить в PDF» и распечатайте лист: сверху вопросы, снизу текст истории", style = MaterialTheme.typography.bodySmall)
+                    Text("2. Закройте нижнюю половину листа ладонью или загните", style = MaterialTheme.typography.bodySmall)
+                    Text("3. Спросите слова по порядку и запишите их в строчки", style = MaterialTheme.typography.bodySmall)
+                    Text("4. Впишите слова в пропуски и прочитайте историю вслух — с выражением", style = MaterialTheme.typography.bodySmall)
+                    Text("5. Внизу листа есть рамка: пусть ребёнок нарисует самый смешной момент", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Главное правило: не показывайте текст заранее. Как только ребёнок видит, куда попадёт слово, он начинает подбирать «правильное» — и вся игра пропадает.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Двадцать историй в четырёх темах",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Сказка наизнанку — репка, колобок, теремок, три поросёнка, курочка Ряба: знакомые сюжеты, где всё пошло не так", style = MaterialTheme.typography.bodySmall)
+                    Text("• Про меня — герой сам ребёнок: утро, день рождения, поход в садик, уборка, прогулка", style = MaterialTheme.typography.bodySmall)
+                    Text("• Приключения — космос, пираты, динозавры, подводный мир, ночь в лесу", style = MaterialTheme.typography.bodySmall)
+                    Text("• Животные и зоопарк — звери, которые ведут себя очень странно", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Тему и количество листов выбирайте в блоке «Тема и количество». Кнопка «Другие» перемешивает набор — каждый раз выходит свежая пачка историй, так что занятия не превращаются в зубрёжку одних и тех же сюжетов.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Два режима: кто вписывает слова",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "«Взрослый». Обычные строки и короткие подсказки: «предмет», «занятие», «какой?». Ребёнку остаётся только придумывать и слушать — так играют с 4 лет.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "«Ребёнок сам». Строки крупнее под детский почерк, а подсказки простыми словами: вместо «предмет» — «любая вещь», вместо «какой?» — «какой он: большой, мокрый, колючий». Подходит тем, кто уже пишет печатными буквами.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Свои истории",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "В блоке «Свои истории» нажмите «Новая» и придумайте сюжет сами: заголовок, вопросы по одному на строку и текст с пропусками вида {1}, {2}. Приложение подскажет, если число вопросов и пропусков не сходится. Свои истории можно редактировать, удалять и подмешивать к готовым — включите галочку «Добавлять свои к готовым». Так в лист попадают имена ваших детей, любимые игрушки или слова из текущего урока.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Для какого возраста",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• 4–5 лет. Слова называет ребёнок, пишет и читает взрослый. Берите тему «Животные» — звери, которые делают глупости, смешат безотказно.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("• 6–7 лет. Ребёнок начинает ловить, почему получилось смешно: слово не подходит по смыслу. Это первый опыт языковой игры, из которого потом вырастает чувство юмора в речи.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("• 8 лет и старше. Включайте режим «Ребёнок сам» — заодно тренируется письмо, но незаметно, потому что цель другая.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Когда пригодится",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• В дороге — в поезде, в машине, в очереди: нужен только лист и карандаш", style = MaterialTheme.typography.bodySmall)
+                    Text("• На детском празднике — играть можно компанией, слова называют по очереди", style = MaterialTheme.typography.bodySmall)
+                    Text("• Дома вечером, когда хочется занять ребёнка без экрана", style = MaterialTheme.typography.bodySmall)
+                    Text("• У бабушки — история получится общая, а это лучший повод посмеяться вместе", style = MaterialTheme.typography.bodySmall)
+                    Text("• В саду и в начальной школе — как речевая разминка на 10 минут", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Играть можно прямо в приложении",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Нажмите «Играть» — приложение само спросит слова по одному, а текст истории будет скрыт до конца. Как только последнее слово названо, история появится целиком: читайте вслух или распечатайте тот же сюжет кнопкой «Сохранить в PDF».",
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(32.dp))
                 }
