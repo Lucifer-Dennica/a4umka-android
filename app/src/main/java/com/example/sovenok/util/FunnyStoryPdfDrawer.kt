@@ -50,6 +50,15 @@ object FunnyStoryPdfDrawer {
         val textColor = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#33691E")
         val isChild = config.writer == FunnyStoryWriter.CHILD
 
+        // ★ размеры зависят от режима
+        val qSize = if (isChild) 17f else 14f
+        val bodySize = if (isChild) 17f else 14f
+        val lineHeight = if (isChild) 32f else 26f
+        val qSpacing = if (isChild) 40f else 30f
+        val blankW = if (isChild) 140f else 110f
+
+        val questions = story.questionsFor(config.writer)
+
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 28f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
@@ -73,17 +82,19 @@ object FunnyStoryPdfDrawer {
         val stepPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
         canvas.drawText("1. Спросите слова", margin, 180f, stepPaint)
 
-        // Блок вопросов: текст слева, линия до правого поля
-        val qPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.BLACK; typeface = Typeface.DEFAULT }
+        // Блок вопросов
+        val qPaint = Paint().apply { isAntiAlias = true; textSize = qSize; color = Color.BLACK; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        val lineStartX = margin + 140f
         var currentY = 210f
-        val qSpacing = if (isChild) 36f else 28f
-        for (i in story.questions.indices) {
-            val qText = "${i + 1}. ${story.questions[i]}"
+        for (i in questions.indices) {
+            val qText = "${i + 1}. ${questions[i]}"
             canvas.drawText(qText, margin, currentY, qPaint)
-            val startX = maxOf(lineStartX, margin + qPaint.measureText(qText) + 12f)
-            canvas.drawLine(startX, currentY - 4f, PAGE_WIDTH - margin, currentY - 4f, linePaint)
+            // ★ у взрослого линия выровнена в колонку, у ребёнка — сразу за текстом
+            val textEnd = margin + qPaint.measureText(qText) + 12f
+            val startX = if (isChild) textEnd else maxOf(margin + 140f, textEnd)
+            if (startX < PAGE_WIDTH - margin) {
+                canvas.drawLine(startX, currentY - 4f, PAGE_WIDTH - margin, currentY - 4f, linePaint)
+            }
             currentY += qSpacing
         }
 
@@ -92,16 +103,14 @@ object FunnyStoryPdfDrawer {
         canvas.drawText("2. Впишите их в историю и прочитайте вслух", margin, currentY, stepPaint)
         currentY += 30f
 
-        val bodyPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.BLACK; typeface = Typeface.DEFAULT }
+        val bodyPaint = Paint().apply { isAntiAlias = true; textSize = bodySize; color = Color.BLACK; typeface = Typeface.DEFAULT }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.GRAY; typeface = Typeface.DEFAULT }
-        val lineHeight = 26f
         val spaceW = bodyPaint.measureText(" ")
-        val blankW = if (isChild) 130f else 110f
         val maxLineWidth = PAGE_WIDTH - margin * 2
 
-        val pieces = tokenize(story.template, bodyPaint, spaceW)
+        val pieces = tokenize(story.template, spaceW)
 
-        // Раскладываем куски по строкам
+        // Перенос по словам с учётом линий-пропусков
         val lines = mutableListOf<List<Piece>>()
         var line = mutableListOf<Piece>()
         var lineWidth = 0f
@@ -120,14 +129,12 @@ object FunnyStoryPdfDrawer {
         }
         if (line.isNotEmpty()) lines.add(line.toList())
 
-        // Рисуем строки
         for (l in lines) {
             var x = margin
             for ((idx, p) in l.withIndex()) {
                 if (idx > 0) x += spaceW
                 if (p.isBlank) {
-                    val ly = currentY - 4f
-                    canvas.drawLine(x, ly, x + blankW, ly, linePaint)
+                    canvas.drawLine(x, currentY - 4f, x + blankW, currentY - 4f, linePaint)
                     x += blankW + 2f
                     val numText = "(${p.number})"
                     canvas.drawText(numText, x, currentY - 2f, numPaint)
@@ -153,7 +160,7 @@ object FunnyStoryPdfDrawer {
         }
     }
 
-    private fun tokenize(template: String, bodyPaint: Paint, spaceW: Float): List<Piece> {
+    private fun tokenize(template: String, spaceW: Float): List<Piece> {
         val result = mutableListOf<Piece>()
         var lastEnd = 0
         for (m in blankRegex.findAll(template)) {
