@@ -24,7 +24,7 @@ object FillwordKidsPdfDrawer {
         // Основной лист
         var bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         var canvas = Canvas(bmp)
-        canvas.drawColor(Color.parseColor("#FAFAFA"))
+        canvas.drawColor(Color.WHITE)
         drawPage(canvas, config, data, isAnswer = false)
         pages.add(bmp)
 
@@ -32,7 +32,7 @@ object FillwordKidsPdfDrawer {
         if (config.addAnswers) {
             bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FAFAFA"))
+            canvas.drawColor(Color.WHITE)
             drawPage(canvas, config, data, isAnswer = true)
             pages.add(bmp)
         }
@@ -47,7 +47,7 @@ object FillwordKidsPdfDrawer {
         // Основной лист
         var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         var page = document.startPage(pageInfo)
-        page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+        page.canvas.drawColor(Color.WHITE)
         drawPage(page.canvas, config, data, isAnswer = false)
         document.finishPage(page)
 
@@ -55,7 +55,7 @@ object FillwordKidsPdfDrawer {
         if (config.addAnswers) {
             pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+            page.canvas.drawColor(Color.WHITE)
             drawPage(page.canvas, config, data, isAnswer = true)
             document.finishPage(page)
         }
