@@ -6,9 +6,13 @@ enum class FunnyStoryWriter { ADULT, CHILD }
 data class FunnyStory(
     val title: String,
     val theme: FunnyStoryTheme,
-    val questions: List<String>,
+    val questions: List<String>,       
+    val childQuestions: List<String>,   
     val template: String
-)
+) {
+    fun questionsFor(writer: FunnyStoryWriter): List<String> =
+        if (writer == FunnyStoryWriter.CHILD && childQuestions.isNotEmpty()) childQuestions else questions
+}
 
 data class FunnyStoryConfig(
     val theme: FunnyStoryTheme = FunnyStoryTheme.ALL,
