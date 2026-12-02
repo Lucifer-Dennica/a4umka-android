@@ -1,5 +1,7 @@
 package com.example.sovenok.ui.screens.reading
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,11 +12,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.RebusData
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -22,10 +28,12 @@ fun InteractiveRebusScreen(
     words: List<String>,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     var currentIndex by remember { mutableIntStateOf(0) }
     val currentWord = words.getOrNull(currentIndex) ?: ""
-    
-    val rebuses = remember(currentWord) { RebusData.getRebusWordsForWord(currentWord) }
+    val rebuses = remember(currentWord, RebusData.randomSeed) { 
+        RebusData.getRebusWordsForWord(currentWord) 
+    }
     val answers = remember(currentWord) { mutableStateListOf(*Array(currentWord.length) { "" }) }
     var isSolved by remember(currentWord) { mutableStateOf(false) }
 
@@ -35,10 +43,12 @@ fun InteractiveRebusScreen(
             val char = currentWord[i]
             val input = answers[i].uppercase()
             if (char == ' ') continue
-            
             val rebus = rebuses[i]
-            val expected = if (rebus != null) rebus.word.first().uppercaseChar().toString() else char.toString()
-            
+            val expected = if (rebus != null && !rebus.isReadyLetter) {
+                rebus.word.first().uppercaseChar().toString()
+            } else {
+                char.toString()
+            }
             if (input != expected) {
                 allCorrect = false
             }
@@ -76,20 +86,17 @@ fun InteractiveRebusScreen(
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(16.dp))
-            
             Text(
                 text = "Назови картинку и запиши первую букву:",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
-
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (i in currentWord.indices) {
                     val char = currentWord[i]
                     if (char == ' ') continue
                     val rebus = rebuses[i]
-
                     Card(
                         modifier = Modifier.width(90.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -98,8 +105,24 @@ fun InteractiveRebusScreen(
                             modifier = Modifier.padding(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            if (rebus != null) {
-                                Text(rebus.emoji, fontSize = 36.sp)
+                            if (rebus != null && !rebus.isReadyLetter) {
+                                // Загружаем картинку из assets
+                                val bitmap = remember(rebus.assetPath) {
+                                    try {
+                                        context.assets.open(rebus.assetPath).use { inputStream ->
+                                            BitmapFactory.decodeStream(inputStream)?.asImageBitmap()
+                                        }
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+                                }
+                                if (bitmap != null) {
+                                    Image(
+                                        bitmap = bitmap,
+                                        contentDescription = rebus.word,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 OutlinedTextField(
                                     value = answers[i],
@@ -112,8 +135,9 @@ fun InteractiveRebusScreen(
                                     textStyle = androidx.compose.ui.text.TextStyle(fontSize = 20.sp, textAlign = TextAlign.Center)
                                 )
                             } else {
+                                val letter = if (rebus != null) rebus.word else char.toString()
                                 Text(
-                                    text = char.toString(),
+                                    text = letter,
                                     fontSize = 36.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -125,9 +149,7 @@ fun InteractiveRebusScreen(
                     }
                 }
             }
-
             Spacer(modifier = Modifier.height(24.dp))
-
             if (isSolved) {
                 Text(
                     text = "🎉 Молодец! Слово разгадано: $currentWord",
@@ -136,7 +158,6 @@ fun InteractiveRebusScreen(
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                
                 if (currentIndex < words.size - 1) {
                     Button(
                         onClick = { currentIndex++ }, 
