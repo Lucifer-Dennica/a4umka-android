@@ -87,21 +87,14 @@ object RebusPdfDrawer {
     }
 
     private fun drawSingleRebus(
-        canvas: Canvas,
-        config: RebusConfig,
-        word: String,
-        left: Float,
-        top: Float,
-        width: Float,
-        height: Float,
-        scale: Float,
-        rebusNum: Int,
-        context: Context
+        canvas: Canvas, config: RebusConfig, word: String,
+        left: Float, top: Float, width: Float, height: Float,
+        scale: Float, rebusNum: Int, context: Context
     ) {
         val centerX = left + width / 2f
         val textColor = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#33691E")
         val rebuses = RebusData.getRebusWordsForWord(word)
-        val showChrome = scale >= 0.8f 
+        val showChrome = scale >= 0.8f
 
         if (showChrome) {
             val chipText = "Ребус $rebusNum · по первым буквам"
@@ -145,7 +138,6 @@ object RebusPdfDrawer {
             val rowLeft = centerX - rowW / 2f
             val cardLeft = rowLeft + col * (cardW + gap)
             val cardTop = gridTop + r * (cardH + gap)
-
             canvas.drawRoundRect(RectF(cardLeft, cardTop, cardLeft + cardW, cardTop + cardH), 8f, 8f, cardBorderPaint)
             canvas.drawText("${i + 1}", cardLeft + 6f, cardTop + 16f * scale, numPaint)
 
@@ -154,22 +146,27 @@ object RebusPdfDrawer {
 
             if (rebus != null) {
                 val bitmap = RebusData.loadBitmap(context, rebus.assetPath)
+                val iconSize = cardW * 0.58f
+                val iconTop = cardTop + 20f * scale
                 if (bitmap != null) {
-                    val iconSize = cardW * 0.62f
-                    val iTop = cardTop + 22f * scale
-                    val dst = RectF(cardCenterX - iconSize / 2f, iTop, cardCenterX + iconSize / 2f, iTop + iconSize)
-                    canvas.drawBitmap(bitmap, null, dst, null) // ★ масштабируем под dst
+                    canvas.drawBitmap(bitmap, null,
+                        RectF(cardCenterX - iconSize / 2f, iconTop, cardCenterX + iconSize / 2f, iconTop + iconSize), null)
                 }
+                // ★ подпись МЕЖДУ картинкой и квадратом (только для картинок-предметов)
                 if (config.showHints && !rebus.isReadyLetter) {
-                    canvas.drawText(rebus.word.lowercase(), cardCenterX, cardTop + cardH - 30f * scale, hintPaint)
+                    val hintBaseline = iconTop + iconSize + 13f * scale
+                    canvas.drawText(rebus.word.lowercase(), cardCenterX, hintBaseline, hintPaint)
                 }
+                // квадрат для буквы — только если НЕ готовая
                 if (!rebus.isReadyLetter) {
-                    val boxSize = 30f * scale
-                    canvas.drawRect(cardCenterX - boxSize / 2f, cardTop + cardH - boxSize - 8f * scale, cardCenterX + boxSize / 2f, cardTop + cardH - 8f * scale, letterBoxPaint)
+                    val boxSize = 28f * scale
+                    val boxTop = cardTop + cardH - boxSize - 10f * scale
+                    canvas.drawRect(cardCenterX - boxSize / 2f, boxTop, cardCenterX + boxSize / 2f, boxTop + boxSize, letterBoxPaint)
                 }
             } else {
                 val letter = word.getOrNull(i)?.toString() ?: " "
-                canvas.drawText(letter, cardCenterX, cardTop + cardH * 0.55f, Paint().apply { isAntiAlias = true; textSize = 24f * scale; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER })
+                canvas.drawText(letter, cardCenterX, cardTop + cardH * 0.55f,
+                    Paint().apply { isAntiAlias = true; textSize = 24f * scale; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER })
             }
         }
 
@@ -179,17 +176,15 @@ object RebusPdfDrawer {
         canvas.drawText("Получилось слово:", left, ansY, ansTitlePaint)
 
         val underlinePaint = Paint().apply { color = Color.parseColor("#9E9E9E"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
-        val uw = 16f * scale
-        val ug = 5f * scale
+        val uw = 16f * scale; val ug = 5f * scale
         var ux = left + 4f
-        var uy = ansY + 26f * scale
+        val uy = ansY + 26f * scale
         for (ch in word) {
             if (ch == ' ') { ux += uw / 2f; continue }
             canvas.drawLine(ux, uy, ux + uw, uy, underlinePaint)
             ux += uw + ug
         }
 
-        // Сноска
         if (showChrome) {
             val notePaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.parseColor("#8D8D8D"); textAlign = Paint.Align.CENTER }
             canvas.drawText("Й, Ы, Ь и Ъ могут быть даны готовыми буквами. Ё не заменяем на Е.", centerX, PAGE_HEIGHT - 28f, notePaint)
@@ -216,14 +211,9 @@ object RebusPdfDrawer {
                     canvas.drawText(line, margin + 20f, currentY, subPaint)
                     currentY += 18f
                     line = w
-                } else {
-                    line = test
-                }
+                } else line = test
             }
-            if (line.isNotEmpty()) {
-                canvas.drawText(line, margin + 20f, currentY, subPaint)
-                currentY += 18f
-            }
+            if (line.isNotEmpty()) { canvas.drawText(line, margin + 20f, currentY, subPaint); currentY += 18f }
             currentY += 20f
         }
     }
