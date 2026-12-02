@@ -10,7 +10,6 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.RebusConfig
 import com.example.sovenok.data.RebusData
-import kotlin.math.min
 
 object RebusPdfDrawer {
     const val PAGE_WIDTH = 595f
@@ -25,9 +24,9 @@ object RebusPdfDrawer {
         for (p in 0 until totalPages) {
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(if (config.isBlackAndWhite) Color.WHITE else Color.parseColor("#FAFAFA"))
+            canvas.drawColor(Color.WHITE)
             val pageWords = words.subList(p * perPage, minOf((p + 1) * perPage, words.size))
-            drawMultiPage(canvas, config, pageWords, context)
+            drawMultiPage(canvas, config, pageWords, p * perPage + 1, context)
             pages.add(bmp)
         }
         if (config.addAnswers) {
@@ -49,9 +48,9 @@ object RebusPdfDrawer {
         for (p in 0 until totalPages) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(if (config.isBlackAndWhite) Color.WHITE else Color.parseColor("#FAFAFA"))
+            page.canvas.drawColor(Color.WHITE)
             val pageWords = words.subList(p * perPage, minOf((p + 1) * perPage, words.size))
-            drawMultiPage(page.canvas, config, pageWords, context)
+            drawMultiPage(page.canvas, config, pageWords, p * perPage + 1, context)
             document.finishPage(page)
         }
         if (config.addAnswers) {
@@ -63,16 +62,16 @@ object RebusPdfDrawer {
         }
     }
 
-    private fun drawMultiPage(canvas: Canvas, config: RebusConfig, words: List<String>, context: Context) {
+    private fun drawMultiPage(canvas: Canvas, config: RebusConfig, words: List<String>, startNum: Int, context: Context) {
         val margin = 20f
         val linePaint = Paint().apply { color = Color.parseColor("#D0D0D0"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
         when (config.wordsPerPage) {
-            1 -> drawSingleRebus(canvas, config, words[0], margin, 0f, PAGE_WIDTH - margin * 2, PAGE_HEIGHT, 1f, context)
+            1 -> drawSingleRebus(canvas, config, words[0], margin, 0f, PAGE_WIDTH - margin * 2, PAGE_HEIGHT, 1f, startNum, context)
             2 -> {
                 val halfH = PAGE_HEIGHT / 2f
                 for (i in words.indices) {
                     val top = i * halfH
-                    drawSingleRebus(canvas, config, words[i], margin, top + 10f, PAGE_WIDTH - margin * 2, halfH - 20f, 0.8f, context)
+                    drawSingleRebus(canvas, config, words[i], margin, top + 10f, PAGE_WIDTH - margin * 2, halfH - 20f, 0.8f, startNum + i, context)
                     if (i < words.size - 1) canvas.drawLine(margin, top + halfH, PAGE_WIDTH - margin, top + halfH, linePaint)
                 }
             }
@@ -80,87 +79,120 @@ object RebusPdfDrawer {
                 val quarterH = PAGE_HEIGHT / 4f
                 for (i in words.indices) {
                     val top = i * quarterH
-                    drawSingleRebus(canvas, config, words[i], margin, top + 5f, PAGE_WIDTH - margin * 2, quarterH - 10f, 0.7f, context)
+                    drawSingleRebus(canvas, config, words[i], margin, top + 5f, PAGE_WIDTH - margin * 2, quarterH - 10f, 0.7f, startNum + i, context)
                     if (i < words.size - 1) canvas.drawLine(margin, top + quarterH, PAGE_WIDTH - margin, top + quarterH, linePaint)
                 }
             }
         }
     }
 
-    private fun drawSingleRebus(canvas: Canvas, config: RebusConfig, word: String, left: Float, top: Float, width: Float, height: Float, scale: Float, context: Context) {
+    private fun drawSingleRebus(
+        canvas: Canvas,
+        config: RebusConfig,
+        word: String,
+        left: Float,
+        top: Float,
+        width: Float,
+        height: Float,
+        scale: Float,
+        rebusNum: Int,
+        context: Context
+    ) {
         val centerX = left + width / 2f
         val textColor = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#33691E")
         val rebuses = RebusData.getRebusWordsForWord(word)
-        val titleSize = 22f * scale
-        val titlePaint = Paint().apply { 
-            isAntiAlias = true; textSize = titleSize; color = textColor; 
-            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER 
+        val showChrome = scale >= 0.8f 
+
+        if (showChrome) {
+            val chipText = "Ребус $rebusNum · по первым буквам"
+            val chipPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.parseColor("#33691E"); typeface = Typeface.DEFAULT }
+            val chipW = chipPaint.measureText(chipText) + 24f
+            val chipRect = RectF(centerX - chipW / 2f, top + 18f, centerX + chipW / 2f, top + 38f)
+            canvas.drawRoundRect(chipRect, 6f, 6f, Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL })
+            canvas.drawRoundRect(chipRect, 6f, 6f, Paint().apply { color = Color.parseColor("#A5D6A7"); style = Paint.Style.STROKE; strokeWidth = 1f })
+            canvas.drawText(chipText, centerX, top + 33f, chipPaint.apply { textAlign = Paint.Align.CENTER })
         }
-        canvas.drawText(config.title, centerX, top + 20f * scale, titlePaint)
-        val cols = config.cardsPerRow
-        val totalCards = rebuses.size
-        val rows = (totalCards + cols - 1) / cols
-        val gridTop = top + 30f * scale
-        val cellW = width / cols
-        val cellH = minOf(80f * scale, (height * 0.6f) / rows.coerceAtLeast(1))
-        val cardBorderPaint = Paint().apply { color = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#A5D6A7"); style = Paint.Style.STROKE; strokeWidth = 1f }
-        val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
-        val letterBoxPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
-        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 8f * scale; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        val readyLetterPaint = Paint().apply { isAntiAlias = true; textSize = cellH * 0.5f; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        
-        rebuses.forEachIndexed { i, rebus ->
-            val col = i % cols
-            val row = i / cols
-            val cardLeft = left + col * cellW
-            val cardTop = gridTop + row * cellH
-            canvas.drawRoundRect(RectF(cardLeft + 2f, cardTop + 2f, cardLeft + cellW - 2f, cardTop + cellH - 2f), 4f, 4f, cardBorderPaint)
-            canvas.drawText("${i + 1}", cardLeft + 4f, cardTop + 12f * scale, numPaint)
-            val cardCenterX = cardLeft + cellW / 2f
-            
+
+        val titleSize = 30f * scale
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = titleSize; color = textColor
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(config.title, centerX, top + (if (showChrome) 72f else 26f) * scale, titlePaint)
+
+        if (showChrome) {
+            val subPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+            canvas.drawText("Назови картинку и запиши первую букву. Читай по номерам.", centerX, top + 96f, subPaint)
+            canvas.drawText("Буквы в рамке уже даны: перепиши их без изменений.", centerX, top + 111f, subPaint)
+        }
+
+        val cardW = 92f * scale
+        val cardH = 138f * scale
+        val gap = 10f * scale
+        val cols = minOf(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
+        val rows = (rebuses.size + cols - 1) / cols
+        val gridTop = top + (if (showChrome) 130f else 40f) * scale
+        val cardBorderPaint = Paint().apply { color = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#A5D6A7"); style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
+        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+        val letterBoxPaint = Paint().apply { color = Color.parseColor("#BDBDBD"); style = Paint.Style.STROKE; strokeWidth = 1.2f }
+
+        for (i in rebuses.indices) {
+            val r = i / cols
+            val inRow = if (r == rows - 1) rebuses.size - r * cols else cols
+            val col = i - r * cols
+            val rowW = inRow * cardW + (inRow - 1) * gap
+            val rowLeft = centerX - rowW / 2f
+            val cardLeft = rowLeft + col * (cardW + gap)
+            val cardTop = gridTop + r * (cardH + gap)
+
+            canvas.drawRoundRect(RectF(cardLeft, cardTop, cardLeft + cardW, cardTop + cardH), 8f, 8f, cardBorderPaint)
+            canvas.drawText("${i + 1}", cardLeft + 6f, cardTop + 16f * scale, numPaint)
+
+            val rebus = rebuses[i]
+            val cardCenterX = cardLeft + cardW / 2f
+
             if (rebus != null) {
-                if (rebus.isReadyLetter) {
-                    // Готовая буква — рисуем текст
-                    canvas.drawText(rebus.word, cardCenterX, cardTop + cellH * 0.55f, readyLetterPaint)
-                } else {
-                    // Рисуем картинку из assets
-                    val bitmap = RebusData.loadBitmap(context, rebus.assetPath)
-                    if (bitmap != null) {
-                        val iconSize = (cellH * 0.5f).toInt()
-                        val iconLeft = (cardCenterX - iconSize / 2f).toInt()
-                        val iconTop = (cardTop + cellH * 0.2f).toInt()
-                        canvas.drawBitmap(bitmap, iconLeft.toFloat(), iconTop.toFloat(), null)
-                    }
-                    if (config.showHints) {
-                        canvas.drawText(rebus.word.lowercase(), cardCenterX, cardTop + cellH * 0.85f, hintPaint)
-                    }
+                val bitmap = RebusData.loadBitmap(context, rebus.assetPath)
+                if (bitmap != null) {
+                    val iconSize = cardW * 0.62f
+                    val iTop = cardTop + 22f * scale
+                    val dst = RectF(cardCenterX - iconSize / 2f, iTop, cardCenterX + iconSize / 2f, iTop + iconSize)
+                    canvas.drawBitmap(bitmap, null, dst, null) // ★ масштабируем под dst
+                }
+                if (config.showHints && !rebus.isReadyLetter) {
+                    canvas.drawText(rebus.word.lowercase(), cardCenterX, cardTop + cardH - 30f * scale, hintPaint)
+                }
+                if (!rebus.isReadyLetter) {
+                    val boxSize = 30f * scale
+                    canvas.drawRect(cardCenterX - boxSize / 2f, cardTop + cardH - boxSize - 8f * scale, cardCenterX + boxSize / 2f, cardTop + cardH - 8f * scale, letterBoxPaint)
                 }
             } else {
                 val letter = word.getOrNull(i)?.toString() ?: " "
-                canvas.drawText(letter, cardCenterX, cardTop + cellH * 0.55f, readyLetterPaint)
+                canvas.drawText(letter, cardCenterX, cardTop + cardH * 0.55f, Paint().apply { isAntiAlias = true; textSize = 24f * scale; color = textColor; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER })
             }
-            
-            val boxSize = cellW * 0.3f
-            val boxLeft = cardCenterX - boxSize / 2f
-            val boxTop = cardTop + cellH - boxSize - 2f
-            canvas.drawRect(boxLeft, boxTop, boxLeft + boxSize, boxTop + boxSize, letterBoxPaint)
         }
-        
-        val answerY = gridTop + rows * cellH + 15f * scale
-        val ansTitlePaint = Paint().apply { isAntiAlias = true; textSize = 14f * scale; color = textColor; typeface = Typeface.create("cursive", Typeface.BOLD) }
-        canvas.drawText("Получилось слово:", left, answerY, ansTitlePaint)
-        val boxY = answerY + 5f * scale
-        val boxWidth = 18f * scale
-        val boxSpacing = 3f * scale
-        var currentX = left + 140f * scale
-        for (i in word.indices) {
-            val char = word[i]
-            if (char == ' ') {
-                currentX += boxWidth / 2f
-                continue
-            }
-            canvas.drawRect(currentX, boxY, currentX + boxWidth, boxY + 20f * scale, letterBoxPaint)
-            currentX += boxWidth + boxSpacing
+
+        val blockBottom = gridTop + rows * cardH + (rows - 1) * gap
+        val ansTitlePaint = Paint().apply { isAntiAlias = true; textSize = 20f * scale; color = textColor; typeface = Typeface.create("cursive", Typeface.BOLD) }
+        val ansY = blockBottom + 30f * scale
+        canvas.drawText("Получилось слово:", left, ansY, ansTitlePaint)
+
+        val underlinePaint = Paint().apply { color = Color.parseColor("#9E9E9E"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
+        val uw = 16f * scale
+        val ug = 5f * scale
+        var ux = left + 4f
+        var uy = ansY + 26f * scale
+        for (ch in word) {
+            if (ch == ' ') { ux += uw / 2f; continue }
+            canvas.drawLine(ux, uy, ux + uw, uy, underlinePaint)
+            ux += uw + ug
+        }
+
+        // Сноска
+        if (showChrome) {
+            val notePaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.parseColor("#8D8D8D"); textAlign = Paint.Align.CENTER }
+            canvas.drawText("Й, Ы, Ь и Ъ могут быть даны готовыми буквами. Ё не заменяем на Е.", centerX, PAGE_HEIGHT - 28f, notePaint)
         }
     }
 
