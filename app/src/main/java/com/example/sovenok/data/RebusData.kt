@@ -6,15 +6,14 @@ import android.graphics.BitmapFactory
 
 data class RebusWord(
     val word: String,
-    val assetPath: String, 
-    val isReadyLetter: Boolean = false 
+    val assetPath: String,
+    val isReadyLetter: Boolean = false
 )
 
 object RebusData {
     var currentPack: Int = 1
-    
     var randomSeed: Long = System.currentTimeMillis()
-    
+
     private val letterToFile: Map<Char, String> = mapOf(
         'А' to "ic_rebus_a", 'Б' to "ic_rebus_b", 'В' to "ic_rebus_v",
         'Г' to "ic_rebus_g", 'Д' to "ic_rebus_d", 'Е' to "ic_rebus_e",
@@ -28,61 +27,83 @@ object RebusData {
         'Ъ' to "ic_rebus_1", 'Ы' to "ic_rebus_2", 'Ь' to "ic_rebus_3",
         'Э' to "ic_rebus_e2", 'Ю' to "ic_rebus_yu", 'Я' to "ic_rebus_ya"
     )
-    
-    private val letterToWord: Map<Char, String> = mapOf(
-        'А' to "Арбуз", 'Б' to "Бабочка", 'В' to "Велосипед",
-        'Г' to "Гриб", 'Д' to "Дом", 'Е' to "Ель",
-        'Ё' to "Ёжик", 'Ж' to "Жук", 'З' to "Зебра",
-        'И' to "Игрушка", 'Й' to "Йод", 'К' to "Кот",
-        'Л' to "Лимон", 'М' to "Мяч", 'Н' to "Носки",
-        'О' to "Облако", 'П' to "Пингвин", 'Р' to "Рыба",
-        'С' to "Слон", 'Т' to "Торт", 'У' to "Утка",
-        'Ф' to "Флаг", 'Х' to "Хлеб", 'Ц' to "Цветок",
-        'Ч' to "Часы", 'Ш' to "Шар", 'Щ' to "Щётка",
-        'Ъ' to "Ъ", 'Ы' to "Ы", 'Ь' to "Ь",
-        'Э' to "Экскаватор", 'Ю' to "Юла", 'Я' to "Яблоко"
-    )
-    
-    private val readyLetters = setOf('Й', 'Ъ', 'Ы', 'Ь')
 
-    fun getParsedWords(input: String): List<String> {
-        return input.split("\n")
-            .map { it.trim().uppercase() }
+    private val readyLetters = setOf('Ъ', 'Ы', 'Ь')
+
+    private val pack1 = mapOf( 
+        'А' to "Арбуз", 'Б' to "Бабочка", 'В' to "Велосипед", 'Г' to "Гриб",
+        'Д' to "Дом", 'Е' to "Ель", 'Ё' to "Ёжик", 'Ж' to "Жук", 'З' to "Зебра",
+        'И' to "Игрушка", 'Й' to "Йод", 'К' to "Кот", 'Л' to "Лимон", 'М' to "Мяч",
+        'Н' to "Носки", 'О' to "Облако", 'П' to "Пингвин", 'Р' to "Рыба", 'С' to "Слон",
+        'Т' to "Торт", 'У' to "Утка", 'Ф' to "Флаг", 'Х' to "Хлеб", 'Ц' to "Цветок",
+        'Ч' to "Часы", 'Ш' to "Шар", 'Щ' to "Щётка", 'Э' to "Экскаватор", 'Ю' to "Юла",
+        'Я' to "Яблоко"
+    )
+    private val pack2 = mapOf( 
+        'А' to "Акула", 'Б' to "Белка", 'В' to "Волк", 'Г' to "Гусь", 'Д' to "Дельфин",
+        'Е' to "Енот", 'Ё' to "Ёжик", 'Ж' to "Жираф", 'З' to "Заяц", 'И' to "Игуана",
+        'Й' to "Йоркширский терьер", 
+        'К' to "Кот", 'Л' to "Лев", 'М' to "Медведь", 'Н' to "Носорог", 'О' to "Обезьяна",
+        'П' to "Попугай", 'Р' to "Рыба", 'С' to "Слон", 'Т' to "Тигр", 'У' to "Улитка",
+        'Ф' to "Фламинго", 'Х' to "Хомяк", 'Ц' to "Цыплёнок", 'Ч' to "Черепаха",
+        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юла", 
+        'Я' to "Ящерица" 
+    )
+    private val pack3 = mapOf( 
+        'А' to "Арбуз", 'Б' to "Банан", 'В' to "Виноград", 'Г' to "Груша", 'Д' to "Дыня",
+        'Е' to "Ежевика", 'Ё' to "Ёжик", 
+        'Ж' to "Жимолость", 'З' to "Земляника", 'И' to "Инжир",
+        'Й' to "Йогурт", 
+        'К' to "Клубника", 'Л' to "Лимон", 'М' to "Манго", 'Н' to "Нектарин",
+        'О' to "Огурец", 'П' to "Персик", 'Р' to "Редис", 'С' to "Слива", 'Т' to "Тыква",
+        'У' to "Укроп", 'Ф' to "Фейхоа", 'Х' to "Хурма", 'Ц' to "Цветная капуста",
+        'Ч' to "Черника", 'Ш' to "Шиповник", 'Щ' to "Щавель", 'Э' to "Экзотический фрукт", 
+        'Ю' to "Юзу", 'Я' to "Яблоко"
+    )
+    private val pack4 = mapOf( 
+        'А' to "Автобус", 'Б' to "Барабан", 'В' to "Велосипед", 'Г' to "Гармошка",
+        'Д' to "Домик", 'Е' to "Ёлочная игрушка", 
+        'Ё' to "Ёлочная игрушка", 'Ж' to "Желудь", 'З' to "Зонтик", 'И' to "Паровозик",
+        'Й' to "Йо-йо", 
+        'К' to "Кубики", 'Л' to "Лопатка", 'М' to "Машинка", 'Н' to "Ножницы",
+        'О' to "Обруч", 'П' to "Пирамидка", 'Р' to "Резинка", 'С' to "Скакалка",
+        'Т' to "Тарелка", 'У' to "Утюжок", 'Ф' to "Флажок", 'Х' to "Хлопушка",
+        'Ц' to "Цветок", 'Ч' to "Чашка", 'Ш' to "Шарик", 'Щ' to "Щётка",
+        'Э' to "Экскаватор", 'Ю' to "Юла", 'Я' to "Якорь"
+    )
+
+    private val packs: Map<Int, Map<Char, String>> = mapOf(
+        1 to pack1, 2 to pack2, 3 to pack3, 4 to pack4
+    )
+
+    fun getParsedWords(input: String): List<String> =
+        input.split("\n").map { it.trim().uppercase() }
             .filter { it.isNotBlank() && it.length <= 18 }
-    }
+
+    private fun resolvePack(): Int =
+        if (currentPack in 1..4) currentPack
+        else kotlin.random.Random(randomSeed).nextInt(1, 5)
 
     fun getRebusWordsForWord(word: String): List<RebusWord?> {
         val result = mutableListOf<RebusWord?>()
         val usedWords = mutableSetOf<String>()
-        val random = kotlin.random.Random(randomSeed)
-        
         for (char in word) {
-            if (char == ' ') {
-                result.add(null)
-                continue
-            }
-            
-            val fileName = letterToFile[char]
-            val wordName = letterToWord[char] ?: char.toString()
+            if (char == ' ') { result.add(null); continue }
+            val fileName = letterToFile[char] ?: run { result.add(null); continue }
+            val packNum = resolvePack()
             val isReady = char in readyLetters
-            
-            if (fileName == null) {
-                result.add(null)
-                continue
+            val wordName = if (isReady) char.toString()
+                else packs[packNum]?.get(char) ?: char.toString()
+            if (!isReady && wordName in usedWords) {
+                val alt = (1..4).filter { it != packNum }.randomOrNull()
+                val altWord = alt?.let { packs[it]?.get(char) }
+                if (altWord != null && altWord !in usedWords) {
+                    result.add(RebusWord(altWord, "Alfavit$alt/$fileName.png", false))
+                    usedWords.add(altWord); continue
+                }
             }
-            
-            val packNum = when {
-                currentPack in 1..4 -> currentPack
-                currentPack == 5 -> random.nextInt(1, 5) 
-                else -> 1
-            }
-            
-            val assetPath = "Alfavit$packNum/$fileName.png"
-            
-            val ok = wordName !in usedWords
-            if (ok) usedWords.add(wordName)
-            
-            result.add(RebusWord(wordName, assetPath, isReady))
+            result.add(RebusWord(wordName, "Alfavit$packNum/$fileName.png", isReady))
+            usedWords.add(wordName)
         }
         return result
     }
@@ -91,17 +112,14 @@ object RebusData {
         val rebuses = getRebusWordsForWord(word)
         return rebuses.mapIndexed { index, rebus ->
             val char = word[index]
-            if (rebus != null) rebus.word else "буква $char"
+            if (rebus != null && !rebus.isReadyLetter) rebus.word else "буква $char"
         }.joinToString(", ")
     }
-    
-    fun loadBitmap(context: Context, assetPath: String): Bitmap? {
-        return try {
-            context.assets.open(assetPath).use { inputStream ->
-                BitmapFactory.decodeStream(inputStream)
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
+
+    fun loadBitmap(context: Context, assetPath: String): Bitmap? =
+        try {
+            context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        } catch (e: Exception) { null }
+
+    private fun <T> List<T>.randomOrNull(): T? = if (isEmpty()) null else random()
 }
