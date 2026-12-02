@@ -4,8 +4,9 @@ data class RebusConfig(
     val title: String = "Разгадай моё слово",
     val wordsInput: String = "ШКОЛА\nДРУЖБА",
     val cardsPerRow: Int = 6,
-    val wordsPerPage: Int = 0, 
+    val wordsPerPage: Int = 1, 
     val showHints: Boolean = true,
     val addAnswers: Boolean = true,
-    val isBlackAndWhite: Boolean = false
+    val isBlackAndWhite: Boolean = false,
+    val iconPack: Int = 1 
 )
