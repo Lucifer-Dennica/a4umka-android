@@ -97,7 +97,7 @@ object RebusPdfDrawer {
                     if (i < words.size - 1) canvas.drawLine(margin, top + thirdH, PAGE_WIDTH - margin, top + thirdH, linePaint)
                 }
             }
-           4 -> {
+            4 -> {
                 val quarterH = PAGE_HEIGHT / 4f
                 for (i in words.indices) {
                     val top = i * quarterH
@@ -125,25 +125,9 @@ object RebusPdfDrawer {
         val rebuses = RebusData.getRebusWordsForWord(word)
         val showChrome = scale >= 0.8f
 
-        // Мягкое ограничение: cols уменьшается только если карточка реально не влезает
-        val cols = minOf(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
-
-        // Рассчитываем cardW и, если она слишком узкая, уменьшаем cols
-        val pad = 6f * scale
-        val availW = width - pad * 2f
-        var gap = 8f * scale
-        var cardW = min(92f * scale, (availW - (cols - 1) * gap) / cols)
-        // ★ если карточка уже 50pt — пробуем уменьшить cols
-        var finalCols = cols
-        if (cardW < 50f * scale) {
-            finalCols = (availW / (50f * scale + gap)).toInt().coerceIn(1, cols)
-            cardW = min(92f * scale, (availW - (finalCols - 1) * gap) / finalCols)
-        }
-        val rows = (rebuses.size + cols - 1) / cols
-
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
         val cardBorderPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 8f * scale; color = Color.BLACK; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.BLACK; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
         val letterBoxPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val boxLetterPaint = Paint().apply { isAntiAlias = true; textSize = 16f * scale; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
@@ -179,25 +163,34 @@ object RebusPdfDrawer {
         val gridTop = cursorY + 10f * scale
 
         // ===== РАЗМЕР КАРТОЧЕК =====
+        val cols = min(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
+        val rows = (rebuses.size + cols - 1) / cols
         val pad = 6f * scale
-       val availW = width - pad * 2f
+        val availW = width - pad * 2f
         var gap = 8f * scale
         var cardW = min(92f * scale, (availW - (cols - 1) * gap) / cols)
-        if (cardW < 40f * scale) { cardW = 40f * scale; gap = 4f * scale }
+        // ★ мягкое ограничение: уменьшаем cols только если карточка реально < 50pt
+        var finalCols = cols
+        if (cardW < 50f * scale) {
+            finalCols = (availW / (50f * scale + gap)).toInt().coerceIn(1, cols)
+            cardW = min(92f * scale, (availW - (finalCols - 1) * gap) / finalCols)
+        }
+        val finalRows = (rebuses.size + finalCols - 1) / finalCols
+
         val headerH = gridTop - top
         val footerH = 78f * scale
         val availH = height - headerH - footerH
         var cardH = min(138f * scale, cardW * 1.5f)
-        if (rows > 0 && rows * cardH + (rows - 1) * gap > availH) {
-            cardH = (availH - (rows - 1) * gap) / rows
+        if (finalRows > 0 && finalRows * cardH + (finalRows - 1) * gap > availH) {
+            cardH = (availH - (finalRows - 1) * gap) / finalRows
             if (cardH < 40f * scale) cardH = 40f * scale
         }
-        val gridH = rows * cardH + (rows - 1) * gap
+        val gridH = finalRows * cardH + (finalRows - 1) * gap
 
         for (i in rebuses.indices) {
-            val r = i / cols
-            val inRow = if (r == rows - 1) rebuses.size - r * cols else cols
-            val col = i - r * cols
+            val r = i / finalCols
+            val inRow = if (r == finalRows - 1) rebuses.size - r * finalCols else finalCols
+            val col = i - r * finalCols
             val rowW = inRow * cardW + (inRow - 1) * gap
             val rowLeft = centerX - rowW / 2f
             val cardLeft = rowLeft + col * (cardW + gap)
@@ -217,8 +210,8 @@ object RebusPdfDrawer {
                     canvas.drawBitmap(bitmap, null,
                         RectF(cardCenterX - iconSize / 2f, iconTop, cardCenterX + iconSize / 2f, iconTop + iconSize), null)
                 }
+                // ★ подпись всегда внутри карточки
                 if (config.showHints && !rebus.isReadyLetter) {
-                    // подпись всегда внутри карточки, не ниже её низа
                     val hintY = minOf(iconTop + iconSize + 12f * scale, cardTop + cardH - 10f * scale)
                     canvas.drawText(rebus.word.lowercase(), cardCenterX, hintY, hintPaint)
                 }
