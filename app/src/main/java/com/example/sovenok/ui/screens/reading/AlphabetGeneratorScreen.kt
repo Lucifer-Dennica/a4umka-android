@@ -208,6 +208,51 @@ fun AlphabetGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
+            // БЛОК: Набор картинок
+            item {
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("Набор картинок", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        var packExpanded by remember { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(expanded = packExpanded, onExpandedChange = { packExpanded = it }) {
+                            OutlinedTextField(
+                                value = when(config.iconPack) {
+                                    1 -> "Набор 1 (смешанный)"
+                                    2 -> "Набор 2 (животные)"
+                                    3 -> "Набор 3 (фрукты и овощи)"
+                                    4 -> "Набор 4 (игрушки)"
+                                    5 -> "Рандом (микс из всех)"
+                                    else -> "Набор 1"
+                                },
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Выберите набор") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = packExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(expanded = packExpanded, onDismissRequest = { packExpanded = false }) {
+                                listOf(
+                                    1 to "Набор 1 (смешанный)",
+                                    2 to "Набор 2 (животные)",
+                                    3 to "Набор 3 (фрукты и овощи)",
+                                    4 to "Набор 4 (игрушки)",
+                                    5 to "Рандом (микс из всех)"
+                                ).forEach { (num, text) ->
+                                    DropdownMenuItem(
+                                        text = { Text(text) },
+                                        onClick = { config = config.copy(iconPack = num); packExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // СОВЕТ
             item {
                 Text(
