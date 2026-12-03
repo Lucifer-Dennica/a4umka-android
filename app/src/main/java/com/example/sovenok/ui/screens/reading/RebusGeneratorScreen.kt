@@ -338,17 +338,6 @@ fun RebusGeneratorScreen(
                     Text("• Для следующей попытки достаточно одного нового слова.", style = MaterialTheme.typography.bodySmall)
                     Text("• Взрослый предварительно решает ребус сам: так он увидит, нужна ли поясняющая подпись конкретной картинки.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        "Решать можно и на экране",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Нажмите «Решать на экране» — приложение покажет картинки по одной, ребёнок впишет первую букву в поле, а в конце прочитает собранное слово. Подходит для занятия без принтера.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
         }
