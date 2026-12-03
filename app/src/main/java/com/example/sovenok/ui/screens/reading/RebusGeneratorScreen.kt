@@ -42,6 +42,11 @@ fun RebusGeneratorScreen(
     var config by remember { mutableStateOf(RebusConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
 
+    // синхронизируем выбранный набор картинок с генератором
+    LaunchedEffect(config.iconPack) {
+        RebusData.currentPack = config.iconPack
+    }
+
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(config) {
         delay(300)
@@ -83,6 +88,7 @@ fun RebusGeneratorScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // БЛОК: Заголовок листа
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -101,6 +107,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
+            // БЛОК: Слова
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -120,6 +127,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
+            // БЛОК: Компоновка страницы
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -131,7 +139,12 @@ fun RebusGeneratorScreen(
                         var layoutExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(expanded = layoutExpanded, onExpandedChange = { layoutExpanded = it }) {
                             OutlinedTextField(
-                                value = when(config.cardsPerRow) { 6 -> "6 в ряд — компактно"; 5 -> "5 в ряд — просторнее"; 4 -> "4 в ряд — крупные"; else -> "6 в ряд" },
+                                value = when (config.cardsPerRow) {
+                                    6 -> "6 в ряд — компактно"
+                                    5 -> "5 в ряд — просторнее"
+                                    4 -> "4 в ряд — крупные"
+                                    else -> "6 в ряд"
+                                },
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("Картинок в ряду") },
@@ -139,28 +152,24 @@ fun RebusGeneratorScreen(
                                 modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
                             ExposedDropdownMenu(expanded = layoutExpanded, onDismissRequest = { layoutExpanded = false }) {
-                                listOf(6 to "6 в ряд — компактно", 5 to "5 в ряд — просторнее", 4 to "4 в ряд — крупные").forEach { (num, text) ->
-                                    DropdownMenuItem(text = { Text(text) }, onClick = { config = config.copy(cardsPerRow = num); layoutExpanded = false })
+                                listOf(
+                                    6 to "6 в ряд — компактно",
+                                    5 to "5 в ряд — просторнее",
+                                    4 to "4 в ряд — крупные"
+                                ).forEach { (num, text) ->
+                                    DropdownMenuItem(
+                                        text = { Text(text) },
+                                        onClick = { config = config.copy(cardsPerRow = num); layoutExpanded = false }
+                                    )
                                 }
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        var perPageExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = perPageExpanded, onExpandedChange = { perPageExpanded = it }) {
-                            OutlinedTextField(
-                                value = "Ребусов на лист: ${config.wordsPerPage}",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Экономия бумаги (таблицей)") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = perPageExpanded) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth()
-                            )
-                            ExposedDropdownMenu(expanded = perPageExpanded, onDismissRequest = { perPageExpanded = false }) {
-                                listOf(1 to "1 на лист", 2 to "2 на лист", 3 to "3 на лист", 4 to "4 на лист").forEach { (num, text) ->
-                                    DropdownMenuItem(text = { Text(text) }, onClick = { config = config.copy(wordsPerPage = num); perPageExpanded = false })
-                                }
-                            }
-                        }
+                        Text(
+                            "Слова автоматически раскладываются по листам: сколько влезает — на одном, остальное на следующем.",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                     }
                 }
             }
@@ -177,8 +186,8 @@ fun RebusGeneratorScreen(
                         var packExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(expanded = packExpanded, onExpandedChange = { packExpanded = it }) {
                             OutlinedTextField(
-                                value = when(config.iconPack) {
-                                   1 -> "Набор 1 (смешанный)"
+                                value = when (config.iconPack) {
+                                    1 -> "Набор 1 (смешанный)"
                                     2 -> "Набор 2 (животные)"
                                     3 -> "Набор 3 (фрукты и овощи)"
                                     4 -> "Набор 4 (игрушки)"
@@ -201,12 +210,9 @@ fun RebusGeneratorScreen(
                                 ).forEach { (num, text) ->
                                     DropdownMenuItem(
                                         text = { Text(text) },
-                                        onClick = { 
+                                        onClick = {
                                             config = config.copy(iconPack = num)
-                                            RebusData.currentPack = num
-                                            if (num == 5) {
-                                                RebusData.randomSeed = System.currentTimeMillis()
-                                            }
+                                            if (num == 5) RebusData.randomSeed = System.currentTimeMillis()
                                             packExpanded = false
                                         }
                                     )
@@ -231,6 +237,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
+            // БЛОК: Параметры печати
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -255,6 +262,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
+            // БЛОК: Интерактивный режим
             item {
                 if (words.isNotEmpty()) {
                     Button(
@@ -269,6 +277,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
+            // БЛОК: Предпросмотр
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -308,10 +317,22 @@ fun RebusGeneratorScreen(
                     Text("Ребус из своего слова", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Введите имя, тему урока или короткую фразу — и получите ребус из своего слова на A4.\n\n" +
-                        "Каждая картинка обозначает первую букву своего названия.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "Введите слово или короткую фразу — и получите ребус на A4. Каждая картинка обозначает первую букву своего названия. Ребёнок называет картинки, записывает первые буквы в квадратики и читает получившееся слово по номерам.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Слова автоматически раскладываются по листам: сколько влезает при выбранной ширине ряда — на одном, остальное переносится на следующий. Буквы Ъ, Ы, Ь даются готовыми в рамке — их переписывают без изменений.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Что можно настроить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Картинок в ряду — 4, 5 или 6;", style = MaterialTheme.typography.bodySmall)
+                    Text("• Набор картинок — 4 готовых или рандомный микс с кнопкой «Обновить»;", style = MaterialTheme.typography.bodySmall)
+                    Text("• Подписи картинок — включить или убрать (сложнее);", style = MaterialTheme.typography.bodySmall)
+                    Text("• Листы ответов — для взрослого, с вписанными буквами;", style = MaterialTheme.typography.bodySmall)
+                    Text("• Чёрно-белая печать — для раскраски.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
