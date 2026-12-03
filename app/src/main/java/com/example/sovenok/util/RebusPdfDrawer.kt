@@ -18,10 +18,10 @@ object RebusPdfDrawer {
     const val PAGE_HEIGHT = 842f
 
     private const val MARGIN = 20f
-    private const val CARD_W = 86f   // было 92 — чтобы 6 в ряд влезло в поле 555pt
+    private const val CARD_W = 86f  
     private const val CARD_H = 138f
-    private const val GAP = 6f       // было 10 — уменьшили зазор
-    private const val ICON = 52f     // фикс. размер картинки (не зависит от CARD_W)
+    private const val GAP = 6f       
+    private const val ICON = 52f     
     private const val FOOTER_H = 80f
 
     fun generatePreview(config: RebusConfig, context: Context): List<Bitmap> {
@@ -148,8 +148,8 @@ object RebusPdfDrawer {
 
             if (words.size > 1 && wordIdx > 0) {
                 val sepPaint = Paint().apply { color = Color.parseColor("#D0D0D0"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
-                canvas.drawLine(MARGIN, cursorY - 15f, PAGE_WIDTH - MARGIN, cursorY - 15f, sepPaint)
-                cursorY += 10f
+                canvas.drawLine(MARGIN, cursorY + 10f, PAGE_WIDTH - MARGIN, cursorY + 10f, sepPaint)
+                cursorY += 26f
             }
 
             if (words.size > 1) {
@@ -229,7 +229,7 @@ object RebusPdfDrawer {
                 }
             }
 
-            cursorY = footerTop + 70f
+            cursorY = footerTop + 50f
         }
 
         if (words.size == 1 && !isAnswer) {
