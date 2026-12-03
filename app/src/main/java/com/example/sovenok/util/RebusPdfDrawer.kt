@@ -177,25 +177,18 @@ object RebusPdfDrawer {
                 val rebus = rebuses[i]
 
                 if (rebus != null) {
-                    val bitmap = RebusData.loadBitmap(context, rebus.assetPath)
-                    val iconSize = CARD_W * 0.56f
-                    val iconTop = cardTop + 18f
-                    if (bitmap != null) {
-                        canvas.drawBitmap(bitmap, null,
-                            RectF(cardCenterX - iconSize / 2f, iconTop, cardCenterX + iconSize / 2f, iconTop + iconSize), null)
-                    }
-                    if (config.showHints && !rebus.isReadyLetter) {
-                        val hintY = minOf(iconTop + iconSize + 12f, cardTop + CARD_H - 10f)
+                    val emojiPaint = Paint().apply { textSize = CARD_W * 0.55f; textAlign = Paint.Align.CENTER }
+                    canvas.drawText(rebus.emoji, cardCenterX, cardTop + CARD_H * 0.5f, emojiPaint)
+                    if (config.showHints) {
+                        val hintY = minOf(cardTop + CARD_H * 0.72f, cardTop + CARD_H - 28f)
                         canvas.drawText(rebus.word.lowercase(), cardCenterX, hintY, hintPaint)
                     }
-                    if (!rebus.isReadyLetter) {
-                        val boxSize = min(28f, CARD_H * 0.22f)
-                        val boxTop = cardTop + CARD_H - boxSize - 8f
-                        canvas.drawRect(cardCenterX - boxSize / 2f, boxTop, cardCenterX + boxSize / 2f, boxTop + boxSize, letterBoxPaint)
-                        if (isAnswer) {
-                            val letter = word.getOrNull(i)?.toString() ?: ""
-                            canvas.drawText(letter, cardCenterX, boxTop + boxSize / 2f - (boxLetterPaint.descent() + boxLetterPaint.ascent()) / 2f, boxLetterPaint)
-                        }
+                    val boxSize = min(28f, CARD_H * 0.22f)
+                    val boxTop = cardTop + CARD_H - boxSize - 8f
+                    canvas.drawRect(cardCenterX - boxSize / 2f, boxTop, cardCenterX + boxSize / 2f, boxTop + boxSize, letterBoxPaint)
+                    if (isAnswer) {
+                        val letter = word.getOrNull(i)?.toString() ?: ""
+                        canvas.drawText(letter, cardCenterX, boxTop + boxSize / 2f - (boxLetterPaint.descent() + boxLetterPaint.ascent()) / 2f, boxLetterPaint)
                     }
                 } else {
                     val letter = word.getOrNull(i)?.toString() ?: " "
