@@ -89,7 +89,15 @@ object RebusPdfDrawer {
                     if (i < words.size - 1) canvas.drawLine(margin, top + halfH, PAGE_WIDTH - margin, top + halfH, linePaint)
                 }
             }
-            4 -> {
+            3 -> {
+                val thirdH = PAGE_HEIGHT / 3f
+                for (i in words.indices) {
+                    val top = i * thirdH
+                    drawSingleRebus(canvas, config, words[i], margin, top + 8f, PAGE_WIDTH - margin * 2, thirdH - 16f, 0.75f, startNum + i, context, isAnswer)
+                    if (i < words.size - 1) canvas.drawLine(margin, top + thirdH, PAGE_WIDTH - margin, top + thirdH, linePaint)
+                }
+            }
+           4 -> {
                 val quarterH = PAGE_HEIGHT / 4f
                 for (i in words.indices) {
                     val top = i * quarterH
