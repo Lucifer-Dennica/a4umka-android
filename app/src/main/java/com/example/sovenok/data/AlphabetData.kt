@@ -6,7 +6,8 @@ data class AlphabetLetter(
     val char: Char,
     val uppercase: String,
     val lowercase: String,
-    val word: String
+    val word: String,
+    val packNum: Int = 1
 )
 
 object AlphabetData {
@@ -95,7 +96,7 @@ object AlphabetData {
     fun getLettersByRange(startIndex: Int, endIndex: Int, filter: AlphabetFilter): List<AlphabetLetter> {
         val safeStart = startIndex.coerceIn(0, russianAlphabet.size - 1)
         val safeEnd = endIndex.coerceIn(safeStart, russianAlphabet.size - 1)
-        
+
         return russianAlphabet.subList(safeStart, safeEnd + 1).filter {
             when (filter) {
                 AlphabetFilter.ALL -> true
@@ -107,11 +108,11 @@ object AlphabetData {
 
     fun getLettersByRangeWithPack(startIndex: Int, endIndex: Int, filter: AlphabetFilter, iconPack: Int): List<AlphabetLetter> {
         val baseLetters = getLettersByRange(startIndex, endIndex, filter)
-        
+
         return baseLetters.map { letter ->
             val packNum = if (iconPack in 1..4) iconPack else Random.nextInt(1, 5)
             val word = packs[packNum]?.get(letter.char) ?: letter.word
-            AlphabetLetter(letter.char, letter.uppercase, letter.lowercase, word)
+            AlphabetLetter(letter.char, letter.uppercase, letter.lowercase, word, packNum)
         }
     }
 }
