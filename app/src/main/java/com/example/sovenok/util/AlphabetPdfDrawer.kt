@@ -14,12 +14,28 @@ import androidx.core.content.res.ResourcesCompat
 import com.example.sovenok.R
 import com.example.sovenok.data.*
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.sqrt
 
 object AlphabetPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
     private const val PREVIEW_SCALE = 6  // 4K: 3570×5052 px
+
+    // Имена файлов картинок в папках Alfavit1..4 (транслитерация, как в ребусе)
+    private val letterToFile: Map<Char, String> = mapOf(
+        'А' to "ic_rebus_a", 'Б' to "ic_rebus_b", 'В' to "ic_rebus_v",
+        'Г' to "ic_rebus_g", 'Д' to "ic_rebus_d", 'Е' to "ic_rebus_e",
+        'Ё' to "ic_rebus_yo", 'Ж' to "ic_rebus_zh", 'З' to "ic_rebus_z",
+        'И' to "ic_rebus_i", 'Й' to "ic_rebus_ik", 'К' to "ic_rebus_k",
+        'Л' to "ic_rebus_l", 'М' to "ic_rebus_m", 'Н' to "ic_rebus_n",
+        'О' to "ic_rebus_o", 'П' to "ic_rebus_p", 'Р' to "ic_rebus_r",
+        'С' to "ic_rebus_s", 'Т' to "ic_rebus_t", 'У' to "ic_rebus_u",
+        'Ф' to "ic_rebus_f", 'Х' to "ic_rebus_h", 'Ц' to "ic_rebus_c",
+        'Ч' to "ic_rebus_ch", 'Ш' to "ic_rebus_sh", 'Щ' to "ic_rebus_shch",
+        'Ъ' to "ic_rebus_1", 'Ы' to "ic_rebus_2", 'Ь' to "ic_rebus_3",
+        'Э' to "ic_rebus_e2", 'Ю' to "ic_rebus_yu", 'Я' to "ic_rebus_ya"
+    )
 
     // ============ ПРЕДПРОСМОТР (только ОДНА страница для FULL_PAGE_LETTER, чтобы не вешать UI) ============
     fun getPreviewPages(config: AlphabetConfig, context: Context): List<Bitmap> {
@@ -110,7 +126,7 @@ object AlphabetPdfDrawer {
         drawFullPageLetter(canvas, config, letter, font, mainTextColor, isBW, context)
     }
 
-    // ============ ПЛЕНАЯ БУКВА НА ВЕСЬ ЛИСТ (контурная) ============
+    // ============ ПОЛНАЯ БУКВА НА ВЕСЬ ЛИСТ (контурная) ============
     private fun drawFullPageLetter(
         canvas: Canvas, config: AlphabetConfig, item: AlphabetLetter,
         font: Typeface, textColor: Int, isBW: Boolean, context: Context
@@ -172,7 +188,7 @@ object AlphabetPdfDrawer {
         var imageWidth = 0f
         if (config.showImage) {
             val picSize = 120f
-            val bitmap = loadImageFromAssets(context, item.uppercase.lowercase(), config.iconPack)
+            val bitmap = loadImageFromAssets(context, item.char, item.packNum)
             val picCenterX = if (config.case == AlphabetCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             if (bitmap != null) {
                 val rect = RectF(
@@ -201,7 +217,7 @@ object AlphabetPdfDrawer {
         }
     }
 
-    // ============ ПЛЕНАЯ СТРАНИЦА — ПЛЕНАЯ БУКВА (для PDF) ============
+    // ============ ПОЛНАЯ СТРАНИЦА — ПОЛНАЯ БУКВА (для PDF) ============
     fun drawFullPageLetterDocument(document: PdfDocument, config: AlphabetConfig, context: Context) {
         val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return
@@ -372,7 +388,7 @@ object AlphabetPdfDrawer {
             if (config.showImage) {
                 val picSize = minOf(cellWidth, cellHeight) * 0.42f
                 val picCenterY = top + cellHeight * 0.62f
-                val bitmap = loadImageFromAssets(context, item.uppercase.lowercase(), config.iconPack)
+                val bitmap = loadImageFromAssets(context, item.char, item.packNum)
 
                 if (bitmap != null) {
                     val rect = RectF(centerX - picSize / 2f, picCenterY - picSize / 2f, centerX + picSize / 2f, picCenterY + picSize / 2f)
@@ -397,10 +413,10 @@ object AlphabetPdfDrawer {
         }
     }
 
-    private fun loadImageFromAssets(context: Context, letter: String, iconPack: Int): Bitmap? {
+    private fun loadImageFromAssets(context: Context, char: Char, packNum: Int): Bitmap? {
+        val fileName = letterToFile[char] ?: return null
         return try {
-            val packNum = if (iconPack in 1..4) iconPack else kotlin.random.Random.nextInt(1, 5)
-            val inputStream = context.assets.open("Alfavit$packNum/$letter.png")
+            val inputStream = context.assets.open("Alfavit$packNum/$fileName.png")
             BitmapFactory.decodeStream(inputStream)
         } catch (e: Exception) {
             null
