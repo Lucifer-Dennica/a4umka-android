@@ -249,6 +249,21 @@ fun AlphabetGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
+                        // Кнопка "Обновить" только для рандомного набора
+                        if (config.iconPack == 5) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    // Пересоздаём превью с новым рандомным seed
+                                    previewPages = AlphabetPdfDrawer.getPreviewPages(config, context)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Обновить картинки")
+                            }
+                        }
                     }
                 }
             }
