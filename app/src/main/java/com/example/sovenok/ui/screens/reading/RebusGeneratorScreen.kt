@@ -43,6 +43,14 @@ fun RebusGeneratorScreen(
     var showInfoSheet by remember { mutableStateOf(false) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
+    
+    LaunchedEffect(config.iconPack) {
+        RebusData.currentPack = config.iconPack
+        if (config.iconPack == 5) {
+            RebusData.randomSeed = System.currentTimeMillis()
+        }
+    }
+    
     LaunchedEffect(config) {
         delay(300)
         previewPages = RebusPdfDrawer.generatePreview(config, context)
@@ -223,7 +231,10 @@ fun RebusGeneratorScreen(
                         if (config.iconPack == 5) {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
-                                onClick = { previewPages = RebusPdfDrawer.generatePreview(config, context) },
+                                onClick = { 
+                                    RebusData.randomSeed = System.currentTimeMillis()
+                                    previewPages = RebusPdfDrawer.generatePreview(config, context) 
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null)
