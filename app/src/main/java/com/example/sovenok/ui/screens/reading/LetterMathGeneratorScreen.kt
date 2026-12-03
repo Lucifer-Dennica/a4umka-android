@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sovenok.data.LetterMathBg
 import com.example.sovenok.data.LetterMathConfig
 import com.example.sovenok.data.LetterMathDifficulty
 import com.example.sovenok.data.LetterMathHint
