@@ -125,9 +125,14 @@ object RebusPdfDrawer {
         val rebuses = RebusData.getRebusWordsForWord(word)
         val showChrome = scale >= 0.8f
 
+        // ★ АВТО-КОРРЕКТИРОВКА: при малом масштабе ограничиваем cols до 3
+        val maxCols = if (scale < 0.8f) 3 else config.cardsPerRow
+        val cols = minOf(rebuses.size, maxCols).coerceAtLeast(1)
+        val rows = (rebuses.size + cols - 1) / cols
+
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
         val cardBorderPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.BLACK; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 8f * scale; color = Color.BLACK; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
         val letterBoxPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val boxLetterPaint = Paint().apply { isAntiAlias = true; textSize = 16f * scale; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
@@ -162,11 +167,9 @@ object RebusPdfDrawer {
 
         val gridTop = cursorY + 10f * scale
 
-        // ===== РАЗМЕР КАРТОЧЕК С ПОДБОРОМ ПОД ШИРИНУ И ВЫСОТУ =====
-        val cols = min(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
-        val rows = (rebuses.size + cols - 1) / cols
+        // ===== РАЗМЕР КАРТОЧЕК =====
         val pad = 6f * scale
-        val availW = width - pad * 2f
+       val availW = width - pad * 2f
         var gap = 8f * scale
         var cardW = min(92f * scale, (availW - (cols - 1) * gap) / cols)
         if (cardW < 40f * scale) { cardW = 40f * scale; gap = 4f * scale }
