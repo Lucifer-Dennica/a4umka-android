@@ -18,16 +18,17 @@ object RebusPdfDrawer {
     const val PAGE_HEIGHT = 842f
 
     private const val MARGIN = 20f
-    private const val CARD_W = 92f
+    private const val CARD_W = 86f   // было 92 — чтобы 6 в ряд влезло в поле 555pt
     private const val CARD_H = 138f
-    private const val GAP = 10f
+    private const val GAP = 6f       // было 10 — уменьшили зазор
+    private const val ICON = 52f     // фикс. размер картинки (не зависит от CARD_W)
     private const val FOOTER_H = 80f
 
     fun generatePreview(config: RebusConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val words = RebusData.getParsedWords(config.wordsInput)
         if (words.isEmpty()) return pages
-        val pagesList = packWordsToPages(words, config.cardsPerRow)
+        val pagesList = packWordsToPages(words, config.cardsPerRow, config.wordsPerPage)
         for ((idx, pageWords) in pagesList.withIndex()) {
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
@@ -50,7 +51,7 @@ object RebusPdfDrawer {
     fun drawDocument(document: PdfDocument, config: RebusConfig, context: Context) {
         val words = RebusData.getParsedWords(config.wordsInput)
         if (words.isEmpty()) return
-        val pagesList = packWordsToPages(words, config.cardsPerRow)
+        val pagesList = packWordsToPages(words, config.cardsPerRow, config.wordsPerPage)
         var pageNum = 1
         for ((idx, pageWords) in pagesList.withIndex()) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
@@ -70,16 +71,17 @@ object RebusPdfDrawer {
         }
     }
 
-    private fun packWordsToPages(words: List<String>, cardsPerRow: Int): List<List<String>> {
+    private fun packWordsToPages(words: List<String>, cardsPerRow: Int, wordsPerPage: Int): List<List<String>> {
+        // Режим «1 слово на лист» — каждая страница строго из одного слова
+        if (wordsPerPage == 1) return words.map { listOf(it) }
+
         val pages = mutableListOf<List<String>>()
         var currentPage = mutableListOf<String>()
         var usedHeight = 0f
-        // при нескольких словах блок начинается после заголовка (~64) и до футера
         val availH = PAGE_HEIGHT - 64f - FOOTER_H
         for (word in words) {
             val rows = ceil(word.length.toFloat() / cardsPerRow).toInt().coerceAtLeast(1)
             val blockH = rows * CARD_H + (rows - 1) * GAP
-            // + мини-заголовок (24) всегда при multi, + разделитель (10) для слов после первого, + отступ блока (70)
             val step = blockH + 70f + 24f + (if (currentPage.isEmpty()) 0f else 10f)
             if (usedHeight + step > availH && currentPage.isNotEmpty()) {
                 pages.add(currentPage.toList())
@@ -144,14 +146,12 @@ object RebusPdfDrawer {
             val rows = ceil(rebuses.size.toFloat() / cols).toInt().coerceAtLeast(1)
             val blockH = rows * CARD_H + (rows - 1) * GAP
 
-            // разделитель между словами
             if (words.size > 1 && wordIdx > 0) {
                 val sepPaint = Paint().apply { color = Color.parseColor("#D0D0D0"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
                 canvas.drawLine(MARGIN, cursorY - 15f, PAGE_WIDTH - MARGIN, cursorY - 15f, sepPaint)
                 cursorY += 10f
             }
 
-            // мини-заголовок для каждого слова при multi
             if (words.size > 1) {
                 val miniTitlePaint = Paint().apply {
                     isAntiAlias = true; textSize = 18f; color = Color.parseColor("#33691E")
@@ -161,7 +161,6 @@ object RebusPdfDrawer {
                 cursorY += 24f
             }
 
-            // ★ блок карточек стартует от ТЕКУЩЕГО cursorY, а не от фиксированного gridTop
             val blockTop = if (words.size == 1) cursorY + 10f else cursorY
 
             for (i in rebuses.indices) {
@@ -181,14 +180,13 @@ object RebusPdfDrawer {
 
                 if (rebus != null) {
                     val bitmap = RebusData.loadBitmap(context, rebus.assetPath)
-                    val iconSize = CARD_W * 0.56f
                     val iconTop = cardTop + 18f
                     if (bitmap != null) {
                         canvas.drawBitmap(bitmap, null,
-                            RectF(cardCenterX - iconSize / 2f, iconTop, cardCenterX + iconSize / 2f, iconTop + iconSize), null)
+                            RectF(cardCenterX - ICON / 2f, iconTop, cardCenterX + ICON / 2f, iconTop + ICON), null)
                     }
                     if (config.showHints && !rebus.isReadyLetter) {
-                        val hintY = minOf(iconTop + iconSize + 12f, cardTop + CARD_H - 28f)
+                        val hintY = minOf(iconTop + ICON + 12f, cardTop + CARD_H - 28f)
                         canvas.drawText(rebus.word.lowercase(), cardCenterX, hintY, hintPaint)
                     }
                     if (!rebus.isReadyLetter) {
