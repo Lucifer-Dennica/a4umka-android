@@ -125,9 +125,20 @@ object RebusPdfDrawer {
         val rebuses = RebusData.getRebusWordsForWord(word)
         val showChrome = scale >= 0.8f
 
-        // ★ АВТО-КОРРЕКТИРОВКА: при малом масштабе ограничиваем cols до 3
-        val maxCols = if (scale < 0.8f) 3 else config.cardsPerRow
-        val cols = minOf(rebuses.size, maxCols).coerceAtLeast(1)
+        // Мягкое ограничение: cols уменьшается только если карточка реально не влезает
+        val cols = minOf(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
+
+        // Рассчитываем cardW и, если она слишком узкая, уменьшаем cols
+        val pad = 6f * scale
+        val availW = width - pad * 2f
+        var gap = 8f * scale
+        var cardW = min(92f * scale, (availW - (cols - 1) * gap) / cols)
+        // ★ если карточка уже 50pt — пробуем уменьшить cols
+        var finalCols = cols
+        if (cardW < 50f * scale) {
+            finalCols = (availW / (50f * scale + gap)).toInt().coerceIn(1, cols)
+            cardW = min(92f * scale, (availW - (finalCols - 1) * gap) / finalCols)
+        }
         val rows = (rebuses.size + cols - 1) / cols
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
@@ -207,7 +218,9 @@ object RebusPdfDrawer {
                         RectF(cardCenterX - iconSize / 2f, iconTop, cardCenterX + iconSize / 2f, iconTop + iconSize), null)
                 }
                 if (config.showHints && !rebus.isReadyLetter) {
-                    canvas.drawText(rebus.word.lowercase(), cardCenterX, iconTop + iconSize + 12f * scale, hintPaint)
+                    // подпись всегда внутри карточки, не ниже её низа
+                    val hintY = minOf(iconTop + iconSize + 12f * scale, cardTop + cardH - 10f * scale)
+                    canvas.drawText(rebus.word.lowercase(), cardCenterX, hintY, hintPaint)
                 }
                 if (!rebus.isReadyLetter) {
                     val boxSize = min(28f * scale, cardH * 0.22f)
