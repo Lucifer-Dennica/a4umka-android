@@ -78,7 +78,7 @@ object RebusData {
 
     fun getParsedWords(input: String): List<String> =
         input.split("\n").map { it.trim().uppercase() }
-            .filter { it.isNotBlank() && it.length <= 18 }
+            .filter { it.isNotBlank() && it.length in 2..8 }
 
     private fun resolvePack(): Int =
         if (currentPack in 1..4) currentPack
