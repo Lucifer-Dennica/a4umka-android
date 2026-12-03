@@ -21,7 +21,6 @@ object RebusPdfDrawer {
     private const val CARD_W = 92f
     private const val CARD_H = 138f
     private const val GAP = 10f
-    private const val HEADER_H = 150f
     private const val FOOTER_H = 80f
 
     fun generatePreview(config: RebusConfig, context: Context): List<Bitmap> {
@@ -75,17 +74,20 @@ object RebusPdfDrawer {
         val pages = mutableListOf<List<String>>()
         var currentPage = mutableListOf<String>()
         var usedHeight = 0f
-        val availH = PAGE_HEIGHT - MARGIN * 2f - HEADER_H - FOOTER_H
+        // при нескольких словах блок начинается после заголовка (~64) и до футера
+        val availH = PAGE_HEIGHT - 64f - FOOTER_H
         for (word in words) {
             val rows = ceil(word.length.toFloat() / cardsPerRow).toInt().coerceAtLeast(1)
             val blockH = rows * CARD_H + (rows - 1) * GAP
-            if (usedHeight + blockH > availH && currentPage.isNotEmpty()) {
+            // + мини-заголовок (24) всегда при multi, + разделитель (10) для слов после первого, + отступ блока (70)
+            val step = blockH + 70f + 24f + (if (currentPage.isEmpty()) 0f else 10f)
+            if (usedHeight + step > availH && currentPage.isNotEmpty()) {
                 pages.add(currentPage.toList())
                 currentPage.clear()
                 usedHeight = 0f
             }
             currentPage.add(word)
-            usedHeight += blockH
+            usedHeight += step
         }
         if (currentPage.isNotEmpty()) pages.add(currentPage.toList())
         return pages
@@ -136,22 +138,20 @@ object RebusPdfDrawer {
             cursorY += 40f
         }
 
-        val gridTop = cursorY + 10f
-
         for ((wordIdx, word) in words.withIndex()) {
             val rebuses = rebusesPerWord[wordIdx]
             val cols = min(rebuses.size, config.cardsPerRow).coerceAtLeast(1)
             val rows = ceil(rebuses.size.toFloat() / cols).toInt().coerceAtLeast(1)
-            val rowW = cols * CARD_W + (cols - 1) * GAP
-            val rowLeft = centerX - rowW / 2f
             val blockH = rows * CARD_H + (rows - 1) * GAP
 
+            // разделитель между словами
             if (words.size > 1 && wordIdx > 0) {
                 val sepPaint = Paint().apply { color = Color.parseColor("#D0D0D0"); strokeWidth = 1.5f; style = Paint.Style.STROKE }
                 canvas.drawLine(MARGIN, cursorY - 15f, PAGE_WIDTH - MARGIN, cursorY - 15f, sepPaint)
                 cursorY += 10f
             }
 
+            // мини-заголовок для каждого слова при multi
             if (words.size > 1) {
                 val miniTitlePaint = Paint().apply {
                     isAntiAlias = true; textSize = 18f; color = Color.parseColor("#33691E")
@@ -161,6 +161,9 @@ object RebusPdfDrawer {
                 cursorY += 24f
             }
 
+            // ★ блок карточек стартует от ТЕКУЩЕГО cursorY, а не от фиксированного gridTop
+            val blockTop = if (words.size == 1) cursorY + 10f else cursorY
+
             for (i in rebuses.indices) {
                 val r = i / cols
                 val inRow = if (r == rows - 1) rebuses.size - r * cols else cols
@@ -168,7 +171,7 @@ object RebusPdfDrawer {
                 val curRowW = inRow * CARD_W + (inRow - 1) * GAP
                 val curRowLeft = centerX - curRowW / 2f
                 val cardLeft = curRowLeft + col * (CARD_W + GAP)
-                val cardTop = gridTop + r * (CARD_H + GAP)
+                val cardTop = blockTop + r * (CARD_H + GAP)
 
                 canvas.drawRoundRect(RectF(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H), 8f, 8f, cardBorderPaint)
                 canvas.drawText("${i + 1}", cardLeft + 6f, cardTop + 14f, numPaint)
@@ -204,7 +207,7 @@ object RebusPdfDrawer {
                 }
             }
 
-            val footerTop = gridTop + blockH
+            val footerTop = blockTop + blockH
             if (isAnswer) {
                 val wordPaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = Color.parseColor("#33691E"); typeface = Typeface.DEFAULT_BOLD }
                 canvas.drawText(word, MARGIN, footerTop + 34f, wordPaint)
@@ -228,7 +231,7 @@ object RebusPdfDrawer {
                 }
             }
 
-            cursorY = footerTop + (if (isAnswer) 90f else 70f)
+            cursorY = footerTop + 70f
         }
 
         if (words.size == 1 && !isAnswer) {
