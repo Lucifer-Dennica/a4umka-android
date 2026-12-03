@@ -19,10 +19,10 @@ object LetterMathPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
-    private val GREEN = Color.parseColor("#33691E")        
-    private val BLACK = Color.BLACK                         
-    private val OPERATOR_COLOR = Color.parseColor("#C8A97A") 
-    private val CELL_FILL = Color.parseColor("#FFFDF5")      
+    private val GREEN = Color.parseColor("#33691E")
+    private val BLACK = Color.BLACK
+    private val OPERATOR_COLOR = Color.parseColor("#C8A97A")
+    private val CELL_FILL = Color.parseColor("#FFFDF5")
 
     fun generatePreview(config: LetterMathConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
@@ -39,11 +39,14 @@ object LetterMathPdfDrawer {
             pages.add(bmp)
         }
 
-        val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-        val ansCanvas = Canvas(ansBmp)
-        ansCanvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
-        drawAnswersPage(ansCanvas, config, problems)
-        pages.add(ansBmp)
+        val answerPages = splitAnswersToPages(problems)
+        for ((idx, pageProblems) in answerPages.withIndex()) {
+            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val ansCanvas = Canvas(ansBmp)
+            ansCanvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            drawAnswersPage(ansCanvas, config, pageProblems, idx + 1, answerPages.size)
+            pages.add(ansBmp)
+        }
 
         return pages
     }
@@ -63,17 +66,57 @@ object LetterMathPdfDrawer {
             document.finishPage(page)
         }
 
-        val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-        val ansPage = document.startPage(ansPageInfo)
-        ansPage.canvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
-        drawAnswersPage(ansPage.canvas, config, problems)
-        document.finishPage(ansPage)
+        val answerPages = splitAnswersToPages(problems)
+        for ((idx, pageProblems) in answerPages.withIndex()) {
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val page = document.startPage(pageInfo)
+            page.canvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            drawAnswersPage(page.canvas, config, pageProblems, idx + 1, answerPages.size)
+            document.finishPage(page)
+        }
+    }
+
+    private fun splitAnswersToPages(problems: List<MathProblem>): List<List<MathProblem>> {
+        val pages = mutableListOf<List<MathProblem>>()
+        var currentPage = mutableListOf<MathProblem>()
+        var usedHeight = 0f
+        val cardHeight = 92f
+        val gap = 10f
+        val startY = 110f
+        val availH = PAGE_HEIGHT - startY - 30f
+        for (problem in problems) {
+            val step = cardHeight + gap
+            if (usedHeight + step > availH && currentPage.isNotEmpty()) {
+                pages.add(currentPage.toList())
+                currentPage.clear()
+                usedHeight = 0f
+            }
+            currentPage.add(problem)
+            usedHeight += step
+        }
+        if (currentPage.isNotEmpty()) pages.add(currentPage.toList())
+        return pages
+    }
+
+    private fun drawFormula(canvas: Canvas, formula: String, x: Float, y: Float, basePaint: Paint): Float {
+        val letterPaint = Paint(basePaint).apply { color = BLACK }
+        val opPaint = Paint(basePaint).apply { color = OPERATOR_COLOR }
+        val spacePaint = Paint(basePaint)
+        var curX = x
+        val tokens = formula.split(" ")
+        for ((idx, token) in tokens.withIndex()) {
+            if (idx > 0) curX += spacePaint.measureText(" ")
+            val isOp = token == "+" || token == "−" || token == "="
+            val paint = if (isOp) opPaint else letterPaint
+            canvas.drawText(token, curX, y, paint)
+            curX += paint.measureText(token)
+        }
+        return curX
     }
 
     private fun drawPage(canvas: Canvas, config: LetterMathConfig, problems: List<MathProblem>, pageNum: Int) {
         val margin = 40f
 
-        // ШАПКА
         val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
         canvas.drawText("Имя:", margin, 40f, headerPaint)
@@ -85,7 +128,7 @@ object LetterMathPdfDrawer {
             LetterMathDifficulty.HARD -> "трудные"
         }
         val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
-        val chipBorder = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val chipBorder = Paint().apply { color = OPERATOR_COLOR; style = Paint.Style.STROKE; strokeWidth = 1f }
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - 40f, 25f, PAGE_WIDTH / 2f + 40f, 45f), 5f, 5f, chipFill)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - 40f, 25f, PAGE_WIDTH / 2f + 40f, 45f), 5f, 5f, chipBorder)
         val centerTextPaint = Paint(headerPaint).apply { textAlign = Paint.Align.CENTER; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
@@ -94,7 +137,6 @@ object LetterMathPdfDrawer {
         canvas.drawText("Дата:", PAGE_WIDTH - 120f, 40f, headerPaint)
         canvas.drawLine(PAGE_WIDTH - 85f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
 
-        // ЗАГОЛОВОК (зелёный)
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 32f; color = GREEN
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
@@ -103,7 +145,6 @@ object LetterMathPdfDrawer {
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText("«+» — допиши буквы в конец, «−» — вычеркни их. Должно получиться настоящее слово!", PAGE_WIDTH / 2f, 110f, subPaint)
 
-        // ЗАДАЧИ
         val startY = 140f
         val cardHeight = 80f
         val cardSpacing = 8f
@@ -111,7 +152,7 @@ object LetterMathPdfDrawer {
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val cardBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
-        val formulaPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
+        val formulaPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD }
         val cellFillPaint = Paint().apply { color = CELL_FILL; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply { color = OPERATOR_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.3f }
         val draftLinePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f) }
@@ -135,7 +176,7 @@ object LetterMathPdfDrawer {
             canvas.drawCircle(margin + 20f, top + 25f, 12f, numCirclePaint)
             canvas.drawText("${i + 1}", margin + 20f, top + 30f, numPaint)
 
-            canvas.drawText(problem.formula + " =", margin + 45f, top + 32f, formulaPaint)
+            drawFormula(canvas, problem.formula + " =", margin + 45f, top + 32f, formulaPaint)
 
             if (config.hint == LetterMathHint.PICTURE) {
                 canvas.drawText(problem.emoji, margin + cardWidth - 40f, top + 35f, emojiPaint)
@@ -158,9 +199,97 @@ object LetterMathPdfDrawer {
         canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
     }
 
-    private fun drawAnswersPage(canvas: Canvas, config: LetterMathConfig, problems: List<MathProblem>) {
+    private fun drawAnswersPage(
+        canvas: Canvas,
+        config: LetterMathConfig,
+        problems: List<MathProblem>,
+        pageNum: Int,
+        totalPages: Int
+    ) {
         val margin = 40f
 
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 32f; color = GREEN
-            typeface =
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("Ответы", PAGE_WIDTH / 2f, 60f, titlePaint)
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText("для взрослого: слово и как оно получается по шагам", PAGE_WIDTH / 2f, 80f, subPaint)
+
+        val cardWidth = (PAGE_WIDTH - margin * 2 - 10f) / 2f
+        val cardHeight = 92f
+        val gap = 10f
+        val startY = 110f
+
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
+        val emojiPaint = Paint().apply { textSize = 20f }
+
+        for (i in problems.indices) {
+            val problem = problems[i]
+            val col = i % 2
+            val row = i / 2
+            val left = margin + col * (cardWidth + gap)
+            val top = startY + row * (cardHeight + gap)
+
+            val cardRect = RectF(left, top, left + cardWidth, top + cardHeight)
+            canvas.drawRoundRect(cardRect, 8f, 8f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 8f, 8f, cardBorderPaint)
+
+            canvas.drawCircle(left + 18f, top + 20f, 10f, numCirclePaint)
+            canvas.drawText("${i + 1}", left + 18f, top + 24f, numPaint)
+            canvas.drawText(problem.emoji, left + 35f, top + 25f, emojiPaint)
+            canvas.drawText(problem.targetWord, left + 60f, top + 25f, wordPaint)
+
+            val maxW = cardWidth - 20f
+            val availableH = cardHeight - 45f - 8f
+            var stepSize = 10f
+            while (stepSize >= 7f) {
+                val probe = Paint().apply { isAntiAlias = true; textSize = stepSize; typeface = Typeface.DEFAULT }
+                val lines = countLines(problem.steps, probe, maxW)
+                if (lines * (stepSize * 1.35f) <= availableH) break
+                stepSize -= 1f
+            }
+            val stepPaint = Paint().apply { isAntiAlias = true; textSize = stepSize; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+            val lineH = stepSize * 1.35f
+            var x = left + 10f
+            var y = top + 45f
+            var line = ""
+            for (part in problem.steps) {
+                val test = if (line.isEmpty()) part else "$line → $part"
+                if (stepPaint.measureText(test) > maxW && line.isNotEmpty()) {
+                    canvas.drawText(line, x, y, stepPaint)
+                    y += lineH
+                    line = part
+                } else {
+                    line = test
+                }
+            }
+            if (line.isNotEmpty()) canvas.drawText(line, x, y, stepPaint)
+        }
+
+        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+        canvas.drawText("ответы · стр. $pageNum из $totalPages", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
+    }
+
+    private fun countLines(parts: List<String>, paint: Paint, maxWidth: Float): Int {
+        var lines = 1
+        var line = ""
+        for (part in parts) {
+            val test = if (line.isEmpty()) part else "$line → $part"
+            if (paint.measureText(test) > maxWidth && line.isNotEmpty()) {
+                lines++
+                line = part
+            } else {
+                line = test
+            }
+        }
+        return lines
+    }
+}
