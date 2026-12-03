@@ -42,14 +42,14 @@ object RebusData {
     private val pack2 = mapOf( 
         'А' to "Акула", 'Б' to "Белка", 'В' to "Волк", 'Г' to "Гусь", 'Д' to "Дельфин",
         'Е' to "Енот", 'Ё' to "Ёжик", 'Ж' to "Жираф", 'З' to "Заяц", 'И' to "Игуана",
-        'Й' to "Йоркширский терьер", 
+        'Й' to "Йоркширский терьер",
         'К' to "Кот", 'Л' to "Лев", 'М' to "Медведь", 'Н' to "Носорог", 'О' to "Обезьяна",
         'П' to "Попугай", 'Р' to "Рыба", 'С' to "Слон", 'Т' to "Тигр", 'У' to "Улитка",
         'Ф' to "Фламинго", 'Х' to "Хомяк", 'Ц' to "Цыплёнок", 'Ч' to "Черепаха",
-        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юла", 
+        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юзу", 
         'Я' to "Ящерица" 
     )
-    private val pack3 = mapOf( 
+    private val pack3 = mapOf(  
         'А' to "Арбуз", 'Б' to "Банан", 'В' to "Виноград", 'Г' to "Груша", 'Д' to "Дыня",
         'Е' to "Ежевика", 'Ё' to "Ёжик", 
         'Ж' to "Жимолость", 'З' to "Земляника", 'И' to "Инжир",
@@ -58,13 +58,13 @@ object RebusData {
         'О' to "Огурец", 'П' to "Персик", 'Р' to "Редис", 'С' to "Слива", 'Т' to "Тыква",
         'У' to "Укроп", 'Ф' to "Фейхоа", 'Х' to "Хурма", 'Ц' to "Цветная капуста",
         'Ч' to "Черника", 'Ш' to "Шиповник", 'Щ' to "Щавель", 'Э' to "Экзотический фрукт", 
-        'Ю' to "Юзу", 'Я' to "Яблоко"
+        'Ю' to "Юла", 'Я' to "Яблоко"
     )
-    private val pack4 = mapOf( 
+    private val pack4 = mapOf(  
         'А' to "Автобус", 'Б' to "Барабан", 'В' to "Велосипед", 'Г' to "Гармошка",
         'Д' to "Домик", 'Е' to "Ёлочная игрушка", 
-        'Ё' to "Ёлочная игрушка", 'Ж' to "Желудь", 'З' to "Зонтик", 'И' to "Паровозик",
-        'Й' to "Йо-йо", 
+        'Ё' to "Ёжик", 'Ж' to "Желудь", 'З' to "Зонтик", 'И' to "Паровозик",
+        'Й' to "Йод",
         'К' to "Кубики", 'Л' to "Лопатка", 'М' to "Машинка", 'Н' to "Ножницы",
         'О' to "Обруч", 'П' to "Пирамидка", 'Р' to "Резинка", 'С' to "Скакалка",
         'Т' to "Тарелка", 'У' to "Утюжок", 'Ф' to "Флажок", 'Х' to "Хлопушка",
@@ -88,18 +88,28 @@ object RebusData {
         val result = mutableListOf<RebusWord?>()
         val usedWords = mutableSetOf<String>()
         for (char in word) {
-            if (char == ' ') { result.add(null); continue }
-            val fileName = letterToFile[char] ?: run { result.add(null); continue }
+            if (char == ' ') {
+                result.add(null)
+                continue
+            }
+            val fileName = letterToFile[char]
+            if (fileName == null) {
+                result.add(null)
+                continue
+            }
             val packNum = resolvePack()
             val isReady = char in readyLetters
             val wordName = if (isReady) char.toString()
                 else packs[packNum]?.get(char) ?: char.toString()
+
             if (!isReady && wordName in usedWords) {
-                val alt = (1..4).filter { it != packNum }.randomOrNull()
-                val altWord = alt?.let { packs[it]?.get(char) }
+                val altCandidates = (1..4).filter { it != packNum }
+                val alt = if (altCandidates.isEmpty()) null else altCandidates.random()
+                val altWord = if (alt != null) packs[alt]?.get(char) else null
                 if (altWord != null && altWord !in usedWords) {
                     result.add(RebusWord(altWord, "Alfavit$alt/$fileName.png", false))
-                    usedWords.add(altWord); continue
+                    usedWords.add(altWord)
+                    continue
                 }
             }
             result.add(RebusWord(wordName, "Alfavit$packNum/$fileName.png", isReady))
@@ -119,7 +129,7 @@ object RebusData {
     fun loadBitmap(context: Context, assetPath: String): Bitmap? =
         try {
             context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
-        } catch (e: Exception) { null }
-
-    private fun <T> List<T>.randomOrNull(): T? = if (isEmpty()) null else random()
+        } catch (e: Exception) {
+            null
+        }
 }
