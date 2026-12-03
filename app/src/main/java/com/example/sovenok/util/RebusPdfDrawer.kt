@@ -119,7 +119,7 @@ object RebusPdfDrawer {
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.GRAY; typeface = Typeface.DEFAULT }
         val cardBorderPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 8f * scale; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+        val hintPaint = Paint().apply { isAntiAlias = true; textSize = 9f * scale; color = Color.BLACK; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
         val letterBoxPaint = Paint().apply { color = Color.BLACK; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val boxLetterPaint = Paint().apply { isAntiAlias = true; textSize = 16f * scale; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
@@ -166,7 +166,7 @@ object RebusPdfDrawer {
         val footerH = 78f * scale
         val availH = height - headerH - footerH
         var cardH = min(138f * scale, cardW * 1.5f)
-        if (rows * cardH + (rows - 1) * gap > availH) {
+        if (rows > 0 && rows * cardH + (rows - 1) * gap > availH) {
             cardH = (availH - (rows - 1) * gap) / rows
             if (cardH < 40f * scale) cardH = 40f * scale
         }
