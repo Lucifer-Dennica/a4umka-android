@@ -23,7 +23,7 @@ object AlphabetPdfDrawer {
 
     // ============ ПРЕДПРОСМОТР (только ОДНА страница для FULL_PAGE_LETTER, чтобы не вешать UI) ============
     fun getPreviewPages(config: AlphabetConfig, context: Context): List<Bitmap> {
-        val letters = AlphabetData.getLettersByRange(config.startLetterIndex, config.endLetterIndex, config.filter)
+        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return emptyList()
 
         // Для FULL_PAGE_LETTER — только первый лист как образец (PDF всё равно соберёт все буквы)
@@ -73,7 +73,7 @@ object AlphabetPdfDrawer {
             Typeface.DEFAULT
         }
 
-        val letters = AlphabetData.getLettersByRange(config.startLetterIndex, config.endLetterIndex, config.filter)
+        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return
 
         when (config.layoutType) {
@@ -131,8 +131,6 @@ object AlphabetPdfDrawer {
         }
         canvas.drawText("обведи, раскрась или вырежи", centerX, 82f, subPaint)
 
-        // ОГРОМНАЯ КОНТУРНАЯ БУКВА
-        // Учитываем выбранный регистр: UPPERCASE → заглавная, LOWERCASE → строчная, BOTH → заглавная (контурная)
         val bigLetter = when (config.case) {
             AlphabetCase.UPPERCASE -> item.uppercase
             AlphabetCase.LOWERCASE -> item.lowercase
@@ -174,7 +172,7 @@ object AlphabetPdfDrawer {
         var imageWidth = 0f
         if (config.showImage) {
             val picSize = 120f
-            val bitmap = loadImageFromAssets(context, item.uppercase.lowercase())
+            val bitmap = loadImageFromAssets(context, item.uppercase.lowercase(), config.iconPack)
             val picCenterX = if (config.case == AlphabetCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             if (bitmap != null) {
                 val rect = RectF(
@@ -205,7 +203,7 @@ object AlphabetPdfDrawer {
 
     // ============ ПЛЕНАЯ СТРАНИЦА — ПЛЕНАЯ БУКВА (для PDF) ============
     fun drawFullPageLetterDocument(document: PdfDocument, config: AlphabetConfig, context: Context) {
-        val letters = AlphabetData.getLettersByRange(config.startLetterIndex, config.endLetterIndex, config.filter)
+        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return
 
         val isBW = config.color == PosterColor.BLACK_WHITE
@@ -374,7 +372,7 @@ object AlphabetPdfDrawer {
             if (config.showImage) {
                 val picSize = minOf(cellWidth, cellHeight) * 0.42f
                 val picCenterY = top + cellHeight * 0.62f
-                val bitmap = loadImageFromAssets(context, item.uppercase.lowercase())
+                val bitmap = loadImageFromAssets(context, item.uppercase.lowercase(), config.iconPack)
 
                 if (bitmap != null) {
                     val rect = RectF(centerX - picSize / 2f, picCenterY - picSize / 2f, centerX + picSize / 2f, picCenterY + picSize / 2f)
@@ -399,9 +397,10 @@ object AlphabetPdfDrawer {
         }
     }
 
-    private fun loadImageFromAssets(context: Context, letter: String): Bitmap? {
+    private fun loadImageFromAssets(context: Context, letter: String, iconPack: Int): Bitmap? {
         return try {
-            val inputStream = context.assets.open("images/$letter.png")
+            val packNum = if (iconPack in 1..4) iconPack else kotlin.random.Random.nextInt(1, 5)
+            val inputStream = context.assets.open("Alfavit$packNum/$letter.png")
             BitmapFactory.decodeStream(inputStream)
         } catch (e: Exception) {
             null
