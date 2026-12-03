@@ -120,7 +120,7 @@ fun RebusGeneratorScreen(
                     }
                 }
             }
-    
+
             // БЛОК: Компоновка страницы
             item {
                 OutlinedCard(
@@ -129,11 +129,16 @@ fun RebusGeneratorScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text("Компоновка страницы", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                       Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         var layoutExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(expanded = layoutExpanded, onExpandedChange = { layoutExpanded = it }) {
                             OutlinedTextField(
-                                value = when(config.cardsPerRow) { 6 -> "6 в ряд — компактно"; 5 -> "5 в ряд — просторнее"; 4 -> "4 в ряд — крупные"; else -> "6 в ряд" },
+                                value = when (config.cardsPerRow) {
+                                    6 -> "6 в ряд — компактно"
+                                    5 -> "5 в ряд — просторнее"
+                                    4 -> "4 в ряд — крупные"
+                                    else -> "6 в ряд"
+                                },
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("Картинок в ряду") },
@@ -141,8 +146,15 @@ fun RebusGeneratorScreen(
                                 modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
                             ExposedDropdownMenu(expanded = layoutExpanded, onDismissRequest = { layoutExpanded = false }) {
-                                listOf(6 to "6 в ряд — компактно", 5 to "5 в ряд — просторнее", 4 to "4 в ряд — крупные").forEach { (num, text) ->
-                                    DropdownMenuItem(text = { Text(text) }, onClick = { config = config.copy(cardsPerRow = num); layoutExpanded = false })
+                                listOf(
+                                    6 to "6 в ряд — компактно",
+                                    5 to "5 в ряд — просторнее",
+                                    4 to "4 в ряд — крупные"
+                                ).forEach { (num, text) ->
+                                    DropdownMenuItem(
+                                        text = { Text(text) },
+                                        onClick = { config = config.copy(cardsPerRow = num); layoutExpanded = false }
+                                    )
                                 }
                             }
                         }
