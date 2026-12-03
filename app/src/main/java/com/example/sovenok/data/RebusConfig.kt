@@ -7,5 +7,5 @@ data class RebusConfig(
     val wordsPerPage: Int = 0, 
     val showHints: Boolean = true,
     val addAnswers: Boolean = true,
-    val isBlackAndWhite: Boolean = false
+    val iconPack: Int = 1 
 )
