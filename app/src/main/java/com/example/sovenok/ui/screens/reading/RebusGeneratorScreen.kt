@@ -159,8 +159,18 @@ fun RebusGeneratorScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
+                        Text("Слов на лист", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = config.wordsPerPage == 0, onClick = { config = config.copy(wordsPerPage = 0) }, label = { Text("Авто") })
+                            FilterChip(selected = config.wordsPerPage == 1, onClick = { config = config.copy(wordsPerPage = 1) }, label = { Text("По одному") })
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Слова автоматически раскладываются по листам: сколько влезает — на одном, остальное на следующем.",
+                            text = if (config.wordsPerPage == 1)
+                                "Каждое слово на отдельном листе — с полным оформлением (чип, подзаголовок, сноска)."
+                            else
+                                "Слова автоматически раскладываются по листам: сколько влезает — на одном, остальное на следующем.",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
