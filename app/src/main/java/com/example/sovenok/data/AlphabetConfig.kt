@@ -10,10 +10,11 @@ data class AlphabetConfig(
     val case: AlphabetCase = AlphabetCase.BOTH,
     val filter: AlphabetFilter = AlphabetFilter.ALL,
     val color: PosterColor = PosterColor.WHITE,
-    val showImage: Boolean = true,  // <-- РАЗДЕЛЕНО
-    val showWord: Boolean = true,   // <-- РАЗДЕЛЕНО
+    val showImage: Boolean = true,
+    val showWord: Boolean = true,
     val isCursive: Boolean = false,
     val startLetterIndex: Int = 0,
     val endLetterIndex: Int = 32,
-    val cardsPerPage: Int = 4
+    val cardsPerPage: Int = 4,
+    val iconPack: Int = 1 
 )
