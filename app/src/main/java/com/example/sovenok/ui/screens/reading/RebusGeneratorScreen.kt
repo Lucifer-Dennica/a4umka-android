@@ -156,7 +156,7 @@ fun RebusGeneratorScreen(
                                 modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
                             ExposedDropdownMenu(expanded = perPageExpanded, onDismissRequest = { perPageExpanded = false }) {
-                                listOf(0 to "Авто (сколько влезет)", 1 to "1 на лист", 2 to "2 на лист", 4 to "4 на лист").forEach { (num, text) ->
+                                listOf(1 to "1 на лист", 2 to "2 на лист", 3 to "3 на лист", 4 to "4 на лист").forEach { (num, text) ->
                                     DropdownMenuItem(text = { Text(text) }, onClick = { config = config.copy(wordsPerPage = num); perPageExpanded = false })
                                 }
                             }
