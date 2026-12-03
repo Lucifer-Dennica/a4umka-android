@@ -195,10 +195,6 @@ fun RebusGeneratorScreen(
                             Checkbox(checked = config.addAnswers, onCheckedChange = { config = config.copy(addAnswers = it) })
                             Text("Добавить листы ответов", fontSize = 14.sp)
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.isBlackAndWhite, onCheckedChange = { config = config.copy(isBlackAndWhite = it) })
-                            Text("Чёрно-белая печать", fontSize = 14.sp)
-                        }
                     }
                 }
             }
