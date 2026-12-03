@@ -3,6 +3,7 @@ package com.example.sovenok.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import kotlin.random.Random
 
 data class RebusWord(
     val word: String,
@@ -30,7 +31,7 @@ object RebusData {
 
     private val readyLetters = setOf('Ъ', 'Ы', 'Ь')
 
-    private val pack1 = mapOf( 
+    private val pack1 = mapOf(
         'А' to "Арбуз", 'Б' to "Бабочка", 'В' to "Велосипед", 'Г' to "Гриб",
         'Д' to "Дом", 'Е' to "Ель", 'Ё' to "Ёжик", 'Ж' to "Жук", 'З' to "Зебра",
         'И' to "Игрушка", 'Й' to "Йод", 'К' to "Кот", 'Л' to "Лимон", 'М' to "Мяч",
@@ -39,30 +40,30 @@ object RebusData {
         'Ч' to "Часы", 'Ш' to "Шар", 'Щ' to "Щётка", 'Э' to "Экскаватор", 'Ю' to "Юла",
         'Я' to "Яблоко"
     )
-    private val pack2 = mapOf( 
+    private val pack2 = mapOf(
         'А' to "Акула", 'Б' to "Белка", 'В' to "Волк", 'Г' to "Гусь", 'Д' to "Дельфин",
         'Е' to "Енот", 'Ё' to "Ёжик", 'Ж' to "Жираф", 'З' to "Заяц", 'И' to "Игуана",
         'Й' to "Йоркширский терьер",
         'К' to "Кот", 'Л' to "Лев", 'М' to "Медведь", 'Н' to "Носорог", 'О' to "Обезьяна",
         'П' to "Попугай", 'Р' to "Рыба", 'С' to "Слон", 'Т' to "Тигр", 'У' to "Улитка",
         'Ф' to "Фламинго", 'Х' to "Хомяк", 'Ц' to "Цыплёнок", 'Ч' to "Черепаха",
-        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юзу", 
-        'Я' to "Ящерица" 
+        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юла",
+        'Я' to "Ящерица"
     )
-    private val pack3 = mapOf(  
+    private val pack3 = mapOf(
         'А' to "Арбуз", 'Б' to "Банан", 'В' to "Виноград", 'Г' to "Груша", 'Д' to "Дыня",
-        'Е' to "Ежевика", 'Ё' to "Ёжик", 
+        'Е' to "Ежевика", 'Ё' to "Ёжик",
         'Ж' to "Жимолость", 'З' to "Земляника", 'И' to "Инжир",
-        'Й' to "Йогурт", 
+        'Й' to "Йогурт",
         'К' to "Клубника", 'Л' to "Лимон", 'М' to "Манго", 'Н' to "Нектарин",
         'О' to "Огурец", 'П' to "Персик", 'Р' to "Редис", 'С' to "Слива", 'Т' to "Тыква",
         'У' to "Укроп", 'Ф' to "Фейхоа", 'Х' to "Хурма", 'Ц' to "Цветная капуста",
-        'Ч' to "Черника", 'Ш' to "Шиповник", 'Щ' to "Щавель", 'Э' to "Экзотический фрукт", 
-        'Ю' to "Юла", 'Я' to "Яблоко"
+        'Ч' to "Черника", 'Ш' to "Шиповник", 'Щ' to "Щавель", 'Э' to "Экзотический фрукт",
+        'Ю' to "Юзу", 'Я' to "Яблоко"
     )
-    private val pack4 = mapOf(  
+    private val pack4 = mapOf(
         'А' to "Автобус", 'Б' to "Барабан", 'В' to "Велосипед", 'Г' to "Гармошка",
-        'Д' to "Домик", 'Е' to "Ёлочная игрушка", 
+        'Д' to "Домик", 'Е' to "Ёлочная игрушка",
         'Ё' to "Ёжик", 'Ж' to "Желудь", 'З' to "Зонтик", 'И' to "Паровозик",
         'Й' to "Йод",
         'К' to "Кубики", 'Л' to "Лопатка", 'М' to "Машинка", 'Н' to "Ножницы",
@@ -82,7 +83,7 @@ object RebusData {
 
     private fun resolvePack(): Int =
         if (currentPack in 1..4) currentPack
-        else kotlin.random.Random(randomSeed).nextInt(1, 5)
+        else Random(randomSeed).nextInt(1, 5)
 
     fun getRebusWordsForWord(word: String): List<RebusWord?> {
         val result = mutableListOf<RebusWord?>()
