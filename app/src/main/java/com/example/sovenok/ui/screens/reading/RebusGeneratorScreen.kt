@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,11 +40,6 @@ fun RebusGeneratorScreen(
 
     var config by remember { mutableStateOf(RebusConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
-
-    // синхронизируем выбранный набор картинок с генератором
-    LaunchedEffect(config.iconPack) {
-        RebusData.currentPack = config.iconPack
-    }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(config) {
@@ -174,69 +168,6 @@ fun RebusGeneratorScreen(
                 }
             }
 
-            // БЛОК: Набор картинок
-            item {
-                OutlinedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Набор картинок", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        var packExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = packExpanded, onExpandedChange = { packExpanded = it }) {
-                            OutlinedTextField(
-                                value = when (config.iconPack) {
-                                    1 -> "Набор 1 (смешанный)"
-                                    2 -> "Набор 2 (животные)"
-                                    3 -> "Набор 3 (фрукты и овощи)"
-                                    4 -> "Набор 4 (игрушки)"
-                                    5 -> "Рандом (микс из всех)"
-                                    else -> "Набор 1"
-                                },
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Выберите набор") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = packExpanded) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth()
-                            )
-                            ExposedDropdownMenu(expanded = packExpanded, onDismissRequest = { packExpanded = false }) {
-                                listOf(
-                                    1 to "Набор 1 (смешанный)",
-                                    2 to "Набор 2 (животные)",
-                                    3 to "Набор 3 (фрукты и овощи)",
-                                    4 to "Набор 4 (игрушки)",
-                                    5 to "Рандом (микс из всех)"
-                                ).forEach { (num, text) ->
-                                    DropdownMenuItem(
-                                        text = { Text(text) },
-                                        onClick = {
-                                            config = config.copy(iconPack = num)
-                                            if (num == 5) RebusData.randomSeed = System.currentTimeMillis()
-                                            packExpanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        if (config.iconPack == 5) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedButton(
-                                onClick = {
-                                    RebusData.randomSeed = System.currentTimeMillis()
-                                    previewPages = RebusPdfDrawer.generatePreview(config, context)
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(Icons.Default.Refresh, contentDescription = null)
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Обновить картинки")
-                            }
-                        }
-                    }
-                }
-            }
-
             // БЛОК: Параметры печати
             item {
                 OutlinedCard(
@@ -262,7 +193,7 @@ fun RebusGeneratorScreen(
                 }
             }
 
-            // БЛОК: Интерактивный режим
+            // КНОПКА: Решать на экране
             item {
                 if (words.isNotEmpty()) {
                     Button(
@@ -329,7 +260,6 @@ fun RebusGeneratorScreen(
                     Text("Что можно настроить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("• Картинок в ряду — 4, 5 или 6;", style = MaterialTheme.typography.bodySmall)
-                    Text("• Набор картинок — 4 готовых или рандомный микс с кнопкой «Обновить»;", style = MaterialTheme.typography.bodySmall)
                     Text("• Подписи картинок — включить или убрать (сложнее);", style = MaterialTheme.typography.bodySmall)
                     Text("• Листы ответов — для взрослого, с вписанными буквами;", style = MaterialTheme.typography.bodySmall)
                     Text("• Чёрно-белая печать — для раскраски.", style = MaterialTheme.typography.bodySmall)
