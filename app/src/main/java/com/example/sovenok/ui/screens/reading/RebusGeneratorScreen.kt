@@ -244,25 +244,110 @@ fun RebusGeneratorScreen(
 
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Ребус из своего слова", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        "Ребус из своего слова",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Введите слово или короткую фразу — и получите ребус на A4. Каждая картинка обозначает первую букву своего названия. Ребёнок называет картинки, записывает первые буквы в квадратики и читает получившееся слово по номерам.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Слова автоматически раскладываются по листам: сколько влезает при выбранной ширине ряда — на одном, остальное переносится на следующий. Буквы Ъ, Ы, Ь даются готовыми в рамке — их переписывают без изменений.",
+                        "Введите имя, тему урока или короткую фразу — и получите ребус из своего слова на листе A4. Каждая картинка обозначает первую букву своего названия, а последовательность букв складывается в ответ. Готовый лист можно сохранить в PDF и распечатать на обычном принтере.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Что можно настроить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Как устроены ребусы по первым буквам",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• Картинок в ряду — 4, 5 или 6;", style = MaterialTheme.typography.bodySmall)
-                    Text("• Подписи картинок — включить или убрать (сложнее);", style = MaterialTheme.typography.bodySmall)
-                    Text("• Листы ответов — для взрослого, с вписанными буквами;", style = MaterialTheme.typography.bodySmall)
-                    Text("• Чёрно-белая печать — для раскраски.", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "Это отдельный вид ребуса с понятным правилом: назвать предмет и записать первую букву. Например, кот, облако и торт дают К, О, Т — слово «КОТ». На листе картинки пронумерованы, под каждой есть клетка для буквы, а ниже — место для ответа. Порядок чтения всегда задаётся номерами. Запятые, перестановки внутри названия и арифметические действия здесь не используются.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Предметные картинки помогают обсуждать названия, замечать начало слова и соединять буквы в короткую запись. При этом важна точность: изображение можно назвать несколькими словами, поэтому взрослый сверяется с подсказками. На листе ответов всегда напечатаны название предмета, нужная буква и полное слово.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Какие слова можно зашифровать",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Добавьте от одного до нескольких слов или коротких словосочетаний, каждое на новой строке. В строке допускается до 18 русских букв без учёта пробелов. Для длинной темы выберите короткое ключевое слово: вместо названия всего урока — «ВЕСНА», «ШКОЛА», «ДРУЖБА». Знаки препинания, цифры и латинские буквы не принимаются. Пробелы в ответе сохраняются.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Буква Ё остаётся Ё: «ёжик» даёт именно её, не Е. Для Й, Ы, Ь и Ъ используются готовые буквенные карточки — мы не подменяем эти буквы неточным названием картинки. Ребёнок просто переписывает данный знак в клетку. Такой способ позволяет составить «МЫШЬ», «ЙОД» или «СЪЁМКА», не придумывая несуществующих предметов и не искажая написание.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Как пользоваться приложением",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("1. Впишите слова по одному на строке и при желании измените заголовок задания.", style = MaterialTheme.typography.bodySmall)
+                    Text("2. Выберите расположение: шесть, пять или четыре картинки в ряду.", style = MaterialTheme.typography.bodySmall)
+                    Text("3. Укажите, сколько ребусов печатать на листе — 1, 2 или 4. Для первого знакомства лучше 1 на лист.", style = MaterialTheme.typography.bodySmall)
+                    Text("4. Решите, нужны ли подписи названий картинок. Для первого раза оставьте галочку включённой.", style = MaterialTheme.typography.bodySmall)
+                    Text("5. Отметьте листы ответов и, если нужно, чёрно-белую печать.", style = MaterialTheme.typography.bodySmall)
+                    Text("6. Нажмите «Сохранить в PDF» — ответы добавятся отдельными страницами после всех заданий.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Короткие слова получают просторные клетки. Для строки из 13–18 букв включается компактное оформление, чтобы весь ребус поместился на лист. Подписи не меняют правило: берётся первая буква полного названия. Варианты расположения меняют сетку, а не написание ответа. Если ученик назвал шар «шариком», буква останется той же; если кота назвал «кошкой», это тоже К.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Для какого возраста и занятия",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• 5–6 лет, только знакомится с буквами: берите три-четыре картинки и читайте названия вместе.", style = MaterialTheme.typography.bodySmall)
+                    Text("• 6–7 лет: можно предложить самостоятельно вписать буквы и прочитать слово.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Начальная школа: ребус подходит для открытия темы урока, короткой разминки, имени героя или слова для обсуждения.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Возраст здесь ориентир: важнее, умеет ли ребёнок узнавать нужные буквы.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Советы взрослым",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Не превращайте загадку в проверку скорости. Дайте назвать предметы вслух.", style = MaterialTheme.typography.bodySmall)
+                    Text("• При необходимости откройте одну подпись — это не подсказка, а обучение.", style = MaterialTheme.typography.bodySmall)
+                    Text("• После решения спросите, как ребёнок догадался.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Для следующей попытки достаточно одного нового слова.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Взрослый предварительно решает ребус сам: так он увидит, нужна ли поясняющая подпись конкретной картинки.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Решать можно и на экране",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Нажмите «Решать на экране» — приложение покажет картинки по одной, ребёнок впишет первую букву в поле, а в конце прочитает собранное слово. Подходит для занятия без принтера.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
