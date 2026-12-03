@@ -10,7 +10,6 @@ data class AlphabetLetter(
 )
 
 object AlphabetData {
-    // Статичный список для UI (выбор диапазона букв) — не меняется
     val russianAlphabet = listOf(
         AlphabetLetter('А', "А", "а", "Арбуз"),
         AlphabetLetter('Б', "Б", "б", "Бабочка"),
@@ -47,7 +46,6 @@ object AlphabetData {
         AlphabetLetter('Я', "Я", "я", "Якорь")
     )
 
-    // Динамические слова по наборам (те же что в ребусе)
     private val pack1 = mapOf(
         'А' to "Арбуз", 'Б' to "Бабочка", 'В' to "Велосипед", 'Г' to "Гриб",
         'Д' to "Дом", 'Е' to "Ель", 'Ё' to "Ёжик", 'Ж' to "Жук", 'З' to "Зебра",
@@ -107,7 +105,6 @@ object AlphabetData {
         }
     }
 
-    // Новый метод: возвращает буквы со словами из выбранного набора
     fun getLettersByRangeWithPack(startIndex: Int, endIndex: Int, filter: AlphabetFilter, iconPack: Int): List<AlphabetLetter> {
         val baseLetters = getLettersByRange(startIndex, endIndex, filter)
         
