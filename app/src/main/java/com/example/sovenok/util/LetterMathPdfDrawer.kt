@@ -256,7 +256,8 @@ object LetterMathPdfDrawer {
 
             val centerY = top + cardHeight / 2f
             canvas.drawCircle(left + 20f, centerY, 11f, numCirclePaint)
-            canvas.drawText("${i + 1}", left + 20f, centerY + 4f, numPaint)
+            val numFm = numPaint.fontMetrics
+            canvas.drawText("${i + 1}", left + 20f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
 
             val contentLeft = left + 40f
             val contentRight = left + cardWidth - 12f
@@ -295,8 +296,8 @@ object LetterMathPdfDrawer {
                 y += lineH
             }
 
-            val stepsMidY = stepsTop + (rows.size * lineH) / 2f
-            canvas.drawText(problem.emoji, contentLeft + emojiW / 2f, stepsMidY + stepSize / 3f, emojiPaint)
+            val emojiFm = emojiPaint.fontMetrics
+            canvas.drawText(problem.emoji, contentLeft + emojiW / 2f, centerY - (emojiFm.ascent + emojiFm.descent) / 2f, emojiPaint)
         }
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
