@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -159,6 +160,11 @@ fun LetterMathGeneratorScreen(
                                     label = { Text("$count") }
                                 )
                             }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.mirrorAnswers, onCheckedChange = { config = config.copy(mirrorAnswers = it) })
+                            Text("1 лист заданий = 1 лист ответов", fontSize = 14.sp)
                         }
 
                         Button(
