@@ -80,7 +80,7 @@ object LetterMathPdfDrawer {
         val pages = mutableListOf<List<MathProblem>>()
         var currentPage = mutableListOf<MathProblem>()
         var usedHeight = 0f
-        val cardHeight = 92f
+        val cardHeight = 85f
         val gap = 10f
         val startY = 110f
         val availH = PAGE_HEIGHT - startY - 30f
@@ -220,7 +220,7 @@ object LetterMathPdfDrawer {
         canvas.drawText("для взрослого: слово и как оно получается по шагам", PAGE_WIDTH / 2f, 80f, subPaint)
 
         val cardWidth = (PAGE_WIDTH - margin * 2 - 10f) / 2f
-        val cardHeight = 92f
+        val cardHeight = 85f
         val gap = 10f
         val startY = 110f
 
@@ -228,7 +228,6 @@ object LetterMathPdfDrawer {
         val cardBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
         val emojiPaint = Paint().apply { textSize = 20f }
 
         for (i in problems.indices) {
@@ -245,6 +244,16 @@ object LetterMathPdfDrawer {
             canvas.drawCircle(left + 18f, top + 20f, 10f, numCirclePaint)
             canvas.drawText("${i + 1}", left + 18f, top + 24f, numPaint)
             canvas.drawText(problem.emoji, left + 35f, top + 25f, emojiPaint)
+
+            // Слово: автоподбор размера чтобы влезло
+            val wordMaxW = cardWidth - 75f
+            var wordSize = 16f
+            val wordProbe = Paint().apply { isAntiAlias = true; textSize = wordSize; typeface = Typeface.DEFAULT_BOLD }
+            while (wordProbe.measureText(problem.targetWord) > wordMaxW && wordSize > 10f) {
+                wordSize -= 1f
+                wordProbe.textSize = wordSize
+            }
+            val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
             canvas.drawText(problem.targetWord, left + 60f, top + 25f, wordPaint)
 
             val maxW = cardWidth - 20f
