@@ -30,7 +30,6 @@ object ProverbData {
         if (config.sortTypes.isEmpty()) return null
 
         val type = config.sortTypes.random()
-        // Убрали .shuffled() отсюда, чтобы сохранить правильный порядок чисел
         val sourceItems = when (type) {
             ProverbSortType.NUMBERS -> if (config.age == ProverbAge.AGE_5_6) numbers10 else numbers30
             ProverbSortType.DAYS -> days
@@ -44,13 +43,10 @@ object ProverbData {
 
         if (syllables.size > sourceItems.size) return null
 
-        // 1. Берем случайные элементы (например, месяцы)
         val selectedItems = sourceItems.shuffled().take(syllables.size)
 
-        // 2. Сортируем их ПРАВИЛЬНО (по индексу в изначальном списке, а не по алфавиту)
         val correctOrder = selectedItems.sortedBy { sourceItems.indexOf(it) }
 
-        // 3. Привязываем слоги к ПРАВИЛЬНОМУ порядку (Январь = первый слог, Февраль = второй и т.д.)
         val cards = correctOrder.mapIndexed { index, item ->
             Pair(item, syllables[index].uppercase())
         }.shuffled()
@@ -72,6 +68,6 @@ object ProverbData {
 
         val finalPhrase = phraseRaw.replace("|", "")
 
-        return ProverbTask(instruction, cards, correctOrder, finalPhrase, wordBreaks)
+        return ProverbTask(instruction, cards, correctOrder, finalPhrase, wordBreaks, type)
     }
 }
