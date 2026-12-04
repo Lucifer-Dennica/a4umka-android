@@ -150,11 +150,11 @@ object LetterMathPdfDrawer {
             isAntiAlias = true; textSize = 32f; color = GREEN
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Сложи слово", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText("Сложи слово", PAGE_WIDTH / 2f, 82f, titlePaint)
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("«+» — допиши буквы в конец, «−» — вычеркни их. Должно получиться настоящее слово!", PAGE_WIDTH / 2f, 110f, subPaint)
+        canvas.drawText("«+» — допиши буквы в конец, «−» — вычеркни их. Должно получиться настоящее слово!", PAGE_WIDTH / 2f, 102f, subPaint)
 
-        val startY = 120f
+        val startY = 112f
         val cardHeight = 80f
         val cardSpacing = 8f
         val cardWidth = PAGE_WIDTH - margin * 2
@@ -208,7 +208,7 @@ object LetterMathPdfDrawer {
         }
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
+        canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
     }
 
     private fun drawAnswersPage(
