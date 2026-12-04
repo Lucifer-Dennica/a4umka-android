@@ -154,7 +154,7 @@ object LetterMathPdfDrawer {
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText("«+» — допиши буквы в конец, «−» — вычеркни их. Должно получиться настоящее слово!", PAGE_WIDTH / 2f, 110f, subPaint)
 
-        val startY = 140f
+        val startY = 120f
         val cardHeight = 80f
         val cardSpacing = 8f
         val cardWidth = PAGE_WIDTH - margin * 2
@@ -177,15 +177,15 @@ object LetterMathPdfDrawer {
         for (i in problems.indices) {
             val problem = problems[i]
             val top = startY + i * (cardHeight + cardSpacing)
+            val centerY = top + cardHeight / 2f
 
             val cardRect = RectF(margin, top, margin + cardWidth, top + cardHeight)
-            canvas.drawRoundRect(cardRect, 10f, 10f, cardBgPaint)
-            canvas.drawRoundRect(cardRect, 10f, 10f, cardBorderPaint)
+            canvas.drawRoundRect(cardRect, 14f, 14f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 14f, 14f, cardBorderPaint)
 
-            canvas.drawCircle(margin + 20f, top + 25f, 12f, numCirclePaint)
-            canvas.drawText("${i + 1}", margin + 20f, top + 30f, numPaint)
+            canvas.drawCircle(margin + 20f, centerY, 12f, numCirclePaint)
+            canvas.drawText("${i + 1}", margin + 20f, centerY + 5f, numPaint)
 
-            // доступная ширина формулы: до эмодзи (если есть) либо до правого края карточки
             val formulaLeft = margin + 45f
             val rightLimit = if (config.hint == LetterMathHint.PICTURE) margin + cardWidth - 55f else margin + cardWidth - 15f
             drawFormula(canvas, problem.formula + " =", formulaLeft, top + 32f, formulaPaint, rightLimit - formulaLeft)
