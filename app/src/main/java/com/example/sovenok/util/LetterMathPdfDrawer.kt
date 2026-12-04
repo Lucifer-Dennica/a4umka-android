@@ -77,7 +77,6 @@ object LetterMathPdfDrawer {
         }
     }
 
-    /** mirrorAnswers=true → лист ответов = лист заданий (по 8). Иначе компактная упаковка по рядам. */
     private fun buildAnswerPages(problems: List<MathProblem>, problemsPerPage: Int, mirror: Boolean): List<List<MathProblem>> {
         if (mirror) return problems.chunked(problemsPerPage)
 
@@ -90,9 +89,7 @@ object LetterMathPdfDrawer {
         return problems.chunked(perPage)
     }
 
-    /** Рисует формулу посимвольно (куски чёрные, операторы коричневые). Возвращает правый край. */
     private fun drawFormula(canvas: Canvas, formula: String, x: Float, y: Float, basePaint: Paint, maxWidth: Float): Float {
-        // автоподбор размера под maxWidth
         var size = basePaint.textSize
         val probe = Paint(basePaint)
         while (size > 12f) {
@@ -261,7 +258,6 @@ object LetterMathPdfDrawer {
             canvas.drawText("${i + 1}", left + 18f, top + 24f, numPaint)
             canvas.drawText(problem.emoji, left + 35f, top + 25f, emojiPaint)
 
-            // слово 18f, но если не влезает — уменьшаем (защита от вылезания)
             val wordMaxW = cardWidth - 70f
             var wSize = 18f
             while (wSize > 11f && wordPaint.measureText(problem.targetWord) > wordMaxW) {
