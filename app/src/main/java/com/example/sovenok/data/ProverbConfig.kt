@@ -11,8 +11,9 @@ data class ProverbConfig(
 
 data class ProverbTask(
     val instruction: String,
-    val cards: List<Pair<String, String>>, // Pair(ItemName, Syllable)
-    val correctSequence: List<String>, // Правильный порядок предметов (для ответа)
-    val phrase: String, // Собранная фраза
-    val wordBreaks: List<Int> // Индексы, после которых нужно сделать пробел в клеточках
+    val cards: List<Pair<String, String>>, 
+    val correctSequence: List<String>, 
+    val phrase: String, 
+    val wordBreaks: List<Int>, 
+    val type: ProverbSortType 
 )
