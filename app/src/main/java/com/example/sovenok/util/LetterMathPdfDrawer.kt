@@ -14,6 +14,7 @@ import com.example.sovenok.data.LetterMathData
 import com.example.sovenok.data.LetterMathDifficulty
 import com.example.sovenok.data.LetterMathHint
 import com.example.sovenok.data.MathProblem
+import kotlin.math.floor
 
 object LetterMathPdfDrawer {
     const val PAGE_WIDTH = 595f
@@ -39,7 +40,7 @@ object LetterMathPdfDrawer {
             pages.add(bmp)
         }
 
-        val answerPages = splitAnswersToPages(problems)
+        val answerPages = buildAnswerPages(problems, problemsPerPage, config.mirrorAnswers)
         for ((idx, pageProblems) in answerPages.withIndex()) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
@@ -66,7 +67,7 @@ object LetterMathPdfDrawer {
             document.finishPage(page)
         }
 
-        val answerPages = splitAnswersToPages(problems)
+        val answerPages = buildAnswerPages(problems, problemsPerPage, config.mirrorAnswers)
         for ((idx, pageProblems) in answerPages.withIndex()) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
@@ -76,32 +77,32 @@ object LetterMathPdfDrawer {
         }
     }
 
-    private fun splitAnswersToPages(problems: List<MathProblem>): List<List<MathProblem>> {
-        val pages = mutableListOf<List<MathProblem>>()
-        var currentPage = mutableListOf<MathProblem>()
-        var usedHeight = 0f
-        val cardHeight = 85f
+    /** mirrorAnswers=true → лист ответов = лист заданий (по 8). Иначе компактная упаковка по рядам. */
+    private fun buildAnswerPages(problems: List<MathProblem>, problemsPerPage: Int, mirror: Boolean): List<List<MathProblem>> {
+        if (mirror) return problems.chunked(problemsPerPage)
+
+        val cardHeight = 92f
         val gap = 10f
         val startY = 110f
         val availH = PAGE_HEIGHT - startY - 30f
-        for (problem in problems) {
-            val step = cardHeight + gap
-            if (usedHeight + step > availH && currentPage.isNotEmpty()) {
-                pages.add(currentPage.toList())
-                currentPage.clear()
-                usedHeight = 0f
-            }
-            currentPage.add(problem)
-            usedHeight += step
-        }
-        if (currentPage.isNotEmpty()) pages.add(currentPage.toList())
-        return pages
+        val rowsAvail = floor(availH / (cardHeight + gap)).toInt().coerceAtLeast(1)
+        val perPage = rowsAvail * 2
+        return problems.chunked(perPage)
     }
 
-    private fun drawFormula(canvas: Canvas, formula: String, x: Float, y: Float, basePaint: Paint): Float {
-        val letterPaint = Paint(basePaint).apply { color = BLACK }
-        val opPaint = Paint(basePaint).apply { color = OPERATOR_COLOR }
-        val spacePaint = Paint(basePaint)
+    /** Рисует формулу посимвольно (куски чёрные, операторы коричневые). Возвращает правый край. */
+    private fun drawFormula(canvas: Canvas, formula: String, x: Float, y: Float, basePaint: Paint, maxWidth: Float): Float {
+        // автоподбор размера под maxWidth
+        var size = basePaint.textSize
+        val probe = Paint(basePaint)
+        while (size > 12f) {
+            probe.textSize = size
+            if (measureFormula(formula, probe) <= maxWidth) break
+            size -= 1f
+        }
+        val letterPaint = Paint(basePaint).apply { color = BLACK; textSize = size }
+        val opPaint = Paint(basePaint).apply { color = OPERATOR_COLOR; textSize = size }
+        val spacePaint = Paint(basePaint).apply { textSize = size }
         var curX = x
         val tokens = formula.split(" ")
         for ((idx, token) in tokens.withIndex()) {
@@ -112,6 +113,17 @@ object LetterMathPdfDrawer {
             curX += paint.measureText(token)
         }
         return curX
+    }
+
+    private fun measureFormula(formula: String, paint: Paint): Float {
+        val spaceW = paint.measureText(" ")
+        val tokens = formula.split(" ")
+        var total = 0f
+        for ((idx, token) in tokens.withIndex()) {
+            if (idx > 0) total += spaceW
+            total += paint.measureText(token)
+        }
+        return total
     }
 
     private fun drawPage(canvas: Canvas, config: LetterMathConfig, problems: List<MathProblem>, pageNum: Int) {
@@ -176,7 +188,10 @@ object LetterMathPdfDrawer {
             canvas.drawCircle(margin + 20f, top + 25f, 12f, numCirclePaint)
             canvas.drawText("${i + 1}", margin + 20f, top + 30f, numPaint)
 
-            drawFormula(canvas, problem.formula + " =", margin + 45f, top + 32f, formulaPaint)
+            // доступная ширина формулы: до эмодзи (если есть) либо до правого края карточки
+            val formulaLeft = margin + 45f
+            val rightLimit = if (config.hint == LetterMathHint.PICTURE) margin + cardWidth - 55f else margin + cardWidth - 15f
+            drawFormula(canvas, problem.formula + " =", formulaLeft, top + 32f, formulaPaint, rightLimit - formulaLeft)
 
             if (config.hint == LetterMathHint.PICTURE) {
                 canvas.drawText(problem.emoji, margin + cardWidth - 40f, top + 35f, emojiPaint)
@@ -220,7 +235,7 @@ object LetterMathPdfDrawer {
         canvas.drawText("для взрослого: слово и как оно получается по шагам", PAGE_WIDTH / 2f, 80f, subPaint)
 
         val cardWidth = (PAGE_WIDTH - margin * 2 - 10f) / 2f
-        val cardHeight = 85f
+        val cardHeight = 92f
         val gap = 10f
         val startY = 110f
 
@@ -229,6 +244,7 @@ object LetterMathPdfDrawer {
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
         val emojiPaint = Paint().apply { textSize = 20f }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
 
         for (i in problems.indices) {
             val problem = problems[i]
@@ -245,16 +261,15 @@ object LetterMathPdfDrawer {
             canvas.drawText("${i + 1}", left + 18f, top + 24f, numPaint)
             canvas.drawText(problem.emoji, left + 35f, top + 25f, emojiPaint)
 
-            // Слово: автоподбор размера чтобы влезло
-            val wordMaxW = cardWidth - 75f
-            var wordSize = 16f
-            val wordProbe = Paint().apply { isAntiAlias = true; textSize = wordSize; typeface = Typeface.DEFAULT_BOLD }
-            while (wordProbe.measureText(problem.targetWord) > wordMaxW && wordSize > 10f) {
-                wordSize -= 1f
-                wordProbe.textSize = wordSize
+            // слово 18f, но если не влезает — уменьшаем (защита от вылезания)
+            val wordMaxW = cardWidth - 70f
+            var wSize = 18f
+            while (wSize > 11f && wordPaint.measureText(problem.targetWord) > wordMaxW) {
+                wSize -= 1f
+                wordPaint.textSize = wSize
             }
-            val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
             canvas.drawText(problem.targetWord, left + 60f, top + 25f, wordPaint)
+            wordPaint.textSize = 18f
 
             val maxW = cardWidth - 20f
             val availableH = cardHeight - 45f - 8f
