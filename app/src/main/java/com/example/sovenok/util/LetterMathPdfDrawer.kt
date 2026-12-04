@@ -24,6 +24,9 @@ object LetterMathPdfDrawer {
     private val BLACK = Color.BLACK
     private val OPERATOR_COLOR = Color.parseColor("#C8A97A")
     private val CELL_FILL = Color.parseColor("#FFFDF5")
+    private const val ANS_START_Y = 110f
+    private const val ANS_CARD_H = 96f
+    private const val ANS_GAP = 14f
 
     fun generatePreview(config: LetterMathConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
@@ -80,11 +83,8 @@ object LetterMathPdfDrawer {
     private fun buildAnswerPages(problems: List<MathProblem>, problemsPerPage: Int, mirror: Boolean): List<List<MathProblem>> {
         if (mirror) return problems.chunked(problemsPerPage)
 
-        val cardHeight = 92f
-        val gap = 10f
-        val startY = 110f
-        val availH = PAGE_HEIGHT - startY - 30f
-        val rowsAvail = floor(availH / (cardHeight + gap)).toInt().coerceAtLeast(1)
+        val availH = PAGE_HEIGHT - ANS_START_Y - 30f
+        val rowsAvail = floor(availH / (ANS_CARD_H + ANS_GAP)).toInt().coerceAtLeast(1)
         val perPage = rowsAvail * 2
         return problems.chunked(perPage)
     }
@@ -231,10 +231,10 @@ object LetterMathPdfDrawer {
         }
         canvas.drawText("для взрослого: слово и как оно получается по шагам", PAGE_WIDTH / 2f, 80f, subPaint)
 
-        val cardWidth = (PAGE_WIDTH - margin * 2 - 12f) / 2f
-        val cardHeight = 92f
-        val gap = 12f
-        val startY = 110f
+        val cardWidth = (PAGE_WIDTH - margin * 2 - ANS_GAP) / 2f
+        val cardHeight = ANS_CARD_H
+        val gap = ANS_GAP
+        val startY = ANS_START_Y
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val cardBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
@@ -258,32 +258,32 @@ object LetterMathPdfDrawer {
             canvas.drawCircle(left + 20f, centerY, 11f, numCirclePaint)
             canvas.drawText("${i + 1}", left + 20f, centerY + 4f, numPaint)
 
-            val emojiX = left + 40f
-            val wordX = emojiX + 26f
-            canvas.drawText(problem.emoji, emojiX, top + 28f, emojiPaint)
+            val contentLeft = left + 46f
 
+            canvas.drawText(problem.emoji, contentLeft, top + 26f, emojiPaint)
+            val wordX = contentLeft + 26f
             val wordMaxW = cardWidth - (wordX - left) - 12f
             var wSize = 18f
             while (wSize > 11f && wordPaint.measureText(problem.targetWord) > wordMaxW) {
                 wSize -= 1f
                 wordPaint.textSize = wSize
             }
-            canvas.drawText(problem.targetWord, wordX, top + 28f, wordPaint)
+            canvas.drawText(problem.targetWord, wordX, top + 26f, wordPaint)
             wordPaint.textSize = 18f
 
-            val stepsLeft = left + 12f
-            val maxW = cardWidth - 24f
+            val stepsLeft = contentLeft
+            val maxW = cardWidth - (contentLeft - left) - 12f
             val stepsTop = top + 44f
-            val availableH = cardHeight - (stepsTop - top) - 8f
-            var stepSize = 10f
-            while (stepSize >= 7f) {
+            val availableH = cardHeight - (stepsTop - top) - 4f
+            var stepSize = 9f
+            while (stepSize >= 8f) {
                 val probe = Paint().apply { isAntiAlias = true; textSize = stepSize; typeface = Typeface.DEFAULT }
                 val lines = countLines(problem.steps, probe, maxW)
-                if (lines * (stepSize * 1.4f) <= availableH) break
-                stepSize -= 1f
+                if (lines * (stepSize * 1.45f) <= availableH) break
+                stepSize -= 0.5f
             }
             val stepPaint = Paint().apply { isAntiAlias = true; textSize = stepSize; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
-            val lineH = stepSize * 1.4f
+            val lineH = stepSize * 1.45f
             var y = stepsTop + stepSize
             var line = ""
             for (part in problem.steps) {
