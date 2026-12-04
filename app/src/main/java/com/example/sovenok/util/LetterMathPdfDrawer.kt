@@ -231,16 +231,16 @@ object LetterMathPdfDrawer {
         }
         canvas.drawText("для взрослого: слово и как оно получается по шагам", PAGE_WIDTH / 2f, 80f, subPaint)
 
-        val cardWidth = (PAGE_WIDTH - margin * 2 - 10f) / 2f
+        val cardWidth = (PAGE_WIDTH - margin * 2 - 12f) / 2f
         val cardHeight = 92f
-        val gap = 10f
+        val gap = 12f
         val startY = 110f
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val cardBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
-        val emojiPaint = Paint().apply { textSize = 20f }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f }
         val wordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = BLACK; typeface = Typeface.DEFAULT_BOLD }
 
         for (i in problems.indices) {
@@ -251,47 +251,52 @@ object LetterMathPdfDrawer {
             val top = startY + row * (cardHeight + gap)
 
             val cardRect = RectF(left, top, left + cardWidth, top + cardHeight)
-            canvas.drawRoundRect(cardRect, 8f, 8f, cardBgPaint)
-            canvas.drawRoundRect(cardRect, 8f, 8f, cardBorderPaint)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBorderPaint)
 
-            canvas.drawCircle(left + 18f, top + 20f, 10f, numCirclePaint)
-            canvas.drawText("${i + 1}", left + 18f, top + 24f, numPaint)
-            canvas.drawText(problem.emoji, left + 35f, top + 25f, emojiPaint)
+            val centerY = top + cardHeight / 2f
+            canvas.drawCircle(left + 20f, centerY, 11f, numCirclePaint)
+            canvas.drawText("${i + 1}", left + 20f, centerY + 4f, numPaint)
 
-            val wordMaxW = cardWidth - 70f
+            val emojiX = left + 40f
+            val wordX = emojiX + 26f
+            canvas.drawText(problem.emoji, emojiX, top + 28f, emojiPaint)
+
+            val wordMaxW = cardWidth - (wordX - left) - 12f
             var wSize = 18f
             while (wSize > 11f && wordPaint.measureText(problem.targetWord) > wordMaxW) {
                 wSize -= 1f
                 wordPaint.textSize = wSize
             }
-            canvas.drawText(problem.targetWord, left + 60f, top + 25f, wordPaint)
+            canvas.drawText(problem.targetWord, wordX, top + 28f, wordPaint)
             wordPaint.textSize = 18f
 
-            val maxW = cardWidth - 20f
-            val availableH = cardHeight - 45f - 8f
+            val stepsLeft = left + 12f
+            val maxW = cardWidth - 24f
+            val stepsTop = top + 44f
+            val availableH = cardHeight - (stepsTop - top) - 8f
             var stepSize = 10f
             while (stepSize >= 7f) {
                 val probe = Paint().apply { isAntiAlias = true; textSize = stepSize; typeface = Typeface.DEFAULT }
                 val lines = countLines(problem.steps, probe, maxW)
-                if (lines * (stepSize * 1.35f) <= availableH) break
+                if (lines * (stepSize * 1.4f) <= availableH) break
                 stepSize -= 1f
             }
             val stepPaint = Paint().apply { isAntiAlias = true; textSize = stepSize; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
-            val lineH = stepSize * 1.35f
-            var x = left + 10f
-            var y = top + 45f
+            val lineH = stepSize * 1.4f
+            var y = stepsTop + stepSize
             var line = ""
             for (part in problem.steps) {
                 val test = if (line.isEmpty()) part else "$line → $part"
                 if (stepPaint.measureText(test) > maxW && line.isNotEmpty()) {
-                    canvas.drawText(line, x, y, stepPaint)
+                    canvas.drawText(line, stepsLeft, y, stepPaint)
                     y += lineH
                     line = part
                 } else {
                     line = test
                 }
             }
-            if (line.isNotEmpty()) canvas.drawText(line, x, y, stepPaint)
+            if (line.isNotEmpty()) canvas.drawText(line, stepsLeft, y, stepPaint)
         }
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
