@@ -49,11 +49,15 @@ object ProverbPdfDrawer {
             pages.add(bmp)
         }
 
-        val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-        val ansCanvas = Canvas(ansBmp)
-        ansCanvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansCanvas, config, tasks)
-        pages.add(ansBmp)
+        // Ответы: по 8 на страницу с переносом
+        val answerPages = tasks.chunked(8)
+        for ((idx, pageTasks) in answerPages.withIndex()) {
+            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val ansCanvas = Canvas(ansBmp)
+            ansCanvas.drawColor(Color.WHITE)
+            drawAnswersPage(ansCanvas, config, pageTasks, idx + 1, answerPages.size)
+            pages.add(ansBmp)
+        }
 
         return pages
     }
@@ -82,11 +86,15 @@ object ProverbPdfDrawer {
             pageNum++
         }
 
-        val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-        val ansPage = document.startPage(ansPageInfo)
-        ansPage.canvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansPage.canvas, config, tasks)
-        document.finishPage(ansPage)
+        // Ответы: по 8 на страницу с переносом
+        val answerPages = tasks.chunked(8)
+        for ((idx, pageTasks) in answerPages.withIndex()) {
+            val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val ansPage = document.startPage(ansPageInfo)
+            ansPage.canvas.drawColor(Color.WHITE)
+            drawAnswersPage(ansPage.canvas, config, pageTasks, idx + 1, answerPages.size)
+            document.finishPage(ansPage)
+        }
     }
 
     private fun drawHeader(canvas: Canvas, config: ProverbConfig) {
@@ -163,19 +171,20 @@ object ProverbPdfDrawer {
         val instPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.parseColor("#424242"); typeface = Typeface.DEFAULT_BOLD }
         canvas.drawText(task.instruction, left + 44f, top + 33f, instPaint)
 
+        // === НИЖНЯЯ ЗОНА ПРИВЯЗАНА К ДНУ КАРТОЧКИ ===
         val bottom = top + height
         val readY = bottom - 16f
-        val cellW = 36f          
+        val cellW = 36f
         val cellH = 26f
         val cellGap = 5f
-        val wordGap = 10f        
+        val wordGap = 10f
         val cellRowGap = 6f
-        val maxPerRow = 10      
+        val maxPerRow = 10
         val cellRows = ceil(task.cards.size / maxPerRow.toFloat()).toInt().coerceAtLeast(1)
         val cellBlockH = cellRows * cellH + (cellRows - 1) * cellRowGap
         val cellY = readY - 24f - cellBlockH
         val hintY = cellY - 10f
-        val tilesBottom = cellY - 26f  
+        val tilesBottom = cellY - 26f
         val tilesTop = top + 52f
 
         val hintPaint = Paint().apply {
@@ -188,6 +197,7 @@ object ProverbPdfDrawer {
         canvas.drawText("Прочитай, что получилось:", left + 20f, readY, readPaint)
         canvas.drawLine(left + 180f, readY, left + width - 20f, readY, Paint().apply { color = Color.GRAY; strokeWidth = 1f })
 
+        // === ПЛИТКИ ===
         val headFill = when (task.type) {
             ProverbSortType.NUMBERS -> Color.parseColor("#5B8DEF")
             ProverbSortType.MONTHS -> Color.parseColor("#E8912D")
@@ -262,6 +272,7 @@ object ProverbPdfDrawer {
             tilesY += cardHDraw + vGapDraw
         }
 
+        // === КЛЕТОЧКИ ===
         val cellRadius = 6f
         val cellFillPaint = Paint().apply { color = CELL_FILL; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.5f }
@@ -289,7 +300,13 @@ object ProverbPdfDrawer {
         }
     }
 
-    private fun drawAnswersPage(canvas: Canvas, config: ProverbConfig, tasks: List<ProverbTask>) {
+    private fun drawAnswersPage(
+        canvas: Canvas,
+        config: ProverbConfig,
+        tasks: List<ProverbTask>,
+        pageNum: Int,
+        totalPages: Int
+    ) {
         val margin = 40f
         drawHeader(canvas, config)
 
@@ -305,8 +322,8 @@ object ProverbPdfDrawer {
         canvas.drawText("для взрослого: фраза и порядок карточек", PAGE_WIDTH / 2f, 102f, subPaint)
 
         val cardWidth = PAGE_WIDTH - margin * 2
-        val cardHeight = 78f    
-        val gap = 8f             
+        val cardHeight = 78f
+        val gap = 8f
         var currentY = 120f
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
@@ -347,6 +364,9 @@ object ProverbPdfDrawer {
 
             currentY += cardHeight + gap
         }
+
+        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+        canvas.drawText("ответы · стр. $pageNum из $totalPages", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
     }
 
     private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
