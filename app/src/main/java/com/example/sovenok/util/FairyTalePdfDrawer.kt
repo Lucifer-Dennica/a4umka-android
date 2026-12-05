@@ -328,10 +328,52 @@ object FairyTalePdfDrawer {
         val plainPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#424242"); typeface = Typeface.DEFAULT }
         val boldPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
 
+        val colW = (cardWidth - 50f) / 2f
+        val lineH = 13f
+        val baseline = 9f
+
+        fun wrapLine(line: AnsLine, emojiW: Float): List<Pair<String, String>> {
+            val prefix = line.prefix
+            val prefixW = plainPaint.measureText(prefix)
+            val firstAvail = (colW - emojiW - 4f - prefixW).coerceAtLeast(40f)
+            val restAvail = colW
+            val words = line.answer.split(" ")
+            val chunks = mutableListOf<String>()
+            val cur = StringBuilder()
+            var avail = firstAvail
+            for (w in words) {
+                val add = if (cur.isEmpty()) w else " $w"
+                if (boldPaint.measureText(cur.toString() + add) <= avail || cur.isEmpty()) {
+                    cur.append(add)
+                } else {
+                    chunks.add(cur.toString())
+                    cur.clear(); cur.append(w); avail = restAvail
+                }
+            }
+            chunks.add(cur.toString())
+            val out = mutableListOf<Pair<String, String>>()
+            chunks.forEachIndexed { idx, ch -> out.add(if (idx == 0) Pair(prefix, ch) else Pair("", ch)) }
+            return out
+        }
+
+        fun colVisualCount(colLines: List<AnsLine>): Int {
+            var total = 0
+            for (line in colLines) {
+                val eW = emojiPaint.measureText(line.emoji)
+                total += wrapLine(line, eW).size
+            }
+            return total
+        }
+
         for ((i, section) in sections.withIndex()) {
             val lines = buildAnswerLines(section)
-            val rows = ceil(lines.size / 2f).toInt().coerceAtLeast(1)
-            val cardHeight = (rows * 22f + 20f).coerceAtLeast(56f)
+            val leftLines = lines.filterIndexed { idx, _ -> idx % 2 == 0 }
+            val rightLines = lines.filterIndexed { idx, _ -> idx % 2 == 1 }
+
+            val leftVis = colVisualCount(leftLines)
+            val rightVis = colVisualCount(rightLines)
+            val maxVis = maxOf(leftVis, rightVis, 1)
+            val cardHeight = 18f + maxVis * lineH + lines.size * 4f + 8f
 
             val top = currentY
             val cardRect = RectF(margin, top, margin + cardWidth, top + cardHeight)
@@ -343,18 +385,43 @@ object FairyTalePdfDrawer {
             val numFm = numPaint.fontMetrics
             canvas.drawText("${i + 1}", margin + 20f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
 
-            val colW = (cardWidth - 50f) / 2f
             val colLeftX = margin + 40f
             val colRightX = colLeftX + colW + 8f
-            for ((li, line) in lines.withIndex()) {
-                val col = li % 2
-                val row = li / 2
-                val x = if (col == 0) colLeftX else colRightX
-                val y = top + 18f + row * 22f
-                canvas.drawText(line.emoji, x, y, emojiPaint)
-                val afterEmoji = x + emojiPaint.measureText(line.emoji) + 4f
-                canvas.drawText(line.prefix, afterEmoji, y, plainPaint)
-                canvas.drawText(line.answer, afterEmoji + plainPaint.measureText(line.prefix), y, boldPaint)
+
+            var yL = top + 18f
+            for (line in leftLines) {
+                val eW = emojiPaint.measureText(line.emoji)
+                val visual = wrapLine(line, eW)
+                visual.forEachIndexed { vIdx, (pref, ansPart) ->
+                    val yy = yL + vIdx * lineH + baseline
+                    if (vIdx == 0) {
+                        canvas.drawText(line.emoji, colLeftX, yy, emojiPaint)
+                        val tx = colLeftX + eW + 4f
+                        canvas.drawText(pref, tx, yy, plainPaint)
+                        canvas.drawText(ansPart, tx + plainPaint.measureText(pref), yy, boldPaint)
+                    } else {
+                        canvas.drawText(ansPart, colLeftX, yy, boldPaint)
+                    }
+                }
+                yL += visual.size * lineH + 4f
+            }
+
+            var yR = top + 18f
+            for (line in rightLines) {
+                val eW = emojiPaint.measureText(line.emoji)
+                val visual = wrapLine(line, eW)
+                visual.forEachIndexed { vIdx, (pref, ansPart) ->
+                    val yy = yR + vIdx * lineH + baseline
+                    if (vIdx == 0) {
+                        canvas.drawText(line.emoji, colRightX, yy, emojiPaint)
+                        val tx = colRightX + eW + 4f
+                        canvas.drawText(pref, tx, yy, plainPaint)
+                        canvas.drawText(ansPart, tx + plainPaint.measureText(pref), yy, boldPaint)
+                    } else {
+                        canvas.drawText(ansPart, colRightX, yy, boldPaint)
+                    }
+                }
+                yR += visual.size * lineH + 4f
             }
 
             currentY += cardHeight + gap
