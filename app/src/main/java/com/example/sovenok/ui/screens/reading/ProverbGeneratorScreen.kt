@@ -388,6 +388,35 @@ fun ProverbGeneratorScreen(
                     Text("• Дни недели: с понедельника по воскресенье.", style = MaterialTheme.typography.bodySmall)
                     Text("• Месяцы: с января по декабрь, подряд, но не обязательно с января.", style = MaterialTheme.typography.bodySmall)
                     Text("• Буквы: по алфавиту, для 6–7 лет.", style = MaterialTheme.typography.bodySmall)
+                                        Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Свои пословицы",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Включите переключатель «Свои пословицы» и добавьте свои фразы кнопкой «Добавить пословицу». Можно добавить сколько угодно — каждая в отдельном поле, ненужные удаляются иконкой корзины.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Два режима работы:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text("• Только свои — все задания на листе будут из ваших фраз. Тип сортировки (числа, месяцы, дни, буквы) подбирается случайно под каждую фразу.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Микс с банком — половина заданий из ваших фраз, половина из готового банка. Удобно, когда своих фраз мало, но хочется разнообразия.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Слоги приложение разобьёт само по школьному правилу. Фраза должна быть не длиннее 30 слогов. Если фраз несколько, для каждого задания берётся случайная — поэтому на разных листах они чередуются.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Кнопка обновления ↻ вверху экрана пересобирает листы без выхода из раздела: нажмите, если хотите другой набор заданий с теми же настройками.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         "Какой навык развивает",
