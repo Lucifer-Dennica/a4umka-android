@@ -3,7 +3,12 @@ package com.example.sovenok.data
 data class FairyTale(val title: String, val emojis: String)
 
 data class FixNameTask(val brokenName: String, val correctName: String)
-data class ConnectHalvesTask(val starts: List<String>, val ends: List<String>, val answers: List<Pair<String, String>>)
+data class ConnectHalvesTask(
+    val starts: List<String>,
+    val ends: List<String>,
+    val answers: List<Pair<String, String>>,
+    val fullNames: List<String> = emptyList()
+)
 
 data class FairyTaleTask(
     val fixNames: List<FixNameTask> = emptyList(),
@@ -166,7 +171,8 @@ object FairyTaleData {
         return ConnectHalvesTask(
             starts = pairs.map { it.first }.shuffled(),
             ends = pairs.map { it.second }.shuffled(),
-            answers = pairs
+            answers = pairs,
+            fullNames = selected.map { it.title }
         )
     }
 
