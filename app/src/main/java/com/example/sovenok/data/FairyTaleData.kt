@@ -98,7 +98,7 @@ object FairyTaleData {
         poolFor(config.age).shuffled().take(4)
 
     fun connectFor(config: FairyTaleConfig): ConnectHalvesTask? {
-        val count = if (config.age == FairyTaleAge.AGE_5_6) 3 else 4
+        val count = if (config.age == FairyTaleAge.AGE_5_6) 5 else 7
         val selected = poolFor(config.age).shuffled().take(count)
         val pairs = selected.map { splitName(it.title) }
         return ConnectHalvesTask(
