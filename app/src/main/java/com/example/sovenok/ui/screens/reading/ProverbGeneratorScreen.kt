@@ -132,11 +132,18 @@ fun ProverbGeneratorScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.age == ProverbAge.AGE_5_6, onClick = { config = config.copy(age = ProverbAge.AGE_5_6) })
+                                RadioButton(selected = config.age == ProverbAge.AGE_5_6, onClick = {
+                                    config = config.copy(
+                                        age = ProverbAge.AGE_5_6,
+                                        sortTypes = config.sortTypes.filter { it != ProverbSortType.LETTERS }.toSet()
+                                    )
+                                })
                                 Text("5–6 лет (короткие фразы)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.age == ProverbAge.AGE_6_7, onClick = { config = config.copy(age = ProverbAge.AGE_6_7) })
+                                RadioButton(selected = config.age == ProverbAge.AGE_6_7, onClick = {
+                                    config = config.copy(age = ProverbAge.AGE_6_7)
+                                })
                                 Text("6–7 лет (длинные фразы)")
                             }
                         }
