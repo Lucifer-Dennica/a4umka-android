@@ -5,7 +5,7 @@ object ProverbData {
     private val days = listOf("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье")
     private val numbers10 = (1..10).map { it.toString() }
     private val numbers30 = (1..30).map { it.toString() }
-    private val letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".map { it.toString() }
+    private val letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯІЎ'".map { it.toString() }
 
     private fun itemsFor(type: ProverbSortType, age: ProverbAge): List<String> = when (type) {
         ProverbSortType.NUMBERS -> if (age == ProverbAge.AGE_5_6) numbers10 else numbers30
@@ -54,10 +54,10 @@ object ProverbData {
         "Е-ХАЛ ГРЕ-КА ЧЕ-РЕ-З РЕ-КУ" to "Ехал Грека через реку."
     )
 
-    private val vowels = setOf('а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я')
+    private val vowels = setOf('а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я', 'і', 'ў')
 
     private fun splitToSyllables(rawWord: String): List<String> {
-        val w = rawWord.lowercase().filter { it in 'а'..'я' || it == 'ё' }
+        val w = rawWord.lowercase().filter { it in 'а'..'я' || it == 'ё' || it == 'і' || it == 'ў' || it == '\'' }
         if (w.isEmpty()) return emptyList()
         val gl = w.mapIndexedNotNull { i, c -> if (c in vowels) i else null }
         if (gl.isEmpty()) return listOf(w.uppercase())
@@ -72,7 +72,7 @@ object ProverbData {
             var cut = gi + 1
             if (gj - gi - 1 >= 1) {
                 var lastCons = gj - 1
-                while (lastCons > gi && (w[lastCons] == 'ь' || w[lastCons] == 'ъ')) lastCons--
+                while (lastCons > gi && (w[lastCons] == 'ь' || w[lastCons] == 'ъ' || w[lastCons] == '\'')) lastCons--
                 cut = if (lastCons <= gi) gi + 1 else lastCons
             }
             res.add(w.substring(start, cut)); start = cut
