@@ -8,6 +8,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
@@ -24,7 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.ProverbAge
 import com.example.sovenok.data.ProverbConfig
 import com.example.sovenok.data.ProverbSortType
-import com.example.sovenok.ui.components.ZoomableImage // <-- ИМПОРТ ЗУМА
+import com.example.sovenok.ui.components.ZoomableImage 
 import com.example.sovenok.util.PdfExporter
 import com.example.sovenok.util.ProverbPdfDrawer
 import kotlinx.coroutines.delay
@@ -188,7 +190,7 @@ fun ProverbGeneratorScreen(
                 }
             }
 
-            // БЛОК: Своя пословица
+            // БЛОК: Свои пословицы
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -196,17 +198,42 @@ fun ProverbGeneratorScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Своя пословица", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text("Свои пословицы", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             Switch(checked = config.useCustom, onCheckedChange = { config = config.copy(useCustom = it) })
                         }
                         if (config.useCustom) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = config.customPhrase,
-                                onValueChange = { config = config.copy(customPhrase = it) },
-                                modifier = Modifier.fillMaxWidth().height(90.dp),
-                                placeholder = { Text("Например: Без труда не вытащишь и рыбку из пруда") }
-                            )
+                            config.customPhrases.forEachIndexed { index, phrase ->
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    OutlinedTextField(
+                                        value = phrase,
+                                        onValueChange = { newPhrase ->
+                                            val newList = config.customPhrases.toMutableList()
+                                            newList[index] = newPhrase
+                                            config = config.copy(customPhrases = newList)
+                                        },
+                                        modifier = Modifier.weight(1f).height(60.dp),
+                                        placeholder = { Text("Например: Без труда не вытащишь и рыбку из пруда") }
+                                    )
+                                    IconButton(onClick = {
+                                        val newList = config.customPhrases.toMutableList()
+                                        newList.removeAt(index)
+                                        config = config.copy(customPhrases = newList)
+                                    }) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                            }
+                            TextButton(onClick = {
+                                val newList = config.customPhrases.toMutableList()
+                                newList.add("")
+                                config = config.copy(customPhrases = newList)
+                            }) {
+                                Icon(Icons.Default.Add, contentDescription = null)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Добавить пословицу")
+                            }
                             Text(
                                 "Слоги приложение разрежет само. Фраза должна быть не длиннее 30 слогов.",
                                 fontSize = 11.sp,
@@ -250,7 +277,6 @@ fun ProverbGeneratorScreen(
                         modifier = Modifier.fillMaxWidth().aspectRatio(ProverbPdfDrawer.PAGE_WIDTH / ProverbPdfDrawer.PAGE_HEIGHT)
                     ) { page ->
                         if (page < previewPages.size) {
-                            // ЗАМЕНИЛИ Image НА ZoomableImage
                             ZoomableImage(
                                 bitmap = previewPages[page],
                                 modifier = Modifier.fillMaxSize()
