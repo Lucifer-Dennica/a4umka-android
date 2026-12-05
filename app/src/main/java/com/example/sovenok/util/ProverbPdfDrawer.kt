@@ -13,6 +13,7 @@ import com.example.sovenok.data.ProverbConfig
 import com.example.sovenok.data.ProverbData
 import com.example.sovenok.data.ProverbSortType
 import com.example.sovenok.data.ProverbTask
+import kotlin.math.ceil
 import kotlin.math.max
 
 object ProverbPdfDrawer {
