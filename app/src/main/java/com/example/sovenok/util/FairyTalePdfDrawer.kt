@@ -52,7 +52,6 @@ object FairyTalePdfDrawer {
     fun generatePreview(config: FairyTaleConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val sections = buildSections(config)
-
         val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
         for (p in 0 until pagesCount) {
             val from = p * 2
@@ -60,14 +59,14 @@ object FairyTalePdfDrawer {
             if (from >= to) break
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FFF8E1"))
+            canvas.drawColor(Color.WHITE)
             drawPage(canvas, config, sections.subList(from, to), p + 1, from + 1)
             pages.add(bmp)
         }
 
         val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val ansCanvas = Canvas(ansBmp)
-        ansCanvas.drawColor(Color.parseColor("#FFF8E1"))
+        ansCanvas.drawColor(Color.WHITE)
         drawAnswersPage(ansCanvas, config, sections)
         pages.add(ansBmp)
 
@@ -77,7 +76,6 @@ object FairyTalePdfDrawer {
     fun drawDocument(document: PdfDocument, config: FairyTaleConfig, context: Context) {
         val sections = buildSections(config)
         var pageNum = 1
-
         val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
         for (p in 0 until pagesCount) {
             val from = p * 2
@@ -85,14 +83,14 @@ object FairyTalePdfDrawer {
             if (from >= to) break
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FFF8E1"))
+            page.canvas.drawColor(Color.WHITE)
             drawPage(page.canvas, config, sections.subList(from, to), p, from + 1)
             document.finishPage(page)
         }
 
         val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
         val ansPage = document.startPage(ansPageInfo)
-        ansPage.canvas.drawColor(Color.parseColor("#FFF8E1"))
+        ansPage.canvas.drawColor(Color.WHITE)
         drawAnswersPage(ansPage.canvas, config, sections)
         document.finishPage(ansPage)
     }
@@ -145,7 +143,6 @@ object FairyTalePdfDrawer {
         val cardHeight = 330f
         val gap = 16f
         var currentY = 120f
-
         for ((index, section) in sections.withIndex()) {
             drawSection(canvas, section, startNumber + index, currentY, margin, PAGE_WIDTH - margin * 2, cardHeight)
             currentY += cardHeight + gap
@@ -185,7 +182,7 @@ object FairyTalePdfDrawer {
             }
             FairyTaleTaskType.GUESS_PICTURES -> {
                 canvas.drawText("Угадай сказку по картинкам", left + 44f, top + 33f, headPaint)
-                canvas.drawText("Посмотри на эмодзи и напиши название сказки.", left + 22f, top + 60f, notePaint)
+                canvas.drawText("По картинкам угадай сказку и напиши её название.", left + 22f, top + 60f, notePaint)
                 val step = (avail / section.guess.size).coerceIn(22f, 55f)
                 drawGuessRows(canvas, section.guess, left, width, startY, step)
             }
@@ -233,7 +230,7 @@ object FairyTalePdfDrawer {
             val cy = startY + i * step + step / 2f
             rowCircle(canvas, left + 30f, cy, "${i + 1}", circleBorder, numPaint)
             canvas.drawText(tales[i].emojis, left + 52f, cy + 6f, emojiPaint)
-            val arrowX = left + 200f
+            val arrowX = left + 52f + emojiPaint.measureText(tales[i].emojis) + 14f
             canvas.drawText("→", arrowX, cy + 4f, arrowPaint)
             canvas.drawLine(arrowX + 20f, cy + 1f, left + width - 20f, cy + 1f, linePaint)
         }
