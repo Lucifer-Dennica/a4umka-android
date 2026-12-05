@@ -49,13 +49,13 @@ object ProverbPdfDrawer {
             pages.add(bmp)
         }
 
-        // Ответы: по 8 на страницу с переносом
-        val answerPages = tasks.chunked(8)
+        // Ответы: по 12 на страницу, сквозная нумерация
+        val answerPages = tasks.chunked(12)
         for ((idx, pageTasks) in answerPages.withIndex()) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
             ansCanvas.drawColor(Color.WHITE)
-            drawAnswersPage(ansCanvas, config, pageTasks, idx + 1, answerPages.size)
+            drawAnswersPage(ansCanvas, config, pageTasks, idx * 12 + 1, answerPages.size)
             pages.add(ansBmp)
         }
 
@@ -86,13 +86,13 @@ object ProverbPdfDrawer {
             pageNum++
         }
 
-        // Ответы: по 8 на страницу с переносом
-        val answerPages = tasks.chunked(8)
+        // Ответы: по 12 на страницу, сквозная нумерация
+        val answerPages = tasks.chunked(12)
         for ((idx, pageTasks) in answerPages.withIndex()) {
             val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val ansPage = document.startPage(ansPageInfo)
             ansPage.canvas.drawColor(Color.WHITE)
-            drawAnswersPage(ansPage.canvas, config, pageTasks, idx + 1, answerPages.size)
+            drawAnswersPage(ansPage.canvas, config, pageTasks, idx * 12 + 1, answerPages.size)
             document.finishPage(ansPage)
         }
     }
@@ -171,7 +171,6 @@ object ProverbPdfDrawer {
         val instPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.parseColor("#424242"); typeface = Typeface.DEFAULT_BOLD }
         canvas.drawText(task.instruction, left + 44f, top + 33f, instPaint)
 
-        // === НИЖНЯЯ ЗОНА ПРИВЯЗАНА К ДНУ КАРТОЧКИ ===
         val bottom = top + height
         val readY = bottom - 16f
         val cellW = 36f
@@ -197,7 +196,6 @@ object ProverbPdfDrawer {
         canvas.drawText("Прочитай, что получилось:", left + 20f, readY, readPaint)
         canvas.drawLine(left + 180f, readY, left + width - 20f, readY, Paint().apply { color = Color.GRAY; strokeWidth = 1f })
 
-        // === ПЛИТКИ ===
         val headFill = when (task.type) {
             ProverbSortType.NUMBERS -> Color.parseColor("#5B8DEF")
             ProverbSortType.MONTHS -> Color.parseColor("#E8912D")
@@ -272,7 +270,6 @@ object ProverbPdfDrawer {
             tilesY += cardHDraw + vGapDraw
         }
 
-        // === КЛЕТОЧКИ ===
         val cellRadius = 6f
         val cellFillPaint = Paint().apply { color = CELL_FILL; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.5f }
@@ -304,7 +301,7 @@ object ProverbPdfDrawer {
         canvas: Canvas,
         config: ProverbConfig,
         tasks: List<ProverbTask>,
-        pageNum: Int,
+        startNumber: Int,
         totalPages: Int
     ) {
         val margin = 40f
@@ -322,41 +319,41 @@ object ProverbPdfDrawer {
         canvas.drawText("для взрослого: фраза и порядок карточек", PAGE_WIDTH / 2f, 102f, subPaint)
 
         val cardWidth = PAGE_WIDTH - margin * 2
-        val cardHeight = 78f
-        val gap = 8f
+        val cardHeight = 50f
+        val gap = 5f
         var currentY = 120f
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
-        val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
-        val phrasePaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
-        val orderPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.GRAY; typeface = Typeface.DEFAULT }
+        val phrasePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val orderPaint = Paint().apply { isAntiAlias = true; textSize = 7.5f; color = Color.GRAY; typeface = Typeface.DEFAULT }
 
         for ((i, task) in tasks.withIndex()) {
             val left = margin
             val top = currentY
 
             val cardRect = RectF(left, top, left + cardWidth, top + cardHeight)
-            canvas.drawRoundRect(cardRect, 12f, 12f, cardBgPaint)
-            canvas.drawRoundRect(cardRect, 12f, 12f, cardBorderPaint)
+            canvas.drawRoundRect(cardRect, 10f, 10f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 10f, 10f, cardBorderPaint)
 
             val centerY = top + cardHeight / 2f
-            canvas.drawCircle(left + 22f, centerY, 11f, numCirclePaint)
+            canvas.drawCircle(left + 18f, centerY, 9f, numCirclePaint)
             val numFm = numPaint.fontMetrics
-            canvas.drawText("${i + 1}", left + 22f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
+            canvas.drawText("${startNumber + i}", left + 18f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
 
-            val textLeft = left + 44f
-            canvas.drawText(task.phrase, textLeft, top + 26f, phrasePaint)
+            val textLeft = left + 36f
+            canvas.drawText(task.phrase, textLeft, top + 18f, phrasePaint)
 
             val orderStr = task.correctSequence.joinToString(", ") { item ->
                 val syll = task.cards.first { it.first == item }.second
                 "${item.lowercase()} — $syll"
             }
-            val maxW = cardWidth - 56f
+            val maxW = cardWidth - 48f
             val lines = wrapText(orderStr, orderPaint, maxW)
-            var y = top + 44f
-            val lh = orderPaint.textSize * 1.3f
+            var y = top + 32f
+            val lh = orderPaint.textSize * 1.25f
             for (l in lines) {
                 canvas.drawText(l, textLeft, y, orderPaint)
                 y += lh
