@@ -8,201 +8,325 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.example.sovenok.data.ConnectHalvesTask
+import com.example.sovenok.data.FairyTale
+import com.example.sovenok.data.FairyTaleAge
 import com.example.sovenok.data.FairyTaleConfig
 import com.example.sovenok.data.FairyTaleData
-import com.example.sovenok.data.FairyTaleTask
+import com.example.sovenok.data.FairyTaleTaskType
+import com.example.sovenok.data.FixNameTask
+import kotlin.math.ceil
 
 object FairyTalePdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
+    private val GREEN = Color.parseColor("#33691E")
+    private val BORDER_COLOR = Color.parseColor("#C8A97A")
+
+    /** Карточка = одна секция одного типа. 2 карточки на лист. */
+    private data class Section(val type: FairyTaleTaskType, val fix: List<FixNameTask>, val guess: List<FairyTale>, val connect: ConnectHalvesTask?)
+
+    private fun buildSections(config: FairyTaleConfig): List<Section> {
+        val enabled = listOf(
+            FairyTaleTaskType.FIX_NAMES,
+            FairyTaleTaskType.GUESS_PICTURES,
+            FairyTaleTaskType.CONNECT_HALVES
+        ).filter { config.taskTypes.contains(it) }
+        if (enabled.isEmpty()) return emptyList()
+
+        val total = config.pagesCount * 2
+        val result = mutableListOf<Section>()
+        for (i in 0 until total) {
+            val type = enabled[i % enabled.size]
+            result.add(
+                when (type) {
+                    FairyTaleTaskType.FIX_NAMES -> Section(type, FairyTaleData.fixNamesFor(config), emptyList(), null)
+                    FairyTaleTaskType.GUESS_PICTURES -> Section(type, emptyList(), FairyTaleData.guessFor(config), null)
+                    FairyTaleTaskType.CONNECT_HALVES -> Section(type, emptyList(), emptyList(), FairyTaleData.connectFor(config))
+                }
+            )
+        }
+        return result
+    }
+
     fun generatePreview(config: FairyTaleConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val tasksPerPage = 2
-        val totalTasks = config.pagesCount * tasksPerPage
+        val sections = buildSections(config)
 
-        val tasks = List(totalTasks) { FairyTaleData.generateTask(config) }
-
-        for (p in 0 until config.pagesCount) {
+        val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
+        for (p in 0 until pagesCount) {
+            val from = p * 2
+            val to = minOf(from + 2, sections.size)
+            if (from >= to) break
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FAFAFA"))
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
-            drawPage(canvas, config, pageTasks, p + 1)
+            canvas.drawColor(Color.parseColor("#FFF8E1"))
+            drawPage(canvas, config, sections.subList(from, to), p + 1, from + 1)
             pages.add(bmp)
         }
 
         val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val ansCanvas = Canvas(ansBmp)
-        ansCanvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansCanvas, config, tasks)
+        ansCanvas.drawColor(Color.parseColor("#FFF8E1"))
+        drawAnswersPage(ansCanvas, config, sections)
         pages.add(ansBmp)
 
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: FairyTaleConfig, context: Context) {
-        val tasksPerPage = 2
-        val totalTasks = config.pagesCount * tasksPerPage
-        val tasks = List(totalTasks) { FairyTaleData.generateTask(config) }
-
+        val sections = buildSections(config)
         var pageNum = 1
-        for (p in 0 until config.pagesCount) {
+
+        val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
+        for (p in 0 until pagesCount) {
+            val from = p * 2
+            val to = minOf(from + 2, sections.size)
+            if (from >= to) break
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FAFAFA"))
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
-            drawPage(page.canvas, config, pageTasks, p + 1)
+            page.canvas.drawColor(Color.parseColor("#FFF8E1"))
+            drawPage(page.canvas, config, sections.subList(from, to), p, from + 1)
             document.finishPage(page)
         }
 
         val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
         val ansPage = document.startPage(ansPageInfo)
-        ansPage.canvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansPage.canvas, config, tasks)
+        ansPage.canvas.drawColor(Color.parseColor("#FFF8E1"))
+        drawAnswersPage(ansPage.canvas, config, sections)
         document.finishPage(ansPage)
     }
 
-    private fun drawPage(canvas: Canvas, config: FairyTaleConfig, tasks: List<FairyTaleTask>, pageNum: Int) {
+    private fun drawHeader(canvas: Canvas, config: FairyTaleConfig) {
         val margin = 40f
-        val textColor = Color.parseColor("#33691E")
-
-        // Шапка
-        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+        val pillBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val pillFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        canvas.drawText("Имя:", margin, 40f, headerPaint)
-        canvas.drawLine(margin + 30f, 42f, margin + 100f, 42f, linePaint)
-        
-        val ageStr = if (config.age == com.example.sovenok.data.FairyTaleAge.AGE_5_6) "5–6 лет" else "6–7 лет"
-        val rectPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
-        canvas.drawRoundRect(RectF(PAGE_WIDTH/2f - 40f, 25f, PAGE_WIDTH/2f + 40f, 45f), 5f, 5f, rectPaint)
-        val centerTextPaint = Paint(headerPaint).apply { textAlign = Paint.Align.CENTER; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("📚 $ageStr", PAGE_WIDTH/2f, 40f, centerTextPaint)
-        
-        canvas.drawText("Дата:", PAGE_WIDTH - 120f, 40f, headerPaint)
-        canvas.drawLine(PAGE_WIDTH - 85f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
 
-        // Заголовок
-        val titlePaint = Paint().apply { 
-            isAntiAlias = true; textSize = 32f; color = textColor; 
-            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER 
+        val nameText = "Имя:"
+        val nameW = headerPaint.measureText(nameText) + 70f
+        canvas.drawRoundRect(RectF(margin, 25f, margin + nameW, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(margin, 25f, margin + nameW, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(nameText, margin + 8f, 39f, headerPaint)
+        canvas.drawLine(margin + 42f, 40f, margin + nameW - 8f, 40f, linePaint)
+
+        val ageStr = if (config.age == FairyTaleAge.AGE_5_6) "5–6 лет" else "6–7 лет"
+        val chipText = "📚 $ageStr"
+        val chipW = headerPaint.measureText(chipText) + 24f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, chipFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(chipText, PAGE_WIDTH / 2f, 39f, Paint(headerPaint).apply { textAlign = Paint.Align.CENTER })
+
+        val dateW = 90f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - dateW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - dateW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillBorder)
+        canvas.drawText("Дата:", PAGE_WIDTH - margin - dateW + 8f, 39f, headerPaint)
+        canvas.drawLine(PAGE_WIDTH - margin - dateW + 42f, 40f, PAGE_WIDTH - margin - 8f, 40f, linePaint)
+    }
+
+    private fun drawPage(canvas: Canvas, config: FairyTaleConfig, sections: List<Section>, pageNum: Int, startNumber: Int) {
+        val margin = 40f
+        drawHeader(canvas, config)
+
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 32f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Назови сказку правильно", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText("Назови сказку правильно", PAGE_WIDTH / 2f, 82f, titlePaint)
 
-        var currentY = 130f
-        var taskCounter = 1
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText("Кто-то перепутал названия сказок. Помоги их исправить!", PAGE_WIDTH / 2f, 102f, subPaint)
 
-        for (task in tasks) {
-            if (task.fixNames.isNotEmpty()) {
-                taskCounter = drawFixNames(canvas, task.fixNames, taskCounter, currentY, margin)
-                currentY += (task.fixNames.size * 40f) + 60f
-            }
-            if (task.guessPictures.isNotEmpty()) {
-                taskCounter = drawGuessPictures(canvas, task.guessPictures, taskCounter, currentY, margin)
-                currentY += (task.guessPictures.size * 45f) + 60f
-            }
-            if (task.connectHalves != null) {
-                taskCounter = drawConnectHalves(canvas, task.connectHalves, taskCounter, currentY, margin)
-                currentY += 200f
-            }
+        val cardHeight = 330f
+        val gap = 16f
+        var currentY = 120f
+
+        for ((index, section) in sections.withIndex()) {
+            drawSection(canvas, section, startNumber + index, currentY, margin, PAGE_WIDTH - margin * 2, cardHeight)
+            currentY += cardHeight + gap
         }
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("a4umka.ru — задания и игры для детей • лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
+        canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
     }
 
-    private fun drawFixNames(canvas: Canvas, names: List<com.example.sovenok.data.FixNameTask>, startNum: Int, startY: Float, margin: Float): Int {
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("$startNum. Исправь названия", margin, startY, titlePaint)
-        
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        val linePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1f }
-        
-        var y = startY + 25f
+    private fun drawSection(canvas: Canvas, section: Section, taskNum: Int, top: Float, left: Float, width: Float, height: Float) {
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val taskRect = RectF(left, top, left + width, top + height)
+        canvas.drawRoundRect(taskRect, 14f, 14f, cardBgPaint)
+        canvas.drawRoundRect(taskRect, 14f, 14f, cardBorderPaint)
+
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
+        canvas.drawCircle(left + 22f, top + 28f, 12f, numCirclePaint)
+        canvas.drawText("$taskNum", left + 22f, top + 33f, numPaint)
+
+        val headPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val notePaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+
+        when (section.type) {
+            FairyTaleTaskType.FIX_NAMES -> {
+                canvas.drawText("Исправь названия сказок", left + 44f, top + 33f, headPaint)
+                canvas.drawText("В названиях сказок всё перепуталось. Напиши, как они называются на самом деле.", left + 22f, top + 60f, notePaint)
+                drawFixRows(canvas, section.fix, left, width, top + 90f)
+            }
+            FairyTaleTaskType.GUESS_PICTURES -> {
+                canvas.drawText("Угадай сказку по картинкам", left + 44f, top + 33f, headPaint)
+                canvas.drawText("Посмотри на эмодзи и напиши название сказки.", left + 22f, top + 60f, notePaint)
+                drawGuessRows(canvas, section.guess, left, width, top + 90f)
+            }
+            FairyTaleTaskType.CONNECT_HALVES -> {
+                canvas.drawText("Соедини половинки названий", left + 44f, top + 33f, headPaint)
+                canvas.drawText("Проведи линию от начала названия к его концу.", left + 22f, top + 60f, notePaint)
+                drawConnectRows(canvas, section.connect, left, width, top + 90f)
+            }
+        }
+    }
+
+    private fun drawFixRows(canvas: Canvas, names: List<FixNameTask>, left: Float, width: Float, startY: Float) {
+        val rowCircleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val rowNumPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val namePaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY }
+        val linePaint = Paint().apply { color = Color.parseColor("#BDBDBD"); strokeWidth = 1f }
+
+        val step = 55f
         for (i in names.indices) {
-            canvas.drawText("«${names[i].brokenName}»", margin + 10f, y, textPaint)
-            canvas.drawText("→", margin + 220f, y, textPaint)
-            canvas.drawLine(margin + 240f, y + 2f, PAGE_WIDTH - margin, y + 2f, linePaint)
-            y += 35f
+            val y = startY + i * step
+            val cy = y + 8f
+            canvas.drawCircle(left + 30f, cy, 11f, rowCircleBorder)
+            canvas.drawText("${i + 1}", left + 30f, cy + 4f, rowNumPaint)
+            val text = "«${names[i].brokenName}»"
+            canvas.drawText(text, left + 52f, cy + 5f, namePaint)
+            val arrowX = left + 52f + namePaint.measureText(text) + 14f
+            canvas.drawText("→", arrowX, cy + 5f, arrowPaint)
+            canvas.drawLine(arrowX + 20f, cy + 1f, left + width - 20f, cy + 1f, linePaint)
         }
-        return startNum + 1
     }
 
-    private fun drawGuessPictures(canvas: Canvas, tales: List<com.example.sovenok.data.FairyTale>, startNum: Int, startY: Float, margin: Float): Int {
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("$startNum. Угадай сказку по картинкам", margin, startY, titlePaint)
-        
-        val emojiPaint = Paint().apply { textSize = 20f; typeface = Typeface.DEFAULT }
-        val linePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1f }
-        
-        var y = startY + 30f
-        for (tale in tales) {
-            canvas.drawText(tale.emojis, margin + 10f, y, emojiPaint)
-            canvas.drawText("→", margin + 220f, y, emojiPaint)
-            canvas.drawLine(margin + 240f, y + 2f, PAGE_WIDTH - margin, y + 2f, linePaint)
-            y += 40f
+    private fun drawGuessRows(canvas: Canvas, tales: List<FairyTale>, left: Float, width: Float, startY: Float) {
+        val rowCircleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val rowNumPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 20f }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY }
+        val linePaint = Paint().apply { color = Color.parseColor("#BDBDBD"); strokeWidth = 1f }
+
+        val step = 55f
+        for (i in tales.indices) {
+            val y = startY + i * step
+            val cy = y + 8f
+            canvas.drawCircle(left + 30f, cy, 11f, rowCircleBorder)
+            canvas.drawText("${i + 1}", left + 30f, cy + 4f, rowNumPaint)
+            canvas.drawText(tales[i].emojis, left + 52f, cy + 6f, emojiPaint)
+            val arrowX = left + 200f
+            canvas.drawText("→", arrowX, cy + 4f, arrowPaint)
+            canvas.drawLine(arrowX + 20f, cy + 1f, left + width - 20f, cy + 1f, linePaint)
         }
-        return startNum + 1
     }
 
-    private fun drawConnectHalves(canvas: Canvas, task: com.example.sovenok.data.ConnectHalvesTask, startNum: Int, startY: Float, margin: Float): Int {
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("$startNum. Соедини половинки", margin, startY, titlePaint)
-        
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        
-        var leftY = startY + 30f
-        var rightY = startY + 30f
-        
-        for (start in task.starts) {
-            canvas.drawText(start, margin + 10f, leftY, textPaint)
-            leftY += 30f
+    private fun drawConnectRows(canvas: Canvas, task: ConnectHalvesTask?, left: Float, width: Float, startY: Float) {
+        if (task == null) return
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.FILL }
+
+        val step = 45f
+        val leftX = left + 40f
+        val rightX = left + width - 40f
+        for (i in task.starts.indices) {
+            val y = startY + i * step
+            canvas.drawText(task.starts[i], leftX, y, textPaint)
+            canvas.drawCircle(leftX + textPaint.measureText(task.starts[i]) + 10f, y - 4f, 3f, dotPaint)
         }
-        for (end in task.ends) {
-            canvas.drawText(end, PAGE_WIDTH / 2f + 40f, rightY, textPaint)
-            rightY += 30f
+        for (i in task.ends.indices) {
+            val y = startY + i * step
+            canvas.drawText(task.ends[i], rightX - textPaint.measureText(task.ends[i]), y, textPaint)
+            canvas.drawCircle(rightX - textPaint.measureText(task.ends[i]) - 10f, y - 4f, 3f, dotPaint)
         }
-        return startNum + 1
     }
 
-    private fun drawAnswersPage(canvas: Canvas, config: FairyTaleConfig, tasks: List<FairyTaleTask>) {
+    private fun drawAnswersPage(canvas: Canvas, config: FairyTaleConfig, sections: List<Section>) {
         val margin = 40f
-        var currentY = 60f
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Ответы", PAGE_WIDTH / 2f, currentY, titlePaint)
-        currentY += 40f
-        
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        
-        for (task in tasks) {
-            if (task.fixNames.isNotEmpty()) {
-                canvas.drawText("Исправь названия:", margin, currentY, Paint(ansPaint).apply { typeface = Typeface.DEFAULT_BOLD })
-                currentY += 20f
-                task.fixNames.forEach {
-                    canvas.drawText("«${it.brokenName}» → ${it.correctName}", margin + 10f, currentY, ansPaint)
-                    currentY += 20f
-                }
-                currentY += 10f
-            }
-            if (task.guessPictures.isNotEmpty()) {
-                canvas.drawText("Угадай по картинкам:", margin, currentY, Paint(ansPaint).apply { typeface = Typeface.DEFAULT_BOLD })
-                currentY += 20f
-                task.guessPictures.forEach {
-                    canvas.drawText("${it.emojis} → ${it.title}", margin + 10f, currentY, ansPaint)
-                    currentY += 20f
-                }
-                currentY += 10f
-            }
-            if (task.connectHalves != null) {
-                canvas.drawText("Соедини половинки:", margin, currentY, Paint(ansPaint).apply { typeface = Typeface.DEFAULT_BOLD })
-                currentY += 20f
-                task.connectHalves.answers.forEach {
-                    canvas.drawText("${it.first} + ${it.second}", margin + 10f, currentY, ansPaint)
-                    currentY += 20f
-                }
-                currentY += 10f
-            }
-            if (currentY > PAGE_HEIGHT - 100f) break
+        drawHeader(canvas, config)
+
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 32f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
+        canvas.drawText("Ответы", PAGE_WIDTH / 2f, 82f, titlePaint)
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText("для взрослого", PAGE_WIDTH / 2f, 102f, subPaint)
+
+        val cardWidth = PAGE_WIDTH - margin * 2
+        val gap = 8f
+        var currentY = 120f
+
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 12f }
+        val linePaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+        val boldPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+
+        for ((i, section) in sections.withIndex()) {
+            val lines = buildAnswerLines(section)
+            val rows = ceil(lines.size / 2f).toInt().coerceAtLeast(1)
+            val cardHeight = (rows * 22f + 20f).coerceAtLeast(56f)
+
+            val top = currentY
+            val cardRect = RectF(margin, top, margin + cardWidth, top + cardHeight)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBorderPaint)
+
+            val centerY = top + cardHeight / 2f
+            canvas.drawCircle(margin + 20f, centerY, 10f, numCirclePaint)
+            val numFm = numPaint.fontMetrics
+            canvas.drawText("${i + 1}", margin + 20f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
+
+            val colW = (cardWidth - 50f) / 2f
+            val colLeftX = margin + 40f
+            val colRightX = colLeftX + colW + 8f
+            for ((li, line) in lines.withIndex()) {
+                val col = li % 2
+                val row = li / 2
+                val x = if (col == 0) colLeftX else colRightX
+                val y = top + 18f + row * 22f
+                val prefix = "${line.idx}. «${line.broken}» → "
+                canvas.drawText(line.emoji, x, y, emojiPaint)
+                val textX = x + 14f
+                canvas.drawText(prefix, textX, y, linePaint)
+                canvas.drawText(line.correct, textX + linePaint.measureText(prefix), y, boldPaint)
+            }
+
+            currentY += cardHeight + gap
+            if (currentY > PAGE_HEIGHT - 30f) break
+        }
+    }
+
+    private data class AnsLine(val idx: Int, val emoji: String, val broken: String, val correct: String)
+
+    private fun buildAnswerLines(section: Section): List<AnsLine> = when (section.type) {
+        FairyTaleTaskType.FIX_NAMES -> section.fix.mapIndexed { i, t ->
+            AnsLine(i + 1, FairyTaleData.emojiForTitle(t.correctName), t.brokenName, t.correctName)
+        }
+        FairyTaleTaskType.GUESS_PICTURES -> section.guess.mapIndexed { i, t ->
+            AnsLine(i + 1, t.emojis, "картинки", t.title)
+        }
+        FairyTaleTaskType.CONNECT_HALVES -> section.connect?.answers?.mapIndexed { i, p ->
+            AnsLine(i + 1, "🔗", p.first, "${p.first} ${p.second}")
+        } ?: emptyList()
     }
 }
