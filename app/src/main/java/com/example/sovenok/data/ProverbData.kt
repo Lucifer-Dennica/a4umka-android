@@ -114,10 +114,11 @@ object ProverbData {
         else config.sortTypes
         if (allowedTypes.isEmpty()) return null
 
-        if (config.useCustom && config.customPhrase.isNotBlank()) {
-            val (syllables, wordBreaks) = parsePhrase(config.customPhrase)
+        if (config.useCustom && config.customPhrases.isNotEmpty()) {
+            val phrase = config.customPhrases.random()
+            val (syllables, wordBreaks) = parsePhrase(phrase)
             if (syllables.isEmpty()) return null
-            val readable = config.customPhrase.trim().replaceFirstChar { it.uppercase() }
+            val readable = phrase.trim().replaceFirstChar { it.uppercase() }
             val type = allowedTypes.firstOrNull { syllables.size <= itemsFor(it, config.age).size }
                 ?: allowedTypes.maxByOrNull { itemsFor(it, config.age).size }!!
             if (syllables.size > itemsFor(type, config.age).size) return null
