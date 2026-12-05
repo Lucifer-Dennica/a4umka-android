@@ -42,7 +42,7 @@ object ProverbPdfDrawer {
         for (p in 0 until config.pagesCount) {
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FFF8E1"))
+            canvas.drawColor(Color.WHITE)
             val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
             drawPage(canvas, config, pageTasks, p + 1, p * tasksPerPage + 1)
             pages.add(bmp)
@@ -51,7 +51,7 @@ object ProverbPdfDrawer {
         val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val ansCanvas = Canvas(ansBmp)
         ansCanvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansCanvas, tasks)
+        drawAnswersPage(ansCanvas, config, tasks)
         pages.add(ansBmp)
 
         return pages
@@ -74,7 +74,7 @@ object ProverbPdfDrawer {
         for (p in 0 until config.pagesCount) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FFF8E1"))
+            page.canvas.drawColor(Color.WHITE)
             val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
             drawPage(page.canvas, config, pageTasks, p + 1, p * tasksPerPage + 1)
             document.finishPage(page)
@@ -84,13 +84,12 @@ object ProverbPdfDrawer {
         val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
         val ansPage = document.startPage(ansPageInfo)
         ansPage.canvas.drawColor(Color.WHITE)
-        drawAnswersPage(ansPage.canvas, tasks)
+        drawAnswersPage(ansPage.canvas, config, tasks)
         document.finishPage(ansPage)
     }
 
-    private fun drawPage(canvas: Canvas, config: ProverbConfig, tasks: List<ProverbTask>, pageNum: Int, startNumber: Int) {
+    private fun drawHeader(canvas: Canvas, config: ProverbConfig) {
         val margin = 40f
-
         val pillBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1f }
         val pillFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
@@ -116,6 +115,11 @@ object ProverbPdfDrawer {
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - dateW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillBorder)
         canvas.drawText("Дата:", PAGE_WIDTH - margin - dateW + 8f, 39f, headerPaint)
         canvas.drawLine(PAGE_WIDTH - margin - dateW + 42f, 40f, PAGE_WIDTH - margin - 8f, 40f, linePaint)
+    }
+
+    private fun drawPage(canvas: Canvas, config: ProverbConfig, tasks: List<ProverbTask>, pageNum: Int, startNumber: Int) {
+        val margin = 40f
+        drawHeader(canvas, config)
 
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 32f; color = GREEN
@@ -130,7 +134,7 @@ object ProverbPdfDrawer {
         canvas.drawText("Если всё верно, из слогов сложится пословица или скороговорка", PAGE_WIDTH / 2f, 102f, subPaint)
 
         var currentY = 120f
-        val taskHeight = 320f
+        val taskHeight = 340f
 
         for ((index, task) in tasks.withIndex()) {
             drawTask(canvas, task, startNumber + index, currentY, margin, PAGE_WIDTH - margin * 2, taskHeight)
@@ -236,6 +240,7 @@ object ProverbPdfDrawer {
         val cellNumPaint = Paint().apply { isAntiAlias = true; textSize = 7f; color = Color.LTGRAY }
         var boxX = left + 20f
         for (i in task.cards.indices) {
+            if (boxX + cellW > left + width - 20f) boxX = left + 20f
             val rect = RectF(boxX, boxY, boxX + cellW, boxY + cellH)
             canvas.drawRoundRect(rect, cellRadius, cellRadius, cellFillPaint)
             canvas.drawRoundRect(rect, cellRadius, cellRadius, cellBorderPaint)
@@ -251,23 +256,77 @@ object ProverbPdfDrawer {
         canvas.drawLine(left + 180f, readY, left + width - 20f, readY, readLinePaint)
     }
 
-    private fun drawAnswersPage(canvas: Canvas, tasks: List<ProverbTask>) {
+    private fun drawAnswersPage(canvas: Canvas, config: ProverbConfig, tasks: List<ProverbTask>) {
         val margin = 40f
-        var currentY = 60f
+        drawHeader(canvas, config)
 
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Ответы для взрослого", PAGE_WIDTH / 2f, currentY, titlePaint)
-        currentY += 40f
-
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        val subPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY; typeface = Typeface.DEFAULT }
-
-        for (task in tasks) {
-            canvas.drawText("Фраза: ${task.phrase}", margin, currentY, ansPaint)
-            currentY += 20f
-            val orderStr = task.correctSequence.joinToString(" → ")
-            canvas.drawText("Порядок: $orderStr", margin + 10f, currentY, subPaint)
-            currentY += 30f
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 32f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
+        canvas.drawText("Ответы", PAGE_WIDTH / 2f, 82f, titlePaint)
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText("для взрослого: фраза и порядок карточек", PAGE_WIDTH / 2f, 102f, subPaint)
+
+        val cardWidth = PAGE_WIDTH - margin * 2
+        val cardHeight = 84f
+        val gap = 12f
+        var currentY = 120f
+
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
+        val phrasePaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val orderPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = Typeface.DEFAULT }
+
+        for ((i, task) in tasks.withIndex()) {
+            val left = margin
+            val top = currentY
+
+            val cardRect = RectF(left, top, left + cardWidth, top + cardHeight)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBgPaint)
+            canvas.drawRoundRect(cardRect, 12f, 12f, cardBorderPaint)
+
+            val centerY = top + cardHeight / 2f
+            canvas.drawCircle(left + 22f, centerY, 11f, numCirclePaint)
+            val numFm = numPaint.fontMetrics
+            canvas.drawText("${i + 1}", left + 22f, centerY - (numFm.ascent + numFm.descent) / 2f, numPaint)
+
+            val textLeft = left + 44f
+            canvas.drawText(task.phrase, textLeft, top + 30f, phrasePaint)
+
+            val orderStr = task.correctSequence.joinToString(", ") { item ->
+                val syll = task.cards.first { it.first == item }.second
+                "${item.lowercase()} — $syll"
+            }
+            val maxW = cardWidth - 56f
+            val lines = wrapText(orderStr, orderPaint, maxW)
+            var y = top + 50f
+            val lh = orderPaint.textSize * 1.4f
+            for (l in lines) {
+                canvas.drawText(l, textLeft, y, orderPaint)
+                y += lh
+            }
+
+            currentY += cardHeight + gap
+        }
+    }
+
+    private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        var line = ""
+        for (w in words) {
+            val test = if (line.isEmpty()) w else "$line $w"
+            if (paint.measureText(test) > maxWidth && line.isNotEmpty()) {
+                lines.add(line); line = w
+            } else line = test
+        }
+        if (line.isNotEmpty()) lines.add(line)
+        return lines
     }
 }
