@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sovenok.data.CustomMode
 import com.example.sovenok.data.ProverbAge
 import com.example.sovenok.data.ProverbConfig
 import com.example.sovenok.data.ProverbSortType
@@ -203,6 +204,24 @@ fun ProverbGeneratorScreen(
                         }
                         if (config.useCustom) {
                             Spacer(modifier = Modifier.height(8.dp))
+                            
+                            // Переключатель режима
+                            Text("Режим", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(
+                                    selected = config.customMode == CustomMode.ONLY_CUSTOM,
+                                    onClick = { config = config.copy(customMode = CustomMode.ONLY_CUSTOM) },
+                                    label = { Text("Только свои") }
+                                )
+                                FilterChip(
+                                    selected = config.customMode == CustomMode.MIX,
+                                    onClick = { config = config.copy(customMode = CustomMode.MIX) },
+                                    label = { Text("Микс с банком") }
+                                )
+                            }
+                            
+                            Spacer(modifier = Modifier.height(8.dp))
                             config.customPhrases.forEachIndexed { index, phrase ->
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                     OutlinedTextField(
@@ -235,7 +254,10 @@ fun ProverbGeneratorScreen(
                                 Text("Добавить пословицу")
                             }
                             Text(
-                                "Слоги приложение разрежет само. Фраза должна быть не длиннее 30 слогов.",
+                                if (config.customMode == CustomMode.MIX) 
+                                    "Микс: половина заданий из своих, половина из банка. Слоги приложение разрежет само."
+                                else 
+                                    "Слоги приложение разрежет само. Фраза должна быть не длиннее 30 слогов.",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
