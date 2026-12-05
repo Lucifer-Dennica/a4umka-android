@@ -6,7 +6,9 @@ enum class ProverbAge { AGE_5_6, AGE_6_7 }
 data class ProverbConfig(
     val sortTypes: Set<ProverbSortType> = setOf(ProverbSortType.NUMBERS, ProverbSortType.DAYS, ProverbSortType.MONTHS),
     val age: ProverbAge = ProverbAge.AGE_5_6,
-    val pagesCount: Int = 1
+    val pagesCount: Int = 1,
+    val useCustom: Boolean = false,
+    val customPhrase: String = ""
 )
 
 data class ProverbTask(
