@@ -275,7 +275,7 @@ object FairyTalePdfDrawer {
         when (section.type) {
             FairyTaleTaskType.FIX_NAMES -> {
                 section.fix.forEachIndexed { i, t ->
-                    result.add(AnsLine(FairyTaleData.emojiForTitle(t.correctName), "${i + 1}. «${t.brokenName}» → ", t.correctName))
+                    result.add(AnsLine(FairyTaleData.coverForTitle(t.correctName), "${i + 1}. «${t.brokenName}» → ", t.correctName))
                 }
             }
             FairyTaleTaskType.GUESS_PICTURES -> {
@@ -286,19 +286,15 @@ object FairyTalePdfDrawer {
             FairyTaleTaskType.CONNECT_HALVES -> {
                 val c = section.connect ?: return result
                 val letters = "АБВГДЕЖЗИКЛМ"
-                // Ищем пару по ПОЛНОМУ названию (start + " " + end), а не по индексу — иначе дубли начал ломают нумерацию
                 for (i in c.starts.indices) {
                     val start = c.starts[i]
-                    // находим конец, который вместе с этим началом даёт полное имя из fullNames
                     val matchingEnd = c.ends.firstOrNull { end ->
-                        c.fullNames.any { fn -> fn == "$start $end" || fn.startsWith("$start ") && fn.endsWith(" $end") }
-                    } ?: c.ends.getOrNull(i)
-                    val pair = if (matchingEnd != null) Pair(start, matchingEnd) else Pair(start, "")
-                    val full = c.fullNames.firstOrNull { fn -> fn == "${pair.first} ${pair.second}" }
-                        ?: "${pair.first} ${pair.second}".trim()
-                    val letterIdx = if (matchingEnd != null) c.ends.indexOf(matchingEnd) else i
+                        c.fullNames.any { fn -> fn == "$start $end" }
+                    } ?: ""
+                    val full = c.fullNames.firstOrNull { fn -> fn == "$start $matchingEnd" } ?: "$start $matchingEnd".trim()
+                    val letterIdx = if (matchingEnd.isNotEmpty()) c.ends.indexOf(matchingEnd) else i
                     val letter = letters.getOrElse(letterIdx) { '?' }.toString()
-                    result.add(AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full))
+                    result.add(AnsLine(FairyTaleData.coverForTitle(full), "${i + 1} — $letter: ", full))
                 }
             }
         }
@@ -355,18 +351,8 @@ object FairyTalePdfDrawer {
                 val row = li / 2
                 val x = if (col == 0) colLeftX else colRightX
                 val y = top + 18f + row * 22f
-
-                var eSize = 12f
-                emojiPaint.textSize = eSize
-                val maxEmojiW = colW * 0.32f
-                while (eSize > 7f && emojiPaint.measureText(line.emoji) > maxEmojiW) {
-                    eSize -= 0.5f
-                    emojiPaint.textSize = eSize
-                }
                 canvas.drawText(line.emoji, x, y, emojiPaint)
                 val afterEmoji = x + emojiPaint.measureText(line.emoji) + 4f
-                emojiPaint.textSize = 12f
-
                 canvas.drawText(line.prefix, afterEmoji, y, plainPaint)
                 canvas.drawText(line.answer, afterEmoji + plainPaint.measureText(line.prefix), y, boldPaint)
             }
