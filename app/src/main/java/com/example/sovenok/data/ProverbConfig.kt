@@ -8,8 +8,11 @@ data class ProverbConfig(
     val age: ProverbAge = ProverbAge.AGE_5_6,
     val pagesCount: Int = 1,
     val useCustom: Boolean = false,
-    val customPhrases: List<String> = emptyList()
+    val customPhrases: List<String> = emptyList(),
+    val customMode: CustomMode = CustomMode.ONLY_CUSTOM 
 )
+
+enum class CustomMode { ONLY_CUSTOM, MIX }
 
 data class ProverbTask(
     val instruction: String,
