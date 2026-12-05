@@ -7,23 +7,32 @@ object ProverbData {
     private val numbers30 = (1..30).map { it.toString() }
     private val letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".map { it.toString() }
 
+    private fun itemsFor(type: ProverbSortType, age: ProverbAge): List<String> = when (type) {
+        ProverbSortType.NUMBERS -> if (age == ProverbAge.AGE_5_6) numbers10 else numbers30
+        ProverbSortType.DAYS -> days
+        ProverbSortType.MONTHS -> months
+        ProverbSortType.LETTERS -> letters
+    }
+
     private val proverbsShort = listOf(
         "МИР НЕ БЕЗ ДОБ-РЫХ ЛЮ-ДЕЙ" to "Мир не без добрых людей.",
-        "А БУ-КИ ВЕ-ДИ" to "Аз буки веди.",
-        "ДЕ-ЛО ВРЕ-МЯ ПО-ТЕ-ХЕ ЧАС" to "Делу время, потехе час.",
+        "ВЬЮ-ГА ВЬЁТ" to "Вьюга вьёт.",
         "УМ ХО-РО-ШИЙ" to "Ум хорош.",
         "ДОБ-РО В ДЕ-ЛЕ" to "Добро в деле.",
         "СВЕТ НЕ БЕЗ ДОБ-РА" to "Свет не без добра.",
-        "ВЬЮ-ГА ВЬЁТ" to "Вьюга вьёт.",
-        "УТ-РО ВЕ-ЧЕ-РА МУД-РЕ-НЕ-Е" to "Утро вечера мудренее.",
+        "БЕЗ ДРУ-ГА БЕЗ НА-У-КИ" to "Без друга без науки.",
+        "УЧ-ИСЬ ДА МО-ЛО-ДЕЦ" to "Учись, да молодец.",
+        "ДЕ-ЛО ВРЕ-МЯ ПО-ТЕ-ХЕ ЧАС" to "Делу время, потехе час.",
         "ДРУГ ПОЗ-НА-ЁТ-СЯ В БЕ-ДЕ" to "Друг познаётся в беде.",
-        "ВОЛ-КОВ БО-ЯТЬ-СЯ В ЛЕС НЕ ХО-ДИТЬ" to "Волков бояться — в лес не ходить.",
+        "Е-ХАЛ ГРЕ-КА ЧЕ-РЕ-З РЕ-КУ" to "Ехал Грека через реку.",
+        "СКАЗ-КА ЛОЖЬ ДА В НЕЙ НА-МЁК" to "Сказка — ложь, да в ней намёк.",
         "ТИ-ШЕ Е-ДЕШЬ ДАЛЬ-ШЕ БУ-ДЕШЬ" to "Тише едешь — дальше будешь.",
         "СТА-РЫЙ ДРУГ ЛУЧ-ШЕ НО-ВЫХ ДВУХ" to "Старый друг лучше новых двух.",
         "СЕМЬ РАЗ ОТ-МЕРЬ О-ДИН РАЗ ОТ-РЕЖЬ" to "Семь раз отмерь — один раз отрежь.",
-        "Е-ХАЛ ГРЕ-КА ЧЕ-РЕ-З РЕ-КУ" to "Ехал Грека через реку.",
-        "СКАЗ-КА ЛОЖЬ ДА В НЕЙ НА-МЁК" to "Сказка — ложь, да в ней намёк.",
-        "ДЕ-ЛО МА-СТЕ-РА БО-ИТ-СЯ" to "Дело мастера боится."
+        "ВОЛ-КОВ БО-ЯТЬ-СЯ В ЛЕС НЕ ХО-ДИТЬ" to "Волков бояться — в лес не ходить.",
+        "ДЕ-ЛО МА-СТЕ-РА БО-ИТ-СЯ" to "Дело мастера боится.",
+        "НЕ В СВО-И СА-НИ НЕ СА-ДИСЬ" to "Не в свои сани не садись.",
+        "МА-ЛА ХО-РО-ШЕ-ГО НЕ И-ЩУТ ВЕ-ЛИ-КО" to "Мала хорошо, не ищут великого."
     )
 
     private val proverbsLong = listOf(
@@ -34,58 +43,95 @@ object ProverbData {
         "ТЕР-ПЕ-НИ-Е И ТРУД ВСЁ ПЕ-РЕ-ТРУТ" to "Терпение и труд всё перетрут.",
         "УЧ-СЯ ДО-БРЫМ НА-СТАВ-НИ-КАМ А НЕ ЗЛЫМ СО-СЕ-ДЯМ" to "Учись добрым наставникам, а не злым соседям.",
         "В ОД-НОМ КАР-МА-НЕ ДВУХ РУБ-ЛЕЙ НЕ У-ДЕР-ЖИШЬ" to "В одном кармане двух рублей не удержишь.",
-        "МА-ТЬ И ОТ-ЧИМ НА ВСЕ ПЛЕ-ЧО НИ-КО-МУ НЕ ВЕ-ДОМ" to "Мать и отчим на плече никому не ведом.",
-        "НЕ СИ-ДИ НА ДВО-РЕ А СИ-ДИ У ДО-МА" to "Не сиди на дворе, а сиди у дома.",
         "ДО-БРЫМ ЧЕ-ЛО-ВЕ-КОМ И ТЕНЬ ХО-РО-ША" to "Добрым человеком и тень хороша.",
+        "НЕ СИ-ДИ НА ДВО-РЕ А СИ-ДИ У ДО-МА" to "Не сиди на дворе, а сиди у дома.",
         "УЧ-ИТЬ-СЯ НИ-КОГ-ДА НЕ ПОЗД-НО" to "Учиться никогда не поздно.",
         "РА-БО-ТА НЕ ЗВЕРЬ В ЛЕС НЕ У-БЕ-ЖИТ" to "Работа не зверь, в лес не убежит.",
-        "ДЕ-ЛО ВРЕ-МЯ ПО-ТЕ-ХЕ ЧАС" to "Делу время, потехе час.",
-        "Е-ХАЛ ГРЕ-КА ЧЕ-РЕ-З РЕ-КУ" to "Ехал Грека через реку.",
-        "СКАЗ-КА ЛОЖЬ ДА В НЕЙ НА-МЁК" to "Сказка — ложь, да в ней намёк.",
-        "МИР НЕ БЕЗ ДОБ-РЫХ ЛЮ-ДЕЙ" to "Мир не без добрых людей."
+        "МИР НЕ БЕЗ ДОБ-РЫХ ЛЮ-ДЕЙ" to "Мир не без добрых людей.",
+        "БЕЗ ДРУ-ГА БЕЗ НА-У-КИ" to "Без друга без науки.",
+        "ВЬЮ-ГА ВЬЁТ" to "Вьюга вьёт.",
+        "СВЕТ НЕ БЕЗ ДОБ-РА" to "Свет не без добра.",
+        "Е-ХАЛ ГРЕ-КА ЧЕ-РЕ-З РЕ-КУ" to "Ехал Грека через реку."
     )
 
+    private val vowels = setOf('а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я')
+
+    private fun splitToSyllables(rawWord: String): List<String> {
+        val w = rawWord.lowercase().filter { it in 'а'..'я' || it == 'ё' }
+        if (w.isEmpty()) return emptyList()
+        val gl = w.mapIndexedNotNull { i, c -> if (c in vowels) i else null }
+        if (gl.isEmpty()) return listOf(w.uppercase())
+        val res = mutableListOf<String>()
+        var start = 0
+        for (k in gl.indices) {
+            val gi = gl[k]
+            if (k == gl.size - 1) {
+                res.add(w.substring(start, w.length)); break
+            }
+            val gj = gl[k + 1]
+            var cut = gi + 1
+            if (gj - gi - 1 >= 1) {
+                var lastCons = gj - 1
+                while (lastCons > gi && (w[lastCons] == 'ь' || w[lastCons] == 'ъ')) lastCons--
+                cut = if (lastCons <= gi) gi + 1 else lastCons
+            }
+            res.add(w.substring(start, cut)); start = cut
+        }
+        return res.map { it.uppercase() }.filter { it.isNotEmpty() }
+    }
+
+    private fun parsePhrase(raw: String): Pair<List<String>, List<Int>> {
+        val syllables = mutableListOf<String>()
+        val wordBreaks = mutableListOf<Int>()
+        var count = 0
+        for (w in raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }) {
+            val parts = splitToSyllables(w)
+            syllables.addAll(parts)
+            count += parts.size
+            wordBreaks.add(count)
+        }
+        return Pair(syllables, wordBreaks)
+    }
+
+    private fun instructionFor(type: ProverbSortType): String = when (type) {
+        ProverbSortType.NUMBERS -> "Расставь числа по порядку — от меньшего к большему"
+        ProverbSortType.DAYS -> "Расставь дни недели по порядку — с понедельника по воскресенье"
+        ProverbSortType.MONTHS -> "Расставь месяцы по порядку — с января по декабрь"
+        ProverbSortType.LETTERS -> "Расставь буквы по алфавиту"
+    }
+
+    private fun buildTask(type: ProverbSortType, age: ProverbAge, syllables: List<String>, wordBreaks: List<Int>, readable: String): ProverbTask {
+        val sourceItems = itemsFor(type, age)
+        val selectedItems = sourceItems.shuffled().take(syllables.size)
+        val correctOrder = selectedItems.sortedBy { sourceItems.indexOf(it) }
+        val cards = correctOrder.mapIndexed { index, item -> Pair(item, syllables[index]) }.shuffled()
+        return ProverbTask(instructionFor(type), cards, correctOrder, readable, wordBreaks, type)
+    }
+
     fun generateTask(config: ProverbConfig): ProverbTask? {
-        if (config.sortTypes.isEmpty()) return null
+        val allowedTypes = if (config.age == ProverbAge.AGE_5_6)
+            config.sortTypes.filter { it != ProverbSortType.LETTERS }
+        else config.sortTypes
+        if (allowedTypes.isEmpty()) return null
 
-        val phrasePool = if (config.age == ProverbAge.AGE_5_6) proverbsShort else proverbsLong
+        if (config.useCustom && config.customPhrase.isNotBlank()) {
+            val (syllables, wordBreaks) = parsePhrase(config.customPhrase)
+            if (syllables.isEmpty()) return null
+            val readable = config.customPhrase.trim().replaceFirstChar { it.uppercase() }
+            val type = allowedTypes.firstOrNull { syllables.size <= itemsFor(it, config.age).size }
+                ?: allowedTypes.maxByOrNull { itemsFor(it, config.age).size }!!
+            if (syllables.size > itemsFor(type, config.age).size) return null
+            return buildTask(type, config.age, syllables, wordBreaks, readable)
+        }
 
-        for (attempt in 0 until 30) {
-            val type = config.sortTypes.random()
-            val sourceItems = when (type) {
-                ProverbSortType.NUMBERS -> if (config.age == ProverbAge.AGE_5_6) numbers10 else numbers30
-                ProverbSortType.DAYS -> days
-                ProverbSortType.MONTHS -> months
-                ProverbSortType.LETTERS -> letters
-            }
-            val (raw, readable) = phrasePool.random()
-
-            val syllables = mutableListOf<String>()
-            val wordBreaks = mutableListOf<Int>()
-            var count = 0
-            for (w in raw.split(" ")) {
-                for (s in w.split("-")) {
-                    syllables.add(s.uppercase())
-                    count++
-                }
-                wordBreaks.add(count)
-            }
-            if (syllables.size > sourceItems.size) continue
-
-            val selectedItems = sourceItems.shuffled().take(syllables.size)
-            val correctOrder = selectedItems.sortedBy { sourceItems.indexOf(it) }
-            val cards = correctOrder.mapIndexed { index, item ->
-                Pair(item, syllables[index])
-            }.shuffled()
-
-            val instruction = when (type) {
-                ProverbSortType.NUMBERS -> "Расставь числа по порядку — от меньшего к большему"
-                ProverbSortType.DAYS -> "Расставь дни недели по порядку — с понедельника по воскресенье"
-                ProverbSortType.MONTHS -> "Расставь месяцы по порядку — с января по декабрь"
-                ProverbSortType.LETTERS -> "Расставь буквы по алфавиту"
-            }
-
-            return ProverbTask(instruction, cards, correctOrder, readable, wordBreaks, type)
+        val pool = if (config.age == ProverbAge.AGE_5_6) proverbsShort else proverbsLong
+        for (attempt in 0 until 40) {
+            val type = allowedTypes.random()
+            val (raw, readable) = pool.random()
+            val (syllables, wordBreaks) = parsePhrase(raw)
+            if (syllables.isEmpty()) continue
+            if (syllables.size > itemsFor(type, config.age).size) continue
+            return buildTask(type, config.age, syllables, wordBreaks, readable)
         }
         return null
     }
