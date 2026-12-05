@@ -24,7 +24,12 @@ object FairyTalePdfDrawer {
     private val GREEN = Color.parseColor("#33691E")
     private val BORDER_COLOR = Color.parseColor("#C8A97A")
 
-    private data class Section(val type: FairyTaleTaskType, val fix: List<FixNameTask>, val guess: List<FairyTale>, val connect: ConnectHalvesTask?)
+    private data class Section(
+        val type: FairyTaleTaskType,
+        val fix: List<FixNameTask>,
+        val guess: List<FairyTale>,
+        val connect: ConnectHalvesTask?
+    )
 
     private fun buildSections(config: FairyTaleConfig): List<Section> {
         val enabled = listOf(
@@ -38,13 +43,15 @@ object FairyTalePdfDrawer {
         val result = mutableListOf<Section>()
         for (i in 0 until total) {
             val type = enabled[i % enabled.size]
-            result.add(
-                when (type) {
-                    FairyTaleTaskType.FIX_NAMES -> Section(type, FairyTaleData.fixNamesFor(config), emptyList(), null)
-                    FairyTaleTaskType.GUESS_PICTURES -> Section(type, emptyList(), FairyTaleData.guessFor(config), null)
-                    FairyTaleTaskType.CONNECT_HALVES -> Section(type, emptyList(), emptyList(), FairyTaleData.connectFor(config))
-                }
-            )
+            val section = when (type) {
+                FairyTaleTaskType.FIX_NAMES ->
+                    Section(type, FairyTaleData.fixNamesFor(config), emptyList(), null)
+                FairyTaleTaskType.GUESS_PICTURES ->
+                    Section(type, emptyList(), FairyTaleData.guessFor(config), null)
+                FairyTaleTaskType.CONNECT_HALVES ->
+                    Section(type, emptyList(), emptyList(), FairyTaleData.connectFor(config))
+            }
+            result.add(section)
         }
         return result
     }
@@ -84,7 +91,7 @@ object FairyTalePdfDrawer {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
             page.canvas.drawColor(Color.WHITE)
-            drawPage(page.canvas, config, sections.subList(from, to), p, from + 1)
+            drawPage(page.canvas, config, sections.subList(from, to), p + 1, from + 1)
             document.finishPage(page)
         }
 
@@ -261,6 +268,41 @@ object FairyTalePdfDrawer {
         }
     }
 
+    private data class AnsLine(val emoji: String, val prefix: String, val answer: String)
+
+    private fun buildAnswerLines(section: Section): List<AnsLine> {
+        val result = mutableListOf<AnsLine>()
+        when (section.type) {
+            FairyTaleTaskType.FIX_NAMES -> {
+                section.fix.forEachIndexed { i, t ->
+                    result.add(AnsLine(FairyTaleData.emojiForTitle(t.correctName), "${i + 1}. «${t.brokenName}» → ", t.correctName))
+                }
+            }
+            FairyTaleTaskType.GUESS_PICTURES -> {
+                section.guess.forEachIndexed { i, t ->
+                    result.add(AnsLine(t.emojis, "${i + 1}. ", t.title))
+                }
+            }
+            FairyTaleTaskType.CONNECT_HALVES -> {
+                val c = section.connect ?: return result
+                val letters = "АБВГДЕЖЗИКЛМ"
+                c.starts.forEachIndexed { i, start ->
+                    val j = c.answers.indexOfFirst { it.first == start }
+                    if (j < 0) {
+                        result.add(AnsLine("📖", "${i + 1}. ", start))
+                    } else {
+                        val pair = c.answers[j]
+                        val letterIdx = c.ends.indexOf(pair.second)
+                        val letter = letters.getOrElse(letterIdx) { '?' }.toString()
+                        val full = c.fullNames.getOrNull(j) ?: "${pair.first} ${pair.second}"
+                        result.add(AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full))
+                    }
+                }
+            }
+        }
+        return result
+    }
+
     private fun drawAnswersPage(canvas: Canvas, config: FairyTaleConfig, sections: List<Section>) {
         val margin = 40f
         drawHeader(canvas, config)
@@ -321,26 +363,4 @@ object FairyTalePdfDrawer {
             if (currentY > PAGE_HEIGHT - 30f) break
         }
     }
-
-    private data class AnsLine(val emoji: String, val prefix: String, val answer: String)
-
-    private fun buildAnswerLines(section: Section): List<AnsLine> = when (section.type) {
-        FairyTaleTaskType.FIX_NAMES -> section.fix.mapIndexed { i, t ->
-            AnsLine(FairyTaleData.emojiForTitle(t.correctName), "${i + 1}. «${t.brokenName}» → ", t.correctName)
-        }
-        FairyTaleTaskType.GUESS_PICTURES -> section.guess.mapIndexed { i, t ->
-            AnsLine(t.emojis, "${i + 1}. ", t.title)
-        }
-        FairyTaleTaskType.CONNECT_HALVES -> {
-            val c = section.connect ?: return emptyList()
-            val letters = "АБВГДЕЖЗИКЛМ"
-            c.starts.mapIndexed { i, start ->
-                val j = c.answers.indexOfFirst { it.first == start }
-                val pair = c.answers.getOrNull(j) ?: return@mapIndexed AnsLine("📖", "${i + 1}. ", start)
-                val letterIdx = c.ends.indexOf(pair.second)
-                val letter = letters.getOrElse(letterIdx) { '?' }.toString()
-                val full = c.fullNames.getOrNull(j) ?: "${pair.first} ${pair.second}"
-                AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full)
-            }
-        }
-    }
+}
