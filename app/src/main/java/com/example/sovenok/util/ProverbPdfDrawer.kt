@@ -206,43 +206,24 @@ object ProverbPdfDrawer {
         val tileBorder = Paint().apply { color = headBorder; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val tileFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
 
+        val headH = 22f
+        val syllH = 36f
+        val hGap = 7f
         val innerPad = 24f
         val startX = left + innerPad
         val maxX = left + width - innerPad
-        val availW = maxX - startX
-
-        val baseTileW = 64f
-        val baseHeadH = 22f
-        val baseSyllH = 36f
-        val baseHGap = 8f
-
-        val basePerRow = ((availW + baseHGap) / (baseTileW + baseHGap)).toInt().coerceAtLeast(1)
-
-        val maxPerRowTiles = 8
-        val tileW: Float
-        val hGap: Float
-        if (task.cards.size <= basePerRow) {
-            tileW = baseTileW
-            hGap = baseHGap
-        } else {
-            val needPerRow = minOf(task.cards.size, maxPerRowTiles)
-            val w = (availW - (needPerRow - 1) * baseHGap) / needPerRow
-            tileW = w.coerceAtLeast(40f)
-            hGap = baseHGap
-        }
 
         data class Tile(val name: String, val syll: String, val w: Float)
         val tiles = task.cards.map { (name, syll) ->
-            val textW = max(namePaint.measureText(name.lowercase()), syllPaint.measureText(syll)) + 14f
-            Tile(name, syll, max(tileW, textW))
+            val w = max(40f, max(namePaint.measureText(name.lowercase()), syllPaint.measureText(syll))) + 18f
+            Tile(name, syll, w)
         }
-
         val rows = mutableListOf<List<Tile>>()
         var curRow = mutableListOf<Tile>()
         var curW = 0f
         for (t in tiles) {
             val add = if (curRow.isEmpty()) t.w else t.w + hGap
-            if (curW + add > availW && curRow.isNotEmpty()) {
+            if (curW + add > maxX - startX && curRow.isNotEmpty()) {
                 rows.add(curRow.toList()); curRow.clear(); curW = 0f
             }
             curW += if (curRow.isEmpty()) t.w else t.w + hGap
@@ -251,10 +232,11 @@ object ProverbPdfDrawer {
         if (curRow.isNotEmpty()) rows.add(curRow.toList())
 
         val availTilesH = tilesBottom - tilesTop
-        val totalTilesH = rows.size * (baseHeadH + baseSyllH) + (rows.size - 1) * hGap
+        val cardH = headH + syllH
+        val totalTilesH = rows.size * cardH + (rows.size - 1) * hGap
         val scale = if (totalTilesH > availTilesH && totalTilesH > 0) availTilesH / totalTilesH else 1f
-        val headHDraw = baseHeadH * scale
-        val syllHDraw = baseSyllH * scale
+        val headHDraw = headH * scale
+        val syllHDraw = syllH * scale
         val cardHDraw = headHDraw + syllHDraw
         val vGapDraw = hGap * scale
         val radius = 8f
