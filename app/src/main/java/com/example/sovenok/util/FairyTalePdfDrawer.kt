@@ -285,7 +285,7 @@ object FairyTalePdfDrawer {
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 12f }
-        val linePaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+        val plainPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#424242"); typeface = Typeface.DEFAULT }
         val boldPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
 
         for ((i, section) in sections.withIndex()) {
@@ -311,11 +311,10 @@ object FairyTalePdfDrawer {
                 val row = li / 2
                 val x = if (col == 0) colLeftX else colRightX
                 val y = top + 18f + row * 22f
-                val prefix = "${line.idx}. «${line.broken}» → "
                 canvas.drawText(line.emoji, x, y, emojiPaint)
-                val textX = x + 14f
-                canvas.drawText(prefix, textX, y, linePaint)
-                canvas.drawText(line.correct, textX + linePaint.measureText(prefix), y, boldPaint)
+                val afterEmoji = x + emojiPaint.measureText(line.emoji) + 4f
+                canvas.drawText(line.prefix, afterEmoji, y, plainPaint)
+                canvas.drawText(line.answer, afterEmoji + plainPaint.measureText(line.prefix), y, boldPaint)
             }
 
             currentY += cardHeight + gap
@@ -323,17 +322,25 @@ object FairyTalePdfDrawer {
         }
     }
 
-    private data class AnsLine(val idx: Int, val emoji: String, val broken: String, val correct: String)
+    private data class AnsLine(val emoji: String, val prefix: String, val answer: String)
 
     private fun buildAnswerLines(section: Section): List<AnsLine> = when (section.type) {
         FairyTaleTaskType.FIX_NAMES -> section.fix.mapIndexed { i, t ->
-            AnsLine(i + 1, FairyTaleData.emojiForTitle(t.correctName), t.brokenName, t.correctName)
+            AnsLine(FairyTaleData.emojiForTitle(t.correctName), "${i + 1}. «${t.brokenName}» → ", t.correctName)
         }
         FairyTaleTaskType.GUESS_PICTURES -> section.guess.mapIndexed { i, t ->
-            AnsLine(i + 1, t.emojis, "картинки", t.title)
+            AnsLine(t.emojis, "${i + 1}. ", t.title)
         }
-        FairyTaleTaskType.CONNECT_HALVES -> section.connect?.answers?.mapIndexed { i, p ->
-            AnsLine(i + 1, "🔗", p.first, "${p.first} ${p.second}")
-        } ?: emptyList()
+        FairyTaleTaskType.CONNECT_HALVES -> {
+            val c = section.connect ?: return emptyList()
+            val letters = "АБВГДЕЖЗИКЛМ"
+            c.starts.mapIndexed { i, start ->
+                val j = c.answers.indexOfFirst { it.first == start }
+                val pair = c.answers.getOrNull(j) ?: return@mapIndexed AnsLine("📖", "${i + 1}. ", start)
+                val letterIdx = c.ends.indexOf(pair.second)
+                val letter = letters.getOrElse(letterIdx) { '?' }.toString()
+                val full = c.fullNames.getOrNull(j) ?: "${pair.first} ${pair.second}"
+                AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full)
+            }
+        }
     }
-}
