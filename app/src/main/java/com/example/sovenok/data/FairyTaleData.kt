@@ -1,7 +1,5 @@
 package com.example.sovenok.data
 
-import kotlin.random.Random
-
 data class FairyTale(val title: String, val emojis: String)
 
 data class FixNameTask(val brokenName: String, val correctName: String)
@@ -34,18 +32,47 @@ object FairyTaleData {
         FairyTale("Сестрица Алёнушка и братец Иванушка", "👧👦🦌"),
         FairyTale("Лисичка-сестричка и волк", "🦊🐺"),
         FairyTale("Каша из топора", "🥣🪓"),
-        FairyTale("Принцесса на горошине", "👸🫘🛏️"),
         FairyTale("Мальчик с пальчик", "👦🤏"),
         FairyTale("Лисичка со скалочкой", "🦊🥖"),
-        FairyTale("Курочка и собака", "🐔🐶"),
         FairyTale("Доктор Айболит", "🩺🐘🦁🐒"),
         FairyTale("Кощей Бессмертный", "💀🧙‍♂️"),
         FairyTale("Царевна Несмеяна", "👸😢"),
         FairyTale("Золотая антилопа", "🦌✨"),
-        FairyTale("Снежная королева", "❄️👸"),
         FairyTale("Лев и мышь", "🦁🐭"),
         FairyTale("Тетерев и лиса", "🐦🦊"),
-        FairyTale("Мужик и медведь", "👨🐻")
+        FairyTale("Мужик и медведь", "👨🐻"),
+        FairyTale("Рукавичка", "🧤🐰🦊🐺🐻"),
+        FairyTale("Кот и лиса", "🐱🦊"),
+        FairyTale("Петух и собака", "🐓🐶"),
+        FairyTale("Журавль и цапля", "🦩🐦"),
+        FairyTale("Зимовье зверей", "🏠🐴🐄🐖🐑"),
+        FairyTale("Как мужик корову продавал", "🐄👨"),
+        FairyTale("Сказка про козла", "🐐🐺🐶🐱"),
+        FairyTale("Сказка о глупом мышонке", "🐭🐱🐶🐮"),
+        FairyTale("Багаж", "🧳🐻"),
+        FairyTale("Рассеянный", "🧦👓"),
+        FairyTale("Мойдодыр", "🧼🚿🧽"),
+        FairyTale("Муха-Цокотуха", "🪰🎂🕷️"),
+        FairyTale("Тараканище", "🪳🐘🐻"),
+        FairyTale("Бармалей", "🦁🐒"),
+        FairyTale("Федорино горе", "🍽️🧹"),
+        FairyTale("Три поросёнка", "🐷🐷🐷🏠"),
+        FairyTale("Винни-Пух", "🐻🍯🎈"),
+        FairyTale("Крокодил Гена", "🐊🎩"),
+        FairyTale("Чебурашка", "🐭🍊"),
+        FairyTale("Домовёнок Кузя", "🏠🧹"),
+        FairyTale("Незнайка", "🚀👒"),
+        FairyTale("Снегурочка", "❄️👧"),
+        FairyTale("Морозко", "❄️👴"),
+        FairyTale("Хаврошечка", "🐄🧵"),
+        FairyTale("Лиса и заяц", "🦊🐰"),
+        FairyTale("Кошкин дом", "🏠🐱"),
+        FairyTale("Двенадцать месяцев", "🗓️❄️"),
+        FairyTale("Снеговик-почтовик", "❄️📮"),
+        FairyTale("Котёнок по имени Гав", "🐱🐶"),
+        FairyTale("Сказка о потерянном времени", "⏰👦"),
+        FairyTale("Маша и каша", "👧🥣"),
+        FairyTale("Козлёнок, считавший до десяти", "🐐🔢")
     )
 
     private val hardTales = listOf(
@@ -63,7 +90,40 @@ object FairyTaleData {
         FairyTale("Гадкий утёнок", "🦢🐤"),
         FairyTale("Стойкий оловянный солдатик", "🪖👦"),
         FairyTale("Оле-Лукойе", "🌙☂️👴"),
-        FairyTale("Свинопас", "🐷👑👴")
+        FairyTale("Свинопас", "🐷👑👴"),
+        FairyTale("Сказка о мёртвой царевне", "👸🪞"),
+        FairyTale("Сказка о золотом петушке", "🐓✨"),
+        FairyTale("Щелкунчик", "🎄👑"),
+        FairyTale("Белоснежка и семь гномов", "👸🍎🧌"),
+        FairyTale("Гензель и Гретель", "🍞🍭"),
+        FairyTale("Рапунцель", "🏰💇"),
+        FairyTale("Новое платье короля", "👑👗"),
+        FairyTale("Волшебник Изумрудного города", "🌪️🏙️"),
+        FairyTale("Чиполлино", "🧅"),
+        FairyTale("Маленький Мук", "👟"),
+        FairyTale("Сказка о попе и Балде", "👨‍🌾"),
+        FairyTale("Конёк-Горбунок", "🐴"),
+        FairyTale("Аленький цветочек", "🌺"),
+        FairyTale("Серебряное копытце", "🐐"),
+        FairyTale("Малахитовая шкатулка", "💚📦"),
+        FairyTale("Каменный цветок", "🌸🪨"),
+        FairyTale("Хозяйка Медной горы", "🏔️"),
+        FairyTale("Огниво", "🔥"),
+        FairyTale("Спящая красавица", "👸💤"),
+        FairyTale("Краденое солнце", "☀️"),
+        FairyTale("Телефон", "☎️"),
+        FairyTale("Пеппи", "🐒"),
+        FairyTale("Синяя птица", "🐦"),
+        FairyTale("Волшебное кольцо", "💍"),
+        FairyTale("Летучий корабль", "🚢"),
+        FairyTale("Царевна-лягушка", "👸🐸"),
+        FairyTale("Марья Моревна", "👩‍🦰🐴"),
+        FairyTale("Молодильные яблоки", "🍎"),
+        FairyTale("Кощеева смерть", "💀"),
+        FairyTale("Илья Муромец", "🛡️"),
+        FairyTale("Алёша Попович", "🏹"),
+        FairyTale("Добрыня Никитич", "🐍"),
+        FairyTale("Три толстяка", "👑👨👨👨")
     )
 
     private fun poolFor(age: FairyTaleAge) = if (age == FairyTaleAge.AGE_5_6) easyTales else hardTales
@@ -94,8 +154,10 @@ object FairyTaleData {
         return result
     }
 
-    fun guessFor(config: FairyTaleConfig): List<FairyTale> =
-        poolFor(config.age).shuffled().take(4)
+    fun guessFor(config: FairyTaleConfig): List<FairyTale> {
+        val count = if (config.age == FairyTaleAge.AGE_5_6) 5 else 6
+        return poolFor(config.age).shuffled().take(count)
+    }
 
     fun connectFor(config: FairyTaleConfig): ConnectHalvesTask? {
         val count = if (config.age == FairyTaleAge.AGE_5_6) 5 else 7
