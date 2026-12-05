@@ -24,7 +24,6 @@ object FairyTalePdfDrawer {
     private val GREEN = Color.parseColor("#33691E")
     private val BORDER_COLOR = Color.parseColor("#C8A97A")
 
-    /** Карточка = одна секция одного типа. 2 карточки на лист. */
     private data class Section(val type: FairyTaleTaskType, val fix: List<FixNameTask>, val guess: List<FairyTale>, val connect: ConnectHalvesTask?)
 
     private fun buildSections(config: FairyTaleConfig): List<Section> {
@@ -174,38 +173,47 @@ object FairyTalePdfDrawer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
         }
 
+        val startY = top + 90f
+        val avail = height - 110f
+
         when (section.type) {
             FairyTaleTaskType.FIX_NAMES -> {
                 canvas.drawText("Исправь названия сказок", left + 44f, top + 33f, headPaint)
                 canvas.drawText("В названиях сказок всё перепуталось. Напиши, как они называются на самом деле.", left + 22f, top + 60f, notePaint)
-                drawFixRows(canvas, section.fix, left, width, top + 90f)
+                val step = (avail / section.fix.size).coerceIn(22f, 55f)
+                drawFixRows(canvas, section.fix, left, width, startY, step)
             }
             FairyTaleTaskType.GUESS_PICTURES -> {
                 canvas.drawText("Угадай сказку по картинкам", left + 44f, top + 33f, headPaint)
                 canvas.drawText("Посмотри на эмодзи и напиши название сказки.", left + 22f, top + 60f, notePaint)
-                drawGuessRows(canvas, section.guess, left, width, top + 90f)
+                val step = (avail / section.guess.size).coerceIn(22f, 55f)
+                drawGuessRows(canvas, section.guess, left, width, startY, step)
             }
             FairyTaleTaskType.CONNECT_HALVES -> {
                 canvas.drawText("Соедини половинки названий", left + 44f, top + 33f, headPaint)
-                canvas.drawText("Проведи линию от начала названия к его концу.", left + 22f, top + 60f, notePaint)
-                drawConnectRows(canvas, section.connect, left, width, top + 90f)
+                canvas.drawText("Соедини линией начало и конец названия сказки.", left + 22f, top + 60f, notePaint)
+                val n = section.connect?.starts?.size ?: 1
+                val step = (avail / n).coerceIn(22f, 45f)
+                drawConnectRows(canvas, section.connect, left, width, startY, step)
             }
         }
     }
 
-    private fun drawFixRows(canvas: Canvas, names: List<FixNameTask>, left: Float, width: Float, startY: Float) {
-        val rowCircleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rowNumPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+    private fun rowCircle(canvas: Canvas, x: Float, cy: Float, text: String, border: Paint, numPaint: Paint) {
+        canvas.drawCircle(x, cy, 11f, border)
+        canvas.drawText(text, x, cy + 4f, numPaint)
+    }
+
+    private fun drawFixRows(canvas: Canvas, names: List<FixNameTask>, left: Float, width: Float, startY: Float, step: Float) {
+        val circleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val namePaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
         val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY }
         val linePaint = Paint().apply { color = Color.parseColor("#BDBDBD"); strokeWidth = 1f }
 
-        val step = 55f
         for (i in names.indices) {
-            val y = startY + i * step
-            val cy = y + 8f
-            canvas.drawCircle(left + 30f, cy, 11f, rowCircleBorder)
-            canvas.drawText("${i + 1}", left + 30f, cy + 4f, rowNumPaint)
+            val cy = startY + i * step + step / 2f
+            rowCircle(canvas, left + 30f, cy, "${i + 1}", circleBorder, numPaint)
             val text = "«${names[i].brokenName}»"
             canvas.drawText(text, left + 52f, cy + 5f, namePaint)
             val arrowX = left + 52f + namePaint.measureText(text) + 14f
@@ -214,19 +222,16 @@ object FairyTalePdfDrawer {
         }
     }
 
-    private fun drawGuessRows(canvas: Canvas, tales: List<FairyTale>, left: Float, width: Float, startY: Float) {
-        val rowCircleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rowNumPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+    private fun drawGuessRows(canvas: Canvas, tales: List<FairyTale>, left: Float, width: Float, startY: Float, step: Float) {
+        val circleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 20f }
         val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY }
         val linePaint = Paint().apply { color = Color.parseColor("#BDBDBD"); strokeWidth = 1f }
 
-        val step = 55f
         for (i in tales.indices) {
-            val y = startY + i * step
-            val cy = y + 8f
-            canvas.drawCircle(left + 30f, cy, 11f, rowCircleBorder)
-            canvas.drawText("${i + 1}", left + 30f, cy + 4f, rowNumPaint)
+            val cy = startY + i * step + step / 2f
+            rowCircle(canvas, left + 30f, cy, "${i + 1}", circleBorder, numPaint)
             canvas.drawText(tales[i].emojis, left + 52f, cy + 6f, emojiPaint)
             val arrowX = left + 200f
             canvas.drawText("→", arrowX, cy + 4f, arrowPaint)
@@ -234,23 +239,28 @@ object FairyTalePdfDrawer {
         }
     }
 
-    private fun drawConnectRows(canvas: Canvas, task: ConnectHalvesTask?, left: Float, width: Float, startY: Float) {
+    private fun drawConnectRows(canvas: Canvas, task: ConnectHalvesTask?, left: Float, width: Float, startY: Float, step: Float) {
         if (task == null) return
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
+        val circleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val letterPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.FILL }
 
-        val step = 45f
-        val leftX = left + 40f
-        val rightX = left + width - 40f
+        val leftDotX = left + width * 0.42f
+        val rightDotX = left + width * 0.58f
+        val letterX = left + width - 26f
+        val letters = "АБВГДЕЖЗИКЛМ"
+
         for (i in task.starts.indices) {
-            val y = startY + i * step
-            canvas.drawText(task.starts[i], leftX, y, textPaint)
-            canvas.drawCircle(leftX + textPaint.measureText(task.starts[i]) + 10f, y - 4f, 3f, dotPaint)
-        }
-        for (i in task.ends.indices) {
-            val y = startY + i * step
-            canvas.drawText(task.ends[i], rightX - textPaint.measureText(task.ends[i]), y, textPaint)
-            canvas.drawCircle(rightX - textPaint.measureText(task.ends[i]) - 10f, y - 4f, 3f, dotPaint)
+            val cy = startY + i * step + step / 2f
+            rowCircle(canvas, left + 30f, cy, "${i + 1}", circleBorder, numPaint)
+            canvas.drawText(task.starts[i], (left + 50f + leftDotX) / 2f, cy + 5f, textPaint)
+            canvas.drawCircle(leftDotX, cy, 4f, dotPaint)
+            canvas.drawText(task.ends[i], (rightDotX + letterX - 16f) / 2f, cy + 5f, textPaint)
+            canvas.drawCircle(rightDotX, cy, 4f, dotPaint)
+            canvas.drawCircle(letterX, cy, 11f, circleBorder)
+            canvas.drawText(letters[i % letters.length].toString(), letterX, cy + 4f, letterPaint)
         }
     }
 
