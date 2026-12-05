@@ -24,7 +24,28 @@ object FairyTaleData {
         FairyTale("Маша и медведь", "👧🐻🏠"),
         FairyTale("Три медведя", "👧🐻🐻🐻🥣"),
         FairyTale("Гуси-лебеди", "🦢🦢👦👧🏠"),
-        FairyTale("Заюшкина избушка", "🐰🦊🏠🧊")
+        FairyTale("Заюшкина избушка", "🐰🦊🏠🧊"),
+        FairyTale("Лиса и волк", "🦊🐺"),
+        FairyTale("Лиса и журавль", "🦊🦩"),
+        FairyTale("Волк и семеро козлят", "🐺🐐🐐🐐🐐🐐🐐🐐"),
+        FairyTale("Кот, петух и лиса", "🐱🐓🦊"),
+        FairyTale("Малыш и Карлсон", "👦🧸🏠"),
+        FairyTale("Маша и заяц", "👧🐰"),
+        FairyTale("Сестрица Алёнушка и братец Иванушка", "👧👦🦌"),
+        FairyTale("Лисичка-сестричка и волк", "🦊🐺"),
+        FairyTale("Каша из топора", "🥣🪓"),
+        FairyTale("Принцесса на горошине", "👸🫘🛏️"),
+        FairyTale("Мальчик с пальчик", "👦🤏"),
+        FairyTale("Лисичка со скалочкой", "🦊🥖"),
+        FairyTale("Курочка и собака", "🐔🐶"),
+        FairyTale("Доктор Айболит", "🩺🐘🦁🐒"),
+        FairyTale("Кощей Бессмертный", "💀🧙‍♂️"),
+        FairyTale("Царевна Несмеяна", "👸😢"),
+        FairyTale("Золотая антилопа", "🦌✨"),
+        FairyTale("Снежная королева", "❄️👸"),
+        FairyTale("Лев и мышь", "🦁🐭"),
+        FairyTale("Тетерев и лиса", "🐦🦊"),
+        FairyTale("Мужик и медведь", "👨🐻")
     )
 
     private val hardTales = listOf(
@@ -37,59 +58,61 @@ object FairyTaleData {
         FairyTale("Золушка", "👠🎃🐭👑"),
         FairyTale("Буратино", "🪵🔑🐢👃"),
         FairyTale("Карлик Нос", "🧙‍♂️👃👑"),
-        FairyTale("Сказка о царе Салтане", "👑⚓🐿️🦢")
+        FairyTale("Сказка о царе Салтане", "👑⚓🐿️🦢"),
+        FairyTale("Принцесса на горошине", "👸🫘🛏️"),
+        FairyTale("Гадкий утёнок", "🦢🐤"),
+        FairyTale("Стойкий оловянный солдатик", "🪖👦"),
+        FairyTale("Оле-Лукойе", "🌙☂️👴"),
+        FairyTale("Свинопас", "🐷👑👴")
     )
 
+    private fun poolFor(age: FairyTaleAge) = if (age == FairyTaleAge.AGE_5_6) easyTales else hardTales
+
+    fun emojiForTitle(title: String): String =
+        (easyTales + hardTales).firstOrNull { it.title == title }?.emojis ?: "📖"
+
+    private fun splitName(title: String): Pair<String, String> {
+        val words = title.split(" ")
+        return if (words.size > 1) Pair(words.first(), words.drop(1).joinToString(" "))
+        else Pair(words.first().take(3), words.first().drop(3))
+    }
+
+    fun fixNamesFor(config: FairyTaleConfig): List<FixNameTask> {
+        val tales = poolFor(config.age).shuffled()
+        val count = if (config.age == FairyTaleAge.AGE_5_6) 4 else 6
+        val selected = tales.take(count)
+        val halves = selected.map { splitName(it.title) }
+        val shuffledSeconds = halves.map { it.second }.shuffled()
+        val result = mutableListOf<FixNameTask>()
+        for (i in selected.indices) {
+            val broken = if (halves[i].second != shuffledSeconds[i])
+                "${halves[i].first} ${shuffledSeconds[i]}"
+            else
+                "${halves[(i + 1) % count].first} ${halves[i].second}"
+            result.add(FixNameTask(broken, selected[i].title))
+        }
+        return result
+    }
+
+    fun guessFor(config: FairyTaleConfig): List<FairyTale> =
+        poolFor(config.age).shuffled().take(4)
+
+    fun connectFor(config: FairyTaleConfig): ConnectHalvesTask? {
+        val count = if (config.age == FairyTaleAge.AGE_5_6) 3 else 4
+        val selected = poolFor(config.age).shuffled().take(count)
+        val pairs = selected.map { splitName(it.title) }
+        return ConnectHalvesTask(
+            starts = pairs.map { it.first }.shuffled(),
+            ends = pairs.map { it.second }.shuffled(),
+            answers = pairs
+        )
+    }
+
     fun generateTask(config: FairyTaleConfig): FairyTaleTask {
-        val tales = if (config.age == FairyTaleAge.AGE_5_6) easyTales else hardTales
-        var currentTales = tales.shuffled()
-
-        // 1. Исправь названия
-        val fixNames = mutableListOf<FixNameTask>()
-        if (config.taskTypes.contains(FairyTaleTaskType.FIX_NAMES)) {
-            val count = if (config.age == FairyTaleAge.AGE_5_6) 4 else 6
-            val selected = currentTales.take(count)
-            val halves = selected.map { 
-                val words = it.title.split(" ")
-                if (words.size > 1) Pair(words.first(), words.drop(1).joinToString(" "))
-                else Pair(words.first().take(3), words.first().drop(3))
-            }
-            
-            // Перемешиваем вторые половины
-            val shuffledSeconds = halves.map { it.second }.shuffled()
-            
-            for (i in selected.indices) {
-                if (halves[i].second != shuffledSeconds[i]) {
-                    fixNames.add(FixNameTask("${halves[i].first} ${shuffledSeconds[i]}", selected[i].title))
-                } else {
-                    fixNames.add(FixNameTask("${shuffledSeconds[(i+1)%count]} ${halves[i].second}", selected[i].title))
-                }
-            }
-        }
-
-        // 2. Угадай по картинкам
-        val guessPictures = mutableListOf<FairyTale>()
-        if (config.taskTypes.contains(FairyTaleTaskType.GUESS_PICTURES)) {
-            guessPictures.addAll(currentTales.shuffled().take(4))
-        }
-
-        // 3. Соедини половинки
-        var connectHalves: ConnectHalvesTask? = null
-        if (config.taskTypes.contains(FairyTaleTaskType.CONNECT_HALVES)) {
-            val count = if (config.age == FairyTaleAge.AGE_5_6) 3 else 4
-            val selected = currentTales.shuffled().take(count)
-            val pairs = selected.map { 
-                val words = it.title.split(" ")
-                if (words.size > 1) Pair(words.first(), words.drop(1).joinToString(" "))
-                else Pair(words.first().take(3), words.first().drop(3))
-            }
-            connectHalves = ConnectHalvesTask(
-                starts = pairs.map { it.first }.shuffled(),
-                ends = pairs.map { it.second }.shuffled(),
-                answers = pairs
-            )
-        }
-
-        return FairyTaleTask(fixNames, guessPictures, connectHalves)
+        return FairyTaleTask(
+            fixNames = if (config.taskTypes.contains(FairyTaleTaskType.FIX_NAMES)) fixNamesFor(config) else emptyList(),
+            guessPictures = if (config.taskTypes.contains(FairyTaleTaskType.GUESS_PICTURES)) guessFor(config) else emptyList(),
+            connectHalves = if (config.taskTypes.contains(FairyTaleTaskType.CONNECT_HALVES)) connectFor(config) else null
+        )
     }
 }
