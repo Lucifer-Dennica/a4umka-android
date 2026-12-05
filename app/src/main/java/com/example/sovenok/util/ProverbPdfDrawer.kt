@@ -165,8 +165,14 @@ object ProverbPdfDrawer {
 
         val bottom = top + height
         val readY = bottom - 16f
-        val cellH = 30f
-        val cellY = readY - 24f - cellH
+        val cellW = 32f
+        val cellH = 26f
+        val cellGap = 4f
+        val cellRowGap = 5f
+        val maxPerRow = 12
+        val cellRows = ceil(task.cards.size / maxPerRow.toFloat()).toInt().coerceAtLeast(1)
+        val cellBlockH = cellRows * cellH + (cellRows - 1) * cellRowGap
+        val cellY = readY - 24f - cellBlockH
         val hintY = cellY - 10f
         val tilesBottom = cellY - 14f
         val tilesTop = top + 52f
@@ -200,6 +206,7 @@ object ProverbPdfDrawer {
         val tileFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
 
         val headH = 22f
+        val syllH = 36f
         val gap = 8f
         val innerPad = 24f
         val startX = left + innerPad
@@ -224,12 +231,10 @@ object ProverbPdfDrawer {
         if (curRow.isNotEmpty()) rows.add(curRow.toList())
 
         val availTilesH = tilesBottom - tilesTop
-        val headHActual = headH
-        var syllH = 36f
-        val cardH = headHActual + syllH
+        val cardH = headH + syllH
         val totalTilesH = rows.size * cardH + (rows.size - 1) * gap
         val scale = if (totalTilesH > availTilesH && totalTilesH > 0) availTilesH / totalTilesH else 1f
-        val headHDraw = headHActual * scale
+        val headHDraw = headH * scale
         val syllHDraw = syllH * scale
         val cardHDraw = headHDraw + syllHDraw
         val radius = 8f
@@ -255,21 +260,34 @@ object ProverbPdfDrawer {
             tilesY += cardHDraw + gap
         }
 
-        val cellW = 30f
-        val cellGap = 5f
         val cellRadius = 6f
         val cellFillPaint = Paint().apply { color = CELL_FILL; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val cellNumPaint = Paint().apply { isAntiAlias = true; textSize = 7f; color = Color.LTGRAY }
         var boxX = left + 20f
+        var curCellY = cellY
+        var col = 0
         for (i in task.cards.indices) {
-            if (boxX + cellW > left + width - 20f) boxX = left + 20f
-            val rect = RectF(boxX, cellY, boxX + cellW, cellY + cellH)
+            if (col >= maxPerRow) {
+                col = 0
+                curCellY += cellH + cellRowGap
+                boxX = left + 20f
+            }
+            val rect = RectF(boxX, curCellY, boxX + cellW, curCellY + cellH)
             canvas.drawRoundRect(rect, cellRadius, cellRadius, cellFillPaint)
             canvas.drawRoundRect(rect, cellRadius, cellRadius, cellBorderPaint)
-            canvas.drawText("${i + 1}", boxX + 3f, cellY + 9f, cellNumPaint)
+            canvas.drawText("${i + 1}", boxX + 3f, curCellY + 9f, cellNumPaint)
             boxX += cellW + cellGap
-            if (task.wordBreaks.contains(i + 1) && i < task.cards.size - 1) boxX += 8f
+            col++
+            if (task.wordBreaks.contains(i + 1) && i < task.cards.size - 1) {
+                if (col >= maxPerRow) {
+                    col = 0
+                    curCellY += cellH + cellRowGap
+                    boxX = left + 20f
+                } else {
+                    boxX += 8f
+                }
+            }
         }
     }
 
