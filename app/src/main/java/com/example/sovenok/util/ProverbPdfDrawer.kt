@@ -363,7 +363,7 @@ object ProverbPdfDrawer {
         }
 
         val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("ответы · стр. $pageNum из $totalPages", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
+        canvas.drawText("ответы · стр. $startNumber из $totalPages", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
     }
 
     private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
