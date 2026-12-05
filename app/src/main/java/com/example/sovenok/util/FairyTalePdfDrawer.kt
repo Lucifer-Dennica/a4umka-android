@@ -286,17 +286,19 @@ object FairyTalePdfDrawer {
             FairyTaleTaskType.CONNECT_HALVES -> {
                 val c = section.connect ?: return result
                 val letters = "АБВГДЕЖЗИКЛМ"
-                c.starts.forEachIndexed { i, start ->
-                    val j = c.answers.indexOfFirst { it.first == start }
-                    if (j < 0) {
-                        result.add(AnsLine("📖", "${i + 1}. ", start))
-                    } else {
-                        val pair = c.answers[j]
-                        val letterIdx = c.ends.indexOf(pair.second)
-                        val letter = letters.getOrElse(letterIdx) { '?' }.toString()
-                        val full = c.fullNames.getOrNull(j) ?: "${pair.first} ${pair.second}"
-                        result.add(AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full))
-                    }
+                // Ищем пару по ПОЛНОМУ названию (start + " " + end), а не по индексу — иначе дубли начал ломают нумерацию
+                for (i in c.starts.indices) {
+                    val start = c.starts[i]
+                    // находим конец, который вместе с этим началом даёт полное имя из fullNames
+                    val matchingEnd = c.ends.firstOrNull { end ->
+                        c.fullNames.any { fn -> fn == "$start $end" || fn.startsWith("$start ") && fn.endsWith(" $end") }
+                    } ?: c.ends.getOrNull(i)
+                    val pair = if (matchingEnd != null) Pair(start, matchingEnd) else Pair(start, "")
+                    val full = c.fullNames.firstOrNull { fn -> fn == "${pair.first} ${pair.second}" }
+                        ?: "${pair.first} ${pair.second}".trim()
+                    val letterIdx = if (matchingEnd != null) c.ends.indexOf(matchingEnd) else i
+                    val letter = letters.getOrElse(letterIdx) { '?' }.toString()
+                    result.add(AnsLine(FairyTaleData.emojiForTitle(full), "${i + 1} — $letter: ", full))
                 }
             }
         }
