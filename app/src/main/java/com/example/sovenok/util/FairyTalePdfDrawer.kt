@@ -355,8 +355,18 @@ object FairyTalePdfDrawer {
                 val row = li / 2
                 val x = if (col == 0) colLeftX else colRightX
                 val y = top + 18f + row * 22f
+
+                var eSize = 12f
+                emojiPaint.textSize = eSize
+                val maxEmojiW = colW * 0.32f
+                while (eSize > 7f && emojiPaint.measureText(line.emoji) > maxEmojiW) {
+                    eSize -= 0.5f
+                    emojiPaint.textSize = eSize
+                }
                 canvas.drawText(line.emoji, x, y, emojiPaint)
                 val afterEmoji = x + emojiPaint.measureText(line.emoji) + 4f
+                emojiPaint.textSize = 12f
+
                 canvas.drawText(line.prefix, afterEmoji, y, plainPaint)
                 canvas.drawText(line.answer, afterEmoji + plainPaint.measureText(line.prefix), y, boldPaint)
             }
