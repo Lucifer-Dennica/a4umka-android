@@ -111,10 +111,18 @@ fun ProverbGeneratorScreen(
                                 Text("Месяцы — с января по декабрь")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = config.sortTypes.contains(ProverbSortType.LETTERS), onCheckedChange = {
-                                    config = config.copy(sortTypes = toggle(config.sortTypes, ProverbSortType.LETTERS))
-                                })
-                                Text("Буквы — по алфавиту")
+                                Checkbox(
+                                    checked = config.sortTypes.contains(ProverbSortType.LETTERS) && config.age == ProverbAge.AGE_6_7,
+                                    onCheckedChange = {
+                                        if (config.age == ProverbAge.AGE_6_7)
+                                            config = config.copy(sortTypes = toggle(config.sortTypes, ProverbSortType.LETTERS))
+                                    },
+                                    enabled = config.age == ProverbAge.AGE_6_7
+                                )
+                                Text(
+                                    "Буквы — по алфавиту" + if (config.age == ProverbAge.AGE_5_6) " (для 6–7 лет)" else "",
+                                    color = if (config.age == ProverbAge.AGE_5_6) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f) else Color.Unspecified
+                                )
                             }
                         }
                     }
@@ -161,7 +169,7 @@ fun ProverbGeneratorScreen(
                         Text("Сколько листов", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(1, 2, 3).forEach { count ->
+                            listOf(1, 2, 3, 4, 6).forEach { count ->
                                 FilterChip(
                                     selected = config.pagesCount == count,
                                     onClick = { config = config.copy(pagesCount = count) },
@@ -169,10 +177,45 @@ fun ProverbGeneratorScreen(
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Заданий: ${config.pagesCount * 2} · ответы переносятся на новый лист автоматически",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                     }
                 }
             }
 
+            // БЛОК: Своя пословица
+            item {
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Своя пословица", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Switch(checked = config.useCustom, onCheckedChange = { config = config.copy(useCustom = it) })
+                        }
+                        if (config.useCustom) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = config.customPhrase,
+                                onValueChange = { config = config.copy(customPhrase = it) },
+                                modifier = Modifier.fillMaxWidth().height(90.dp),
+                                placeholder = { Text("Например: Без труда не вытащишь и рыбку из пруда") }
+                            )
+                            Text(
+                                "Слоги приложение разрежет само. Фраза должна быть не длиннее 30 слогов.",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
+                    }
+                }
+            }
+            
             // КНОПКА ИНТЕРАКТИВНОГО РЕЖИМА
             item {
                 Button(
