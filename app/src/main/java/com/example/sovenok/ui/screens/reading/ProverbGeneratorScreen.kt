@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
@@ -46,8 +47,9 @@ fun ProverbGeneratorScreen(
     var config by remember { mutableStateOf(ProverbConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
 
+    var previewKey by remember { mutableIntStateOf(0) }
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, previewKey) {
         delay(300)
         previewPages = ProverbPdfDrawer.generatePreview(config, context)
     }
@@ -64,6 +66,9 @@ fun ProverbGeneratorScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { previewKey++ }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
