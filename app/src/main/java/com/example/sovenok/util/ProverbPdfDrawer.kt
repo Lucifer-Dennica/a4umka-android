@@ -34,22 +34,25 @@ object ProverbPdfDrawer {
         var attempts = 0
         while (tasks.size < totalTasks && attempts < 200) {
             val task = ProverbData.generateTask(config)
-            if (task != null && tasks.none { it.phrase == task.phrase }) {
+            if (task != null && (config.useCustom || tasks.none { it.phrase == task.phrase })) {
                 tasks.add(task)
             }
             attempts++
         }
 
-        for (p in 0 until config.pagesCount) {
+        val actualPages = ceil(tasks.size / tasksPerPage.toFloat()).toInt()
+        for (p in 0 until actualPages) {
+            val from = p * tasksPerPage
+            val to = minOf((p + 1) * tasksPerPage, tasks.size)
+            if (from >= to) break
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             canvas.drawColor(Color.WHITE)
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
+            val pageTasks = tasks.subList(from, to)
             drawPage(canvas, config, pageTasks, p + 1, p * tasksPerPage + 1)
             pages.add(bmp)
         }
 
-        // Ответы: по 12 на страницу, сквозная нумерация
         val answerPages = tasks.chunked(12)
         for ((idx, pageTasks) in answerPages.withIndex()) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
@@ -69,24 +72,27 @@ object ProverbPdfDrawer {
         var attempts = 0
         while (tasks.size < totalTasks && attempts < 200) {
             val task = ProverbData.generateTask(config)
-            if (task != null && tasks.none { it.phrase == task.phrase }) {
+            if (task != null && (config.useCustom || tasks.none { it.phrase == task.phrase })) {
                 tasks.add(task)
             }
             attempts++
         }
 
         var pageNum = 1
-        for (p in 0 until config.pagesCount) {
+        val actualPages = ceil(tasks.size / tasksPerPage.toFloat()).toInt()
+        for (p in 0 until actualPages) {
+            val from = p * tasksPerPage
+            val to = minOf((p + 1) * tasksPerPage, tasks.size)
+            if (from >= to) break
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             val page = document.startPage(pageInfo)
             page.canvas.drawColor(Color.WHITE)
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
+            val pageTasks = tasks.subList(from, to)
             drawPage(page.canvas, config, pageTasks, p + 1, p * tasksPerPage + 1)
             document.finishPage(page)
             pageNum++
         }
 
-        // Ответы: по 12 на страницу, сквозная нумерация
         val answerPages = tasks.chunked(12)
         for ((idx, pageTasks) in answerPages.withIndex()) {
             val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
