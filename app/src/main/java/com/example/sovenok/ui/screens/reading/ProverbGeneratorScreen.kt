@@ -264,15 +264,122 @@ fun ProverbGeneratorScreen(
 
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Собери пословицу", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        "Собери пословицу",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "На карточках вперемешку месяцы, дни недели, числа или буквы, и на каждой карточке слог. Расставь карточки по порядку, выпиши слоги в клеточки, и сложится пословица или скороговорка.\n\n" +
-                        "Если вышла бессмыслица, значит, где-то нарушен порядок. Задание проверяет само себя.\n\n" +
-                        "Главное, что развивает это задание — понимание последовательности. Одно дело — отбарабанить «январь, февраль, март», другое — найти среди перемешанных карточек, какой месяц идёт после мая.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "На карточках вперемешку месяцы: июль, март, май, апрель… И на каждой карточке слог. Если расставить месяцы по порядку и выписать слоги, получится «Делу время, потехе час». А если где-то ошибся, выйдет бессмыслица, и ребёнок сам это заметит. Приложение создаёт такие задания бесплатно: нажимаете «Сохранить в PDF» — и получаете готовый лист A4, который остаётся только распечатать.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Расставлять можно месяцы, дни недели, числа и буквы по алфавиту. Фразы — народные пословицы, поговорки и скороговорки, их в банке 78. Можно также ввести свою пословицу — приложение само разрежет её на слоги.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Что это такое и в чём польза",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Задание пришло из пособий для развивающих занятий: там месяцы нарисованы на осенних листьях, и на каждом листе слог. Одно задание тренирует сразу несколько вещей:",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("• порядок месяцев и дней недели — то, что дошкольник обычно учит наизусть без опоры;", style = MaterialTheme.typography.bodySmall)
+                    Text("• числа: сравнить и расставить от меньшего к большему;", style = MaterialTheme.typography.bodySmall)
+                    Text("• алфавит: какая буква раньше, какая позже;", style = MaterialTheme.typography.bodySmall)
+                    Text("• чтение по слогам: слоги собираются в слова, слова — во фразу;", style = MaterialTheme.typography.bodySmall)
+                    Text("• самопроверку: не сложилась пословица — ищи, где нарушен порядок.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Для какого возраста",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• 5–6 лет: короткие фразы на 5–9 слогов, числа подряд до 10, неделя с понедельника.", style = MaterialTheme.typography.bodySmall)
+                    Text("• 6–7 лет: пословицы до 16 слогов, числа вразброс до 30, неделя с любого дня, буквы по алфавиту.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Как пользоваться приложением",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("1. Отметьте, что расставлять по порядку (числа, дни, месяцы, буквы).", style = MaterialTheme.typography.bodySmall)
+                    Text("2. Выберите возраст и сколько листов (от 1 до 6).", style = MaterialTheme.typography.bodySmall)
+                    Text("3. При желании включите «Своя пословица» и впишите свой текст.", style = MaterialTheme.typography.bodySmall)
+                    Text("4. Нажмите «Сохранить в PDF» — откроется документ для печати.", style = MaterialTheme.typography.bodySmall)
+                    Text("5. На листе два задания. Под карточками клеточки для слогов: они сгруппированы по словам, так что видно, где кончается одно слово и начинается другое.", style = MaterialTheme.typography.bodySmall)
+                    Text("6. Внизу строка, куда записать, что получилось. Последним печатается лист ответов: фраза и порядок карточек.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Что расставлять",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Числа: от меньшего к большему.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Дни недели: с понедельника по воскресенье.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Месяцы: с января по декабрь, подряд, но не обязательно с января.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Буквы: по алфавиту, для 6–7 лет.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Какой навык развивает",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Главное — понимание последовательности. Одно дело — отбарабанить «январь, февраль, март», другое — найти среди перемешанных карточек, какой месяц идёт после мая. Задание переводит заученный порядок в умение им пользоваться. А пословица в конце — награда и заодно новое слово в словаре ребёнка.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Подготовка к школе",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Дни недели, месяцы и времена года входят в программу подготовки к школе и окружающего мира в первом классе. Алфавит и сравнение чисел — тоже. Здесь всё это тренируется за одно задание, и ребёнку не скучно, ведь в конце его ждёт загадочная фраза.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Советы родителям",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Сначала вспомните порядок вслух: «Какой месяц после марта?»", style = MaterialTheme.typography.bodySmall)
+                    Text("• Карточки можно вырезать и разложить на столе — так легче переставлять.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Когда пословица сложилась, обсудите, что она значит. Это отдельное удовольствие.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Если вышла бессмыслица, не говорите, где ошибка: пусть ребёнок проверит порядок сам.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Одного-двух заданий за раз достаточно, два-три раза в неделю.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Где использовать",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• дома и в дороге;", style = MaterialTheme.typography.bodySmall)
+                    Text("• на занятиях по подготовке к школе и развитию речи;", style = MaterialTheme.typography.bodySmall)
+                    Text("• в детском саду, на занятиях по временам года и календарю;", style = MaterialTheme.typography.bodySmall)
+                    Text("• в первом классе, на уроках окружающего мира и литературного чтения.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
