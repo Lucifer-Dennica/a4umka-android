@@ -8,7 +8,7 @@ data class ProverbConfig(
     val age: ProverbAge = ProverbAge.AGE_5_6,
     val pagesCount: Int = 1,
     val useCustom: Boolean = false,
-    val customPhrase: String = ""
+    val customPhrases: List<String> = emptyList()
 )
 
 data class ProverbTask(
