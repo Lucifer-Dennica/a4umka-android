@@ -115,14 +115,18 @@ object ProverbData {
         if (allowedTypes.isEmpty()) return null
 
         if (config.useCustom && config.customPhrases.isNotEmpty()) {
-            val phrase = config.customPhrases.random()
-            val (syllables, wordBreaks) = parsePhrase(phrase)
-            if (syllables.isEmpty()) return null
-            val readable = phrase.trim().replaceFirstChar { it.uppercase() }
-            val type = allowedTypes.firstOrNull { syllables.size <= itemsFor(it, config.age).size }
-                ?: allowedTypes.maxByOrNull { itemsFor(it, config.age).size }!!
-            if (syllables.size > itemsFor(type, config.age).size) return null
-            return buildTask(type, config.age, syllables, wordBreaks, readable)
+            if (config.customMode == CustomMode.MIX && kotlin.random.Random.nextBoolean()) {
+            } else {
+                val phrase = config.customPhrases.random()
+                val (syllables, wordBreaks) = parsePhrase(phrase)
+                if (syllables.isEmpty()) return null
+                val readable = phrase.trim().replaceFirstChar { it.uppercase() }
+                val suitableTypes = allowedTypes.filter { syllables.size <= itemsFor(it, config.age).size }
+                val type = suitableTypes.randomOrNull() 
+                    ?: allowedTypes.maxByOrNull { itemsFor(it, config.age).size }!!
+                if (syllables.size > itemsFor(type, config.age).size) return null
+                return buildTask(type, config.age, syllables, wordBreaks, readable)
+            }
         }
 
         val pool = if (config.age == ProverbAge.AGE_5_6) proverbsShort else proverbsLong
