@@ -19,7 +19,7 @@ object AnagramData {
         AnagramWord("СОБАКА", "🐶", listOf("СО", "БА", "КА"), "СОБАКА".map { it.toString() }),
         AnagramWord("ЛИСА", "🦊", listOf("ЛИ", "СА"), "ЛИСА".map { it.toString() }),
         AnagramWord("ВОЛК", "🐺", listOf("ВОЛК"), "ВОЛК".map { it.toString() }),
-        AnagramWord("ЗАЙЦ", "🐰", listOf("ЗАЙЦ"), "ЗАЙЦ".map { it.toString() }),
+        AnagramWord("ЗАЯЦ", "🐰", listOf("ЗА", "ЯЦ"), "ЗАЯЦ".map { it.toString() }),
         AnagramWord("ЁЖИК", "🦔", listOf("Ё", "ЖИК"), "ЁЖИК".map { it.toString() }),
         AnagramWord("МЕДВЕДЬ", "🐻", listOf("МЕД", "ВЕДЬ"), "МЕДВЕДЬ".map { it.toString() }),
         AnagramWord("СЛОН", "🐘", listOf("СЛОН"), "СЛОН".map { it.toString() }),
@@ -36,7 +36,7 @@ object AnagramData {
         AnagramWord("ОРЁЛ", "🦅", listOf("ОРЁЛ"), "ОРЁЛ".map { it.toString() }),
         AnagramWord("СОВА", "🦉", listOf("СО", "ВА"), "СОВА".map { it.toString() }),
         AnagramWord("ВОРОНА", "🐦", listOf("ВО", "РО", "НА"), "ВОРОНА".map { it.toString() }),
-        AnagramWord("Лягушка", "🐸", listOf("ЛЯ", "ГУШ", "КА"), "ЛЯГУШКА".map { it.toString() }),
+        AnagramWord("ЛЯГУШКА", "🐸", listOf("ЛЯ", "ГУШ", "КА"), "ЛЯГУШКА".map { it.toString() }),
         AnagramWord("РЫБА", "🐟", listOf("РЫ", "БА"), "РЫБА".map { it.toString() }),
         AnagramWord("АКУЛА", "🦈", listOf("А", "КУ", "ЛА"), "АКУЛА".map { it.toString() }),
         AnagramWord("КИТ", "🐋", listOf("КИТ"), "КИТ".map { it.toString() }),
@@ -164,3 +164,4 @@ object AnagramData {
             AnagramTask(word, shuffledDistinct(parts))
         }
     }
+}
