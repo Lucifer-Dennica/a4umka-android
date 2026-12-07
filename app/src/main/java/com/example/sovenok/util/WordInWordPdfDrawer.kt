@@ -143,10 +143,10 @@ object WordInWordPdfDrawer {
         val hiddenFill = Paint().apply { color = HIDDEN_FILL; style = Paint.Style.FILL }
         val hiddenBorder = Paint().apply { color = HIDDEN_TEXT; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val radius = 6f
+        val BOX_SPACING = 4f
 
         for ((i, pair) in pairs.withIndex()) {
             val centerY = startY + i * step + step / 2f
-            val BOX_SPACING = 4f
 
             canvas.drawText(pair.emoji, margin + 10f, centerY + 10f, emojiPaint)
             canvas.drawText(pair.shortWord, margin + 50f, centerY + 6f, shortWordPaint)
@@ -160,14 +160,14 @@ object WordInWordPdfDrawer {
             val shortStart = pair.longWord.indexOf(pair.shortWord)
             val shortEnd = if (shortStart >= 0) shortStart + pair.shortWord.length else -1
 
-            var xPos = startX
+            var currentXPos = startX
             for ((j, char) in pair.longWord.withIndex()) {
                 val isHidden = isAnswer && j in shortStart until shortEnd
-                val rect = RectF(xPos, centerY - 16f, xPos + boxSize, centerY + 16f)
+                val rect = RectF(currentXPos, centerY - 16f, currentXPos + boxSize, centerY + 16f)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenFill else tileFill)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenBorder else tileBorder)
-                canvas.drawText(char.toString(), xPos + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
-                xPos = xPos + boxSize + BOX_SPACING
+                canvas.drawText(char.toString(), currentXPos + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
+                currentXPos = currentXPos + boxSize + BOX_SPACING
             }
         }
 
