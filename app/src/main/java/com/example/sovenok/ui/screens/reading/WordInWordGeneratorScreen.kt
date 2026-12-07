@@ -125,7 +125,7 @@ fun WordInWordGeneratorScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Заданий: ${config.pagesCount * config.wordCount}",
+                            "Заданий: ${config.pagesCount * config.wordCount} · на каждый лист — свой лист ответов",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -196,11 +196,7 @@ fun WordInWordGeneratorScreen(
                         .padding(16.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text(
-                        "Найди слово в слове",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Найди слово в слове", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         "Игра «Найди слово в слове» — это увлекательное задание на чтение для дошкольников, в котором внутри одного длинного слова прячется другое, короткое. Например, в слове КОСА спряталась ОСА, а в имени НИКИТА затаился КИТ. Ребёнок читает слово, находит спрятанное в нём слово и обводит его.",
@@ -215,28 +211,28 @@ fun WordInWordGeneratorScreen(
                     Text("Что это за задание и в чём его польза", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "«Найди слово в слове» — это разновидность словесных игр, где задача ребёнка состоит в том, чтобы внутри написанного слова увидеть ещё одно, спрятанное. Спрятанное слово всегда состоит из букв, идущих подряд: ВОЛК прячется в слове ВОЛКИ, а УХА — в слове МУХА. Польза многогранна: тренирует навык чтения, развивает внимание и концентрацию, расширяет словарный запас и формирует первые навыки звуко-буквенного анализа.",
+                        "«Найди слово в слове» — это разновидность словесных игр, где задача ребёнка — внутри написанного слова увидеть ещё одно, спрятанное. Спрятанное слово всегда состоит из букв, идущих подряд: ВОЛК прячется в слове ВОЛКИ, а УХА — в слове МУХА. Ребёнок учится читать слово целиком, удерживать его в голове и одновременно искать в нём знакомое короткое слово. Польза многогранна: тренируется навык чтения, развиваются внимание и концентрация, расширяется словарный запас и формируются первые навыки звуко-буквенного анализа.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Для какого возраста подходит", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Задание рассчитано на детей 5–7 лет — на тех, кто уже знает буквы и начинает читать по слогам или читает целыми словами. Малышам 5 лет лучше начинать с коротких слов и опираться на картинку-подсказку. Детям 6–7 лет задание даётся легче.",
+                        "Задание рассчитано на детей 5–7 лет — на тех, кто уже знает буквы и начинает читать по слогам или целыми словами. Малышам 5 лет лучше начинать с коротких слов и опираться на картинку-подсказку. Детям 6–7 лет задание даётся легче.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Как пользоваться приложением", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("1. Выберите количество слов на лист (6–12) и сколько листов (1–6).", style = MaterialTheme.typography.bodySmall)
-                    Text("2. При желании включите лист с ответами.", style = MaterialTheme.typography.bodySmall)
+                    Text("2. При желании включите лист с ответами — на каждый лист заданий будет свой лист ответов.", style = MaterialTheme.typography.bodySmall)
                     Text("3. Нажмите «Сохранить в PDF» — откроется документ для печати.", style = MaterialTheme.typography.bodySmall)
                     Text("4. Кнопка ↻ обновляет набор слов без изменения настроек.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Какой навык развивает задание", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Главный навык — осознанное чтение. Ребёнок не просто механически складывает буквы, а вчитывается в слово, ищет в нём смысл и замечает знакомые сочетания букв. Кроме чтения развиваются зрительное внимание, наблюдательность и память.",
+                        "Главный навык — осознанное чтение. Ребёнок не просто механически складывает буквы, а вчитывается в слово, ищет в нём смысл и замечает знакомые сочетания букв. Кроме чтения развиваются зрительное внимание, наблюдательность и память. А ещё игра учит не сдаваться: иногда спрятанное слово найти непросто, и малыш учится сосредотачиваться и доводить начатое до конца.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
