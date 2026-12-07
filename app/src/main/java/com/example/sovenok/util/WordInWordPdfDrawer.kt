@@ -143,7 +143,7 @@ object WordInWordPdfDrawer {
         val hiddenFill = Paint().apply { color = HIDDEN_FILL; style = Paint.Style.FILL }
         val hiddenBorder = Paint().apply { color = HIDDEN_TEXT; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val radius = 6f
-        val boxSpacing = 4f
+        val boxSpacing = 4f  // ← ВЫНЕСЕН ИЗ ЦИКЛА
 
         for ((i, pair) in pairs.withIndex()) {
             val centerY = startY + i * step + step / 2f
