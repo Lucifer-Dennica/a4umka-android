@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
@@ -41,8 +42,9 @@ fun AnagramGeneratorScreen(
     var config by remember { mutableStateOf(AnagramConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
 
+    var previewKey by remember { mutableIntStateOf(0) }
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, previewKey) {
         delay(300)
         previewPages = AnagramPdfDrawer.generatePreview(config, context)
     }
@@ -59,6 +61,9 @@ fun AnagramGeneratorScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { previewKey++ }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
@@ -119,7 +124,7 @@ fun AnagramGeneratorScreen(
                         Text("Сколько листов", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(1, 2, 3).forEach { count ->
+                            listOf(1, 2, 3, 4, 5, 6).forEach { count ->
                                 FilterChip(
                                     selected = config.pagesCount == count,
                                     onClick = { config = config.copy(pagesCount = count) },
