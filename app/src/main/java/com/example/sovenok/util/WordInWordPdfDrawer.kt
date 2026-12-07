@@ -131,40 +131,42 @@ object WordInWordPdfDrawer {
         }
         canvas.drawText(if (isAnswer) "спрятанные слова выделены" else "найди и обведи спрятанное слово — подскажет картинка", PAGE_WIDTH / 2f, 110f, subPaint)
 
+        val startX = margin + 160f
+        val availRight = PAGE_WIDTH - margin - startX
         val startY = 140f
         val step = ((PAGE_HEIGHT - 50f - startY) / pairs.size).coerceIn(40f, 76f)
 
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 28f }
         val shortWordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = SHORT_WORD_COLOR; typeface = Typeface.DEFAULT_BOLD }
-        val letterPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = LETTER_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val tileFill = Paint().apply { color = TILE_FILL; style = Paint.Style.FILL }
         val tileBorder = Paint().apply { color = TILE_BORDER; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val hiddenFill = Paint().apply { color = HIDDEN_FILL; style = Paint.Style.FILL }
         val hiddenBorder = Paint().apply { color = HIDDEN_TEXT; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val radius = 6f
 
         for ((i, pair) in pairs.withIndex()) {
             val centerY = startY + i * step + step / 2f
 
-            // эмодзи
             canvas.drawText(pair.emoji, margin + 10f, centerY + 10f, emojiPaint)
-
-            // короткое слово
             canvas.drawText(pair.shortWord, margin + 50f, centerY + 6f, shortWordPaint)
 
-            // длинное слово в плитках
+            val n = pair.longWord.length
+            val boxSpacing = 4f
+            val boxSize = minOf(32f, (availRight - (n - 1) * boxSpacing) / n)
+            val textSize = minOf(18f, boxSize * 0.6f)
+            val letterPaint = Paint().apply { isAntiAlias = true; textSize = textSize; color = LETTER_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val hiddenLetter = Paint(letterPaint).apply { color = HIDDEN_TEXT }
+
             val shortStart = pair.longWord.indexOf(pair.shortWord)
             val shortEnd = if (shortStart >= 0) shortStart + pair.shortWord.length else -1
-            var x = margin + 160f
-            val boxSize = 32f
-            val boxSpacing = 4f
-            val radius = 6f
 
+            var x = startX
             for ((j, char) in pair.longWord.withIndex()) {
-                val isHidden = j in shortStart until shortEnd
+                val isHidden = isAnswer && j in shortStart until shortEnd
                 val rect = RectF(x, centerY - 16f, x + boxSize, centerY + 16f)
-                canvas.drawRoundRect(rect, radius, radius, if (isHidden && isAnswer) hiddenFill else tileFill)
-                canvas.drawRoundRect(rect, radius, radius, if (isHidden && isAnswer) hiddenBorder else tileBorder)
-                canvas.drawText(char.toString(), x + boxSize / 2f, centerY + 6f, if (isHidden && isAnswer) Paint(letterPaint).apply { color = HIDDEN_TEXT } else letterPaint)
+                canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenFill else tileFill)
+                canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenBorder else tileBorder)
+                canvas.drawText(char.toString(), x + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
                 x += boxSize + boxSpacing
             }
         }
