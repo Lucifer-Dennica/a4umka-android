@@ -41,7 +41,7 @@ object WordInWordData {
         WordPair("СЫРНИК", "СЫР", "🧀"),
         WordPair("КОЗАК", "КОЗА", "🐐"),
         WordPair("МАШИНА", "ШИНА", "🚗"),
-        WordPair("ДОЧКИН", "ДОЧКА", "👧"),
+        WordPair("ДОЧКИНОЙ", "КИНО", "🎬"),
         WordPair("ШАРИК", "ШАР", "🎈"),
         WordPair("КРАНИК", "КРАН", "🚰"),
         WordPair("УСЫПИТЬ", "УСЫ", "🧔")
