@@ -23,15 +23,6 @@ object FairyTalePdfDrawer {
 
     private val GREEN = Color.parseColor("#33691E")
     private val BORDER_COLOR = Color.parseColor("#C8A97A")
-
-    private var emojiTypeface: Typeface? = null
-
-    private fun ensureEmojiFont(context: Context) {
-        if (emojiTypeface != null) return
-        emojiTypeface = try {
-            Typeface.createFromAsset(context.assets, "emoji/NotoColorEmoji.ttf")
-        } catch (e: Exception) { null }
-    }
     
     private data class Section(
         val type: FairyTaleTaskType,
@@ -66,7 +57,6 @@ object FairyTalePdfDrawer {
     }
 
     fun generatePreview(config: FairyTaleConfig, context: Context): List<Bitmap> {
-        ensureEmojiFont(context)
         val pages = mutableListOf<Bitmap>()
         val sections = buildSections(config)
         val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
@@ -91,7 +81,6 @@ object FairyTalePdfDrawer {
     }
 
     fun drawDocument(document: PdfDocument, config: FairyTaleConfig, context: Context) {
-        ensureEmojiFont(context)
         val sections = buildSections(config)
         var pageNum = 1
         val pagesCount = ceil(sections.size / 2f).toInt().coerceAtLeast(1)
@@ -240,7 +229,7 @@ object FairyTalePdfDrawer {
     private fun drawGuessRows(canvas: Canvas, tales: List<FairyTale>, left: Float, width: Float, startY: Float, step: Float) {
         val circleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 20f; emojiTypeface?.let { typeface = it } }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 20f }
         val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.GRAY }
         val linePaint = Paint().apply { color = Color.parseColor("#BDBDBD"); strokeWidth = 1f }
 
@@ -335,7 +324,7 @@ object FairyTalePdfDrawer {
         val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val numCirclePaint = Paint().apply { color = Color.parseColor("#4CAF50"); style = Paint.Style.FILL }
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 12f; emojiTypeface?.let { typeface = it } }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 12f }
         val plainPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#424242"); typeface = Typeface.DEFAULT }
         val boldPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD }
 
