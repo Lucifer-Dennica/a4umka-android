@@ -30,7 +30,6 @@ object AnagramData {
         AnagramWord("БАРАН", "🐏", listOf("БА", "РАН"), "БАРАН".map { it.toString() }),
         AnagramWord("СВИНЬЯ", "🐷", listOf("СВИНЬ", "Я"), "СВИНЬЯ".map { it.toString() }),
         AnagramWord("УТКА", "🦆", listOf("УТ", "КА"), "УТКА".map { it.toString() }),
-        AnagramWord("ГУСЬ", "🪿", listOf("ГУСЬ"), "ГУСЬ".map { it.toString() }),
         AnagramWord("ЛЕБЕДЬ", "🦢", listOf("ЛЕ", "БЕДЬ"), "ЛЕБЕДЬ".map { it.toString() }),
         AnagramWord("КУРИЦА", "🐔", listOf("КУ", "РИ", "ЦА"), "КУРИЦА".map { it.toString() }),
         AnagramWord("ПЕТУХ", "🐓", listOf("ПЕ", "ТУХ"), "ПЕТУХ".map { it.toString() }),
@@ -82,7 +81,6 @@ object AnagramData {
         AnagramWord("АРБУЗ", "🍉", listOf("АР", "БУЗ"), "АРБУЗ".map { it.toString() }),
         AnagramWord("ВИНОГРАД", "🍇", listOf("ВИ", "НО", "ГРАД"), "ВИНОГРАД".map { it.toString() }),
         AnagramWord("КЛУБНИКА", "🍓", listOf("КЛУБ", "НИ", "КА"), "КЛУБНИКА".map { it.toString() }),
-        AnagramWord("МАЛИНА", "🫐", listOf("МА", "ЛИ", "НА"), "МАЛИНА".map { it.toString() }),
         AnagramWord("КАПУСТА", "🥬", listOf("КА", "ПУС", "ТА"), "КАПУСТА".map { it.toString() }),
         AnagramWord("МОРКОВЬ", "🥕", listOf("МОР", "КОВЬ"), "МОРКОВЬ".map { it.toString() }),
         AnagramWord("ОГУРЕЦ", "🥒", listOf("О", "ГУ", "РЕЦ"), "ОГУРЕЦ".map { it.toString() }),
@@ -148,17 +146,21 @@ object AnagramData {
         return shuffled
     }
 
+    private fun poolFor(type: AnagramType): List<AnagramWord> =
+        if (type == AnagramType.SYLLABLES) allWords.filter { it.syllables.size >= 2 }
+        else allWords.filter { it.letters.size >= 2 }
+
     fun generateTask(config: AnagramConfig): AnagramTask {
-        val word = allWords.random()
+        val word = poolFor(config.type).random()
         val parts = if (config.type == AnagramType.SYLLABLES) word.syllables else word.letters
         return AnagramTask(word, shuffledDistinct(parts))
     }
 
     fun generateTasks(config: AnagramConfig, count: Int): List<AnagramTask> {
-        val picked = allWords.shuffled().take(count.coerceAtMost(allWords.size))
+        val pool = poolFor(config.type)
+        val picked = pool.shuffled().take(count.coerceAtMost(pool.size))
         return picked.map { word ->
             val parts = if (config.type == AnagramType.SYLLABLES) word.syllables else word.letters
             AnagramTask(word, shuffledDistinct(parts))
         }
     }
-}
