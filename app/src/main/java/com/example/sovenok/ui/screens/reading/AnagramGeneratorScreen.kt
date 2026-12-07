@@ -131,6 +131,28 @@ fun AnagramGeneratorScreen(
                 }
             }
 
+            // БЛОК: Слов на лист
+            item {
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("Слов на лист", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(8, 10, 12).forEach { count ->
+                                FilterChip(
+                                    selected = config.wordsPerPage == count,
+                                    onClick = { config = config.copy(wordsPerPage = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            
             // КНОПКА ИНТЕРАКТИВНОГО РЕЖИМА
             item {
                 Button(
