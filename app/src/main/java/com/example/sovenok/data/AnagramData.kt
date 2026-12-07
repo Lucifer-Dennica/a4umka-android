@@ -91,7 +91,7 @@ object AnagramData {
         AnagramWord("КОНФЕТА", "🍬", listOf("КОН", "ФЕ", "ТА"), "КОНФЕТА".map { it.toString() }),
         AnagramWord("ПЕЧЕНЬЕ", "🍪", listOf("ПЕ", "ЧЕ", "НЬЕ"), "ПЕЧЕНЬЕ".map { it.toString() }),
         AnagramWord("ШОКОЛАД", "🍫", listOf("ШО", "КО", "ЛАД"), "ШОКОЛАД".map { it.toString() }),
-        AnagramWord("СОК", "🧃", listOf("СОК"), "СОК".map { it.toString() }),
+        AnagramWord("СОК", "🥤", listOf("СОК"), "СОК".map { it.toString() }),
         AnagramWord("ВОДА", "💧", listOf("ВО", "ДА"), "ВОДА".map { it.toString() }),
         AnagramWord("ЧАЙ", "🍵", listOf("ЧАЙ"), "ЧАЙ".map { it.toString() }),
         AnagramWord("МЁД", "🍯", listOf("МЁД"), "МЁД".map { it.toString() }),
