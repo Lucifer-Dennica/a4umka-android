@@ -44,14 +44,14 @@ object WordInWordData {
         WordPair("ДОЧКИНОЙ", "КИНО", "🎬"),
         WordPair("ШАРИК", "ШАР", "🎈"),
         WordPair("КРАНИК", "КРАН", "🚰"),
-        WordPair("УСЫПИТЬ", "УСЫ", "🧔")
+        WordPair("УСЫПИТЬ", "УСЫ", "🧔"),
         WordPair("СОБАКА", "БАК", "🛢️"),
         WordPair("МАНДАРИН", "ДАР", "🎁"),
         WordPair("ЛИМОНАД", "ЛИМОН", "🍋"),
         WordPair("ШОКОЛАД", "КОЛА", "🥤"),
         WordPair("БАБОЧКА", "БОЧКА", "🛢️"),
         WordPair("КОРОВА", "РОВ", "🕳️"),
-        WordPair("ТЕЛЕВИЗОР", "ЛЕВ", "🦁"),
+        WordPair("ТЕЛЕВИЗОР", "ЛЕВ", "🦁")
     )
 
     fun getRandomPairs(count: Int): List<WordPair> {
