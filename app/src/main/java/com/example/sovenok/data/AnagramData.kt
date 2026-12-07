@@ -105,6 +105,7 @@ object AnagramData {
         AnagramWord("РАКЕТА", "🚀", listOf("РА", "КЕ", "ТА"), "РАКЕТА".map { it.toString() }),
         AnagramWord("ВЕЛОСИПЕД", "🚲", listOf("ВЕ", "ЛО", "СИ", "ПЕД"), "ВЕЛОСИПЕД".map { it.toString() }),
 
+        AnagramWord("КИНО", "🎬", listOf("КИ", "НО"), "КИНО".map { it.toString() }),
         AnagramWord("ДОМ", "🏠", listOf("ДОМ"), "ДОМ".map { it.toString() }),
         AnagramWord("КРОВАТЬ", "🛏️", listOf("КРО", "ВАТЬ"), "КРОВАТЬ".map { it.toString() }),
         AnagramWord("ДИВАН", "🛋️", listOf("ДИ", "ВАН"), "ДИВАН".map { it.toString() }),
