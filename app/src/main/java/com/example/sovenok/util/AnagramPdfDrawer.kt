@@ -122,6 +122,9 @@ object AnagramPdfDrawer {
 
         val startY = 140f
         val step = ((PAGE_HEIGHT - 50f - startY) / tasks.size).coerceIn(40f, 76f)
+        val avail = PAGE_WIDTH - margin * 2
+        val boxH = 36f
+        val radius = 8f
 
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 28f; textAlign = Paint.Align.CENTER }
         val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.parseColor("#9E9E9E") }
@@ -130,38 +133,31 @@ object AnagramPdfDrawer {
             val centerY = startY + i * step + step / 2f
             val answerParts = if (config.type == AnagramType.SYLLABLES) task.word.syllables else task.word.letters
 
-            var partSize = 18f
-            val avail = PAGE_WIDTH - margin * 2
-            while (partSize > 12f) {
-                val probe = Paint().apply { isAntiAlias = true; textSize = partSize; typeface = Typeface.DEFAULT_BOLD }
-                val tilesW = task.shuffledParts.sumOf { (max(partSize * 1.2f, probe.measureText(it) + 16f)).toDouble() }.toFloat() + (task.shuffledParts.size - 1) * 5f
-                val cellsW = answerParts.sumOf { (max(partSize * 1.2f, probe.measureText(it) + 16f)).toDouble() }.toFloat() + (answerParts.size - 1) * 5f
-                if (48f + tilesW + 40f + cellsW <= avail) break
-                partSize -= 2f
+            fun rowWidth(size: Float): Float {
+                val probe = Paint().apply { isAntiAlias = true; textSize = size; typeface = Typeface.DEFAULT_BOLD }
+                val floorW = size * 1.9f
+                val tilesW = task.shuffledParts.sumOf { (max(floorW, probe.measureText(it) + 18f)).toDouble() }.toFloat() + (task.shuffledParts.size - 1) * 5f
+                val cellsW = answerParts.sumOf { (max(floorW, probe.measureText(it) + 18f)).toDouble() }.toFloat() + (answerParts.size - 1) * 5f
+                return 48f + tilesW + 40f + cellsW
             }
+            var partSize = 18f
+            while (partSize > 11f && rowWidth(partSize) > avail) partSize -= 1f
 
             val partPaint = Paint().apply { isAntiAlias = true; textSize = partSize; color = TILE_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
             val ansPaint = Paint().apply { isAntiAlias = true; textSize = partSize; color = ANSWER_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
             val tileFill = Paint().apply { color = TILE_FILL; style = Paint.Style.FILL }
             val tileBorder = Paint().apply { color = TILE_BORDER; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-            val emptyDash = Paint().apply {
-                color = DASH_GRAY; style = Paint.Style.STROKE; strokeWidth = 1.3f
-                pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f)
-            }
-            val ansDash = Paint().apply {
-                color = DASH_ORANGE; style = Paint.Style.STROKE; strokeWidth = 1.3f
-                pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f)
-            }
+            val emptyDash = Paint().apply { color = DASH_GRAY; style = Paint.Style.STROKE; strokeWidth = 1.3f; pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f) }
+            val ansDash = Paint().apply { color = DASH_ORANGE; style = Paint.Style.STROKE; strokeWidth = 1.3f; pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f) }
 
-            val boxH = 36f
             val boxTop = centerY - boxH / 2f
-            val radius = 8f
+            val floorW = partSize * 1.9f
 
             canvas.drawText(task.word.emoji, margin + 20f, centerY + 10f, emojiPaint)
 
             var x = margin + 48f
             for (part in task.shuffledParts) {
-                val w = max(partSize * 1.2f, partPaint.measureText(part) + 16f)
+                val w = max(floorW, partPaint.measureText(part) + 18f)
                 val rect = RectF(x, boxTop, x + w, boxTop + boxH)
                 canvas.drawRoundRect(rect, radius, radius, tileFill)
                 canvas.drawRoundRect(rect, radius, radius, tileBorder)
@@ -174,7 +170,7 @@ object AnagramPdfDrawer {
 
             val dashPaint = if (isAnswer) ansDash else emptyDash
             for (part in answerParts) {
-                val w = max(partSize * 1.2f, ansPaint.measureText(part) + 16f)
+                val w = max(floorW, ansPaint.measureText(part) + 18f)
                 val rect = RectF(x, boxTop, x + w, boxTop + boxH)
                 canvas.drawRoundRect(rect, radius, radius, dashPaint)
                 if (isAnswer) canvas.drawText(part, x + w / 2f, centerY + partSize / 3f, ansPaint)
