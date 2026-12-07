@@ -143,7 +143,7 @@ object WordInWordPdfDrawer {
         val hiddenFill = Paint().apply { color = HIDDEN_FILL; style = Paint.Style.FILL }
         val hiddenBorder = Paint().apply { color = HIDDEN_TEXT; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val radius = 6f
-        val BOX_SPACING = 4f
+        val boxSpacing = 4f
 
         for ((i, pair) in pairs.withIndex()) {
             val centerY = startY + i * step + step / 2f
@@ -152,7 +152,7 @@ object WordInWordPdfDrawer {
             canvas.drawText(pair.shortWord, margin + 50f, centerY + 6f, shortWordPaint)
 
             val n = pair.longWord.length
-            val boxSize = minOf(32f, (availRight - (n - 1) * BOX_SPACING) / n)
+            val boxSize = minOf(32f, (availRight - (n - 1) * boxSpacing) / n)
             val textSize = minOf(18f, boxSize * 0.6f)
             val letterPaint = Paint().apply { isAntiAlias = true; textSize = textSize; color = LETTER_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
             val hiddenLetter = Paint(letterPaint).apply { color = HIDDEN_TEXT }
@@ -160,14 +160,13 @@ object WordInWordPdfDrawer {
             val shortStart = pair.longWord.indexOf(pair.shortWord)
             val shortEnd = if (shortStart >= 0) shortStart + pair.shortWord.length else -1
 
-            // Позиция вычисляется через индекс — никаких var не нужно
             for ((j, char) in pair.longWord.withIndex()) {
                 val isHidden = isAnswer && j in shortStart until shortEnd
-                val xPos = startX + j * (boxSize + BOX_SPACING)
-                val rect = RectF(xPos, centerY - 16f, xPos + boxSize, centerY + 16f)
+                val tileX = startX + j * (boxSize + boxSpacing)
+                val rect = RectF(tileX, centerY - 16f, tileX + boxSize, centerY + 16f)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenFill else tileFill)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenBorder else tileBorder)
-                canvas.drawText(char.toString(), xPos + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
+                canvas.drawText(char.toString(), tileX + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
             }
         }
 
