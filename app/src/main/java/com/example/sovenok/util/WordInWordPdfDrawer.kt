@@ -160,14 +160,14 @@ object WordInWordPdfDrawer {
             val shortStart = pair.longWord.indexOf(pair.shortWord)
             val shortEnd = if (shortStart >= 0) shortStart + pair.shortWord.length else -1
 
-            var currentXPos = startX
+            // Позиция вычисляется через индекс — никаких var не нужно
             for ((j, char) in pair.longWord.withIndex()) {
                 val isHidden = isAnswer && j in shortStart until shortEnd
-                val rect = RectF(currentXPos, centerY - 16f, currentXPos + boxSize, centerY + 16f)
+                val xPos = startX + j * (boxSize + BOX_SPACING)
+                val rect = RectF(xPos, centerY - 16f, xPos + boxSize, centerY + 16f)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenFill else tileFill)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenBorder else tileBorder)
-                canvas.drawText(char.toString(), currentXPos + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
-                currentXPos = currentXPos + boxSize + BOX_SPACING
+                canvas.drawText(char.toString(), xPos + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
             }
         }
 
