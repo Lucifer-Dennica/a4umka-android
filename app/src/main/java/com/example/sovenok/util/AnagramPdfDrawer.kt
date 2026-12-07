@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -11,24 +12,33 @@ import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.AnagramConfig
 import com.example.sovenok.data.AnagramData
 import com.example.sovenok.data.AnagramTask
+import com.example.sovenok.data.AnagramType
 
 object AnagramPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
+    private val GREEN = Color.parseColor("#33691E")
+    private val TILE_FILL = Color.parseColor("#C8E6C9")
+    private val TILE_BORDER = Color.parseColor("#81C784")
+    private val TILE_TEXT = Color.parseColor("#2E7D32")
+    private val ANSWER_COLOR = Color.parseColor("#E8912D")
+    private val DASH_GRAY = Color.parseColor("#BDBDBD")
+    private val DASH_ORANGE = Color.parseColor("#C8A97A")
+
     fun generatePreview(config: AnagramConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val tasksPerPage = 8
-        val totalTasks = config.pagesCount * tasksPerPage
-
-        val tasks = List(totalTasks) { AnagramData.generateTask(config) }
+        val totalTasks = config.pagesCount * config.wordsPerPage
+        val tasks = AnagramData.generateTasks(config, totalTasks)
 
         for (p in 0 until config.pagesCount) {
+            val from = p * config.wordsPerPage
+            val to = minOf(from + config.wordsPerPage, tasks.size)
+            if (from >= to) break
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FAFAFA"))
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
-            drawPage(canvas, config, pageTasks, p + 1)
+            canvas.drawColor(Color.WHITE)
+            drawSheet(canvas, config, tasks.subList(from, to), p + 1, isAnswer = false)
             pages.add(bmp)
         }
 
@@ -36,7 +46,7 @@ object AnagramPdfDrawer {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
             ansCanvas.drawColor(Color.WHITE)
-            drawAnswersPage(ansCanvas, tasks)
+            drawSheet(ansCanvas, config, tasks, 1, isAnswer = true)
             pages.add(ansBmp)
         }
 
@@ -44,17 +54,18 @@ object AnagramPdfDrawer {
     }
 
     fun drawDocument(document: PdfDocument, config: AnagramConfig, context: Context) {
-        val tasksPerPage = 8
-        val totalTasks = config.pagesCount * tasksPerPage
-        val tasks = List(totalTasks) { AnagramData.generateTask(config) }
+        val totalTasks = config.pagesCount * config.wordsPerPage
+        val tasks = AnagramData.generateTasks(config, totalTasks)
 
         var pageNum = 1
         for (p in 0 until config.pagesCount) {
+            val from = p * config.wordsPerPage
+            val to = minOf(from + config.wordsPerPage, tasks.size)
+            if (from >= to) break
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FAFAFA"))
-            val pageTasks = tasks.subList(p * tasksPerPage, minOf((p + 1) * tasksPerPage, tasks.size))
-            drawPage(page.canvas, config, pageTasks, p + 1)
+            page.canvas.drawColor(Color.WHITE)
+            drawSheet(page.canvas, config, tasks.subList(from, to), p + 1, isAnswer = false)
             document.finishPage(page)
         }
 
@@ -62,106 +73,120 @@ object AnagramPdfDrawer {
             val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             val ansPage = document.startPage(ansPageInfo)
             ansPage.canvas.drawColor(Color.WHITE)
-            drawAnswersPage(ansPage.canvas, tasks)
+            drawSheet(ansPage.canvas, config, tasks, 1, isAnswer = true)
             document.finishPage(ansPage)
         }
     }
 
-    private fun drawPage(canvas: Canvas, config: AnagramConfig, tasks: List<AnagramTask>, pageNum: Int) {
+    private fun drawSheet(canvas: Canvas, config: AnagramConfig, tasks: List<AnagramTask>, pageNum: Int, isAnswer: Boolean) {
         val margin = 40f
-        val textColor = Color.parseColor("#33691E")
 
-        // Шапка
-        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+        val pillBorder = Paint().apply { color = DASH_ORANGE; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val pillFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        
-        canvas.drawText("Дата:", margin, 40f, headerPaint)
-        canvas.drawLine(margin + 30f, 42f, margin + 100f, 42f, linePaint)
 
-        val typeStr = if (config.type == com.example.sovenok.data.AnagramType.SYLLABLES) "Слоги" else "Буквы"
-        val rectPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
-        canvas.drawRoundRect(RectF(PAGE_WIDTH/2f - 30f, 25f, PAGE_WIDTH/2f + 30f, 45f), 5f, 5f, rectPaint)
-        val centerTextPaint = Paint(headerPaint).apply { textAlign = Paint.Align.CENTER; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText(typeStr, PAGE_WIDTH/2f, 40f, centerTextPaint)
+        val dateW = 90f
+        canvas.drawRoundRect(RectF(margin, 25f, margin + dateW, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(margin, 25f, margin + dateW, 45f), 8f, 8f, pillBorder)
+        canvas.drawText("Дата:", margin + 8f, 39f, headerPaint)
+        canvas.drawLine(margin + 42f, 40f, margin + dateW - 8f, 40f, linePaint)
 
-        canvas.drawText("Время:", PAGE_WIDTH - 120f, 40f, headerPaint)
-        canvas.drawLine(PAGE_WIDTH - 85f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
+        val typeStr = if (config.type == AnagramType.SYLLABLES) "Слоги" else "Буквы"
+        val chipW = headerPaint.measureText(typeStr) + 24f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, chipFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(typeStr, PAGE_WIDTH / 2f, 39f, Paint(headerPaint).apply { textAlign = Paint.Align.CENTER })
 
-        // Заголовок
-        val titlePaint = Paint().apply { 
-            isAntiAlias = true; textSize = 36f; color = textColor; 
-            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER 
+        val rightLabel = if (isAnswer) "ответ" else "Время:"
+        val rightW = if (isAnswer) 70f else 90f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - rightW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - rightW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(rightLabel, PAGE_WIDTH - margin - rightW + 8f, 39f, headerPaint)
+        if (!isAnswer) canvas.drawLine(PAGE_WIDTH - margin - rightW + 48f, 40f, PAGE_WIDTH - margin - 8f, 40f, linePaint)
+
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 36f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Анаграммы", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText(if (isAnswer) "Ответ" else "Анаграммы", PAGE_WIDTH / 2f, 88f, titlePaint)
 
-        // ИСПРАВЛЕНИЕ: используем Typeface.create для курсива
-        val italicTypeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
-        val subPaint = Paint().apply { 
-            isAntiAlias = true; textSize = 12f; color = Color.GRAY; 
-            textAlign = Paint.Align.CENTER; typeface = italicTypeface 
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
         }
-        canvas.drawText("переставь ${if (config.type == com.example.sovenok.data.AnagramType.SYLLABLES) "слоги" else "буквы"} и впиши слово — подскажет картинка", PAGE_WIDTH / 2f, 110f, subPaint)
+        val subText = if (isAnswer) "для проверки"
+        else "переставь ${if (config.type == AnagramType.SYLLABLES) "слоги" else "буквы"} и впиши слово — подскажет картинка"
+        canvas.drawText(subText, PAGE_WIDTH / 2f, 110f, subPaint)
 
-        // Список заданий
-        var currentY = 160f
-        val itemHeight = 60f
+        val startY = 140f
+        val step = ((PAGE_HEIGHT - 50f - startY) / tasks.size).coerceIn(40f, 76f)
 
-        val emojiPaint = Paint().apply { textSize = 30f; textAlign = Paint.Align.CENTER }
-        val boxPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
-        val boxBorderPaint = Paint().apply { color = Color.parseColor("#81C784"); style = Paint.Style.STROKE; strokeWidth = 1f }
-        val partPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val emptyBoxPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f) }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 28f; textAlign = Paint.Align.CENTER }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.parseColor("#9E9E9E") }
 
-        for (task in tasks) {
-            if (currentY > PAGE_HEIGHT - 60f) break
+        for ((i, task) in tasks.withIndex()) {
+            val centerY = startY + i * step + step / 2f
+            val answerParts = if (config.type == AnagramType.SYLLABLES) task.word.syllables else task.word.letters
 
-            // Эмодзи
-            canvas.drawText(task.word.emoji, margin + 20f, currentY + 10f, emojiPaint)
+            var partSize = 18f
+            val avail = PAGE_WIDTH - margin * 2
+            while (partSize > 12f) {
+                val probe = Paint().apply { isAntiAlias = true; textSize = partSize; typeface = Typeface.DEFAULT_BOLD }
+                val tilesW = task.shuffledParts.sumOf { (max(partSize * 1.2f, probe.measureText(it) + 16f)).toDouble() }.toFloat() + (task.shuffledParts.size - 1) * 5f
+                val cellsW = answerParts.sumOf { (max(partSize * 1.2f, probe.measureText(it) + 16f)).toDouble() }.toFloat() + (answerParts.size - 1) * 5f
+                if (48f + tilesW + 40f + cellsW <= avail) break
+                partSize -= 2f
+            }
 
-            // Перемешанные части
-            var currentX = margin + 60f
-            val boxSpacing = 4f
+            val partPaint = Paint().apply { isAntiAlias = true; textSize = partSize; color = TILE_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val ansPaint = Paint().apply { isAntiAlias = true; textSize = partSize; color = ANSWER_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val tileFill = Paint().apply { color = TILE_FILL; style = Paint.Style.FILL }
+            val tileBorder = Paint().apply { color = TILE_BORDER; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+            val emptyDash = Paint().apply {
+                color = DASH_GRAY; style = Paint.Style.STROKE; strokeWidth = 1.3f
+                pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f)
+            }
+            val ansDash = Paint().apply {
+                color = DASH_ORANGE; style = Paint.Style.STROKE; strokeWidth = 1.3f
+                pathEffect = DashPathEffect(floatArrayOf(4f, 4f), 0f)
+            }
 
+            val boxH = 36f
+            val boxTop = centerY - boxH / 2f
+            val radius = 8f
+
+            canvas.drawText(task.word.emoji, margin + 20f, centerY + 10f, emojiPaint)
+
+            var x = margin + 48f
             for (part in task.shuffledParts) {
-                val width = partPaint.measureText(part) + 16f
-                canvas.drawRoundRect(RectF(currentX, currentY - 15f, currentX + width, currentY + 15f), 6f, 6f, boxPaint)
-                canvas.drawRoundRect(RectF(currentX, currentY - 15f, currentX + width, currentY + 15f), 6f, 6f, boxBorderPaint)
-                canvas.drawText(part, currentX + width / 2f, currentY + 6f, partPaint)
-                currentX += width + boxSpacing
+                val w = max(partSize * 1.2f, partPaint.measureText(part) + 16f)
+                val rect = RectF(x, boxTop, x + w, boxTop + boxH)
+                canvas.drawRoundRect(rect, radius, radius, tileFill)
+                canvas.drawRoundRect(rect, radius, radius, tileBorder)
+                canvas.drawText(part, x + w / 2f, centerY + partSize / 3f, partPaint)
+                x += w + 5f
             }
 
-            // Стрелка
-            canvas.drawText("→", currentX + 15f, currentY + 6f, partPaint)
-            currentX += 40f
+            canvas.drawText("→", x + 8f, centerY + 6f, arrowPaint)
+            x += 40f
 
-            // Пустые клеточки для ответа
-            val answerPartsCount = if (config.type == com.example.sovenok.data.AnagramType.SYLLABLES) task.word.syllables.size else task.word.letters.size
-            val boxSize = 28f
-            for (i in 0 until answerPartsCount) {
-                canvas.drawRect(currentX, currentY - 15f, currentX + boxSize, currentY + 15f, emptyBoxPaint)
-                currentX += boxSize + boxSpacing
+            val dashPaint = if (isAnswer) ansDash else emptyDash
+            for (part in answerParts) {
+                val w = max(partSize * 1.2f, ansPaint.measureText(part) + 16f)
+                val rect = RectF(x, boxTop, x + w, boxTop + boxH)
+                canvas.drawRoundRect(rect, radius, radius, dashPaint)
+                if (isAnswer) canvas.drawText(part, x + w / 2f, centerY + partSize / 3f, ansPaint)
+                x += w + 5f
             }
-
-            currentY += itemHeight
         }
 
-        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("a4umka.ru — задания и игры для детей • лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
-    }
-
-    private fun drawAnswersPage(canvas: Canvas, tasks: List<AnagramTask>) {
-        val margin = 40f
-        var currentY = 60f
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Ответы", PAGE_WIDTH / 2f, currentY, titlePaint)
-        currentY += 40f
-        
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        
-        for (task in tasks) {
-            val text = "${task.word.emoji}  ${task.word.word}"
-            canvas.drawText(text, margin, currentY, ansPaint)
-            currentY += 30f
+        if (!isAnswer) {
+            val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+            canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
         }
     }
+
+    private fun max(a: Float, b: Float) = if (a > b) a else b
 }
