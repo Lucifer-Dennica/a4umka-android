@@ -16,142 +16,162 @@ object WordInWordPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
+    private val GREEN = Color.parseColor("#33691E")
+    private val BORDER_COLOR = Color.parseColor("#C8A97A")
+    private val TILE_FILL = Color.parseColor("#FFFDF5")
+    private val TILE_BORDER = Color.parseColor("#C8A97A")
+    private val HIDDEN_FILL = Color.parseColor("#FFE0B2")
+    private val HIDDEN_TEXT = Color.parseColor("#E65100")
+    private val LETTER_TEXT = Color.parseColor("#212121")
+    private val SHORT_WORD_COLOR = Color.parseColor("#1976D2")
+
     fun generatePreview(config: WordInWordConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val pairs = WordInWordData.getRandomPairs(config.wordCount)
+        val totalWords = config.pagesCount * config.wordCount
+        val pairs = WordInWordData.getRandomPairs(totalWords)
 
-        val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        canvas.drawColor(Color.parseColor("#FAFAFA"))
-        drawPage(canvas, pairs)
-        pages.add(bmp)
+        for (p in 0 until config.pagesCount) {
+            val from = p * config.wordCount
+            val to = minOf(from + config.wordCount, pairs.size)
+            if (from >= to) break
+            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            canvas.drawColor(Color.WHITE)
+            drawPage(canvas, pairs.subList(from, to), p + 1, isAnswer = false)
+            pages.add(bmp)
+        }
 
         if (config.showAnswers) {
-            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(Color.WHITE)
-            drawAnswers(ansCanvas, pairs)
-            pages.add(ansBmp)
+            for (p in 0 until config.pagesCount) {
+                val from = p * config.wordCount
+                val to = minOf(from + config.wordCount, pairs.size)
+                if (from >= to) break
+                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val ansCanvas = Canvas(ansBmp)
+                ansCanvas.drawColor(Color.WHITE)
+                drawPage(ansCanvas, pairs.subList(from, to), p + 1, isAnswer = true)
+                pages.add(ansBmp)
+            }
         }
 
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: WordInWordConfig, context: Context) {
-        val pairs = WordInWordData.getRandomPairs(config.wordCount)
+        val totalWords = config.pagesCount * config.wordCount
+        val pairs = WordInWordData.getRandomPairs(totalWords)
+        var pageNum = 1
 
-        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), 1).create()
-        val page = document.startPage(pageInfo)
-        page.canvas.drawColor(Color.parseColor("#FAFAFA"))
-        drawPage(page.canvas, pairs)
-        document.finishPage(page)
+        for (p in 0 until config.pagesCount) {
+            val from = p * config.wordCount
+            val to = minOf(from + config.wordCount, pairs.size)
+            if (from >= to) break
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val page = document.startPage(pageInfo)
+            page.canvas.drawColor(Color.WHITE)
+            drawPage(page.canvas, pairs.subList(from, to), p + 1, isAnswer = false)
+            document.finishPage(page)
+        }
 
         if (config.showAnswers) {
-            val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), 2).create()
-            val ansPage = document.startPage(ansPageInfo)
-            ansPage.canvas.drawColor(Color.WHITE)
-            drawAnswers(ansPage.canvas, pairs)
-            document.finishPage(ansPage)
+            for (p in 0 until config.pagesCount) {
+                val from = p * config.wordCount
+                val to = minOf(from + config.wordCount, pairs.size)
+                if (from >= to) break
+                val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                val ansPage = document.startPage(ansPageInfo)
+                ansPage.canvas.drawColor(Color.WHITE)
+                drawPage(ansPage.canvas, pairs.subList(from, to), p + 1, isAnswer = true)
+                document.finishPage(ansPage)
+            }
         }
     }
 
-    private fun drawPage(canvas: Canvas, pairs: List<WordPair>) {
+    private fun drawHeader(canvas: Canvas, isAnswer: Boolean) {
         val margin = 40f
-        val textColor = Color.parseColor("#33691E")
-
-        // Шапка
-        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
+        val pillBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val pillFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        canvas.drawText("Дата:", margin, 40f, headerPaint)
-        canvas.drawLine(margin + 30f, 42f, margin + 100f, 42f, linePaint)
 
-        val rectPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
-        canvas.drawRoundRect(RectF(PAGE_WIDTH/2f - 40f, 25f, PAGE_WIDTH/2f + 40f, 45f), 5f, 5f, rectPaint)
-        val centerTextPaint = Paint(headerPaint).apply { textAlign = Paint.Align.CENTER; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("Слово в слове", PAGE_WIDTH/2f, 40f, centerTextPaint)
+        val dateW = 90f
+        canvas.drawRoundRect(RectF(margin, 25f, margin + dateW, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(margin, 25f, margin + dateW, 45f), 8f, 8f, pillBorder)
+        canvas.drawText("Дата:", margin + 8f, 39f, headerPaint)
+        canvas.drawLine(margin + 42f, 40f, margin + dateW - 8f, 40f, linePaint)
 
-        canvas.drawText("Время:", PAGE_WIDTH - 120f, 40f, headerPaint)
-        canvas.drawLine(PAGE_WIDTH - 85f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
+        val chipText = "Слово в слове"
+        val chipW = headerPaint.measureText(chipText) + 24f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, chipFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(chipText, PAGE_WIDTH / 2f, 39f, Paint(headerPaint).apply { textAlign = Paint.Align.CENTER })
 
-        // Заголовок
-        val titlePaint = Paint().apply { 
-            isAntiAlias = true; textSize = 36f; color = textColor; 
-            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER 
-        }
-        canvas.drawText("Найди слово в слове", PAGE_WIDTH / 2f, 90f, titlePaint)
-
-        val italicTypeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
-        val subPaint = Paint().apply { 
-            isAntiAlias = true; textSize = 12f; color = Color.GRAY; 
-            textAlign = Paint.Align.CENTER; typeface = italicTypeface 
-        }
-        canvas.drawText("найди и обведи спрятанное слово — подскажет картинка", PAGE_WIDTH / 2f, 110f, subPaint)
-
-        var currentY = 160f
-        val itemHeight = 70f
-
-        val emojiPaint = Paint().apply { textSize = 30f }
-        val shortWordPaint = Paint().apply { isAntiAlias = true; textSize = 22f; color = Color.parseColor("#1976D2"); typeface = Typeface.DEFAULT_BOLD }
-        val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
-        val boxBorderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
-        val letterPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-
-        for (pair in pairs) {
-            // Эмодзи
-            canvas.drawText(pair.emoji, margin + 10f, currentY + 10f, emojiPaint)
-            
-            // Короткое слово
-            canvas.drawText(pair.shortWord, margin + 60f, currentY + 10f, shortWordPaint)
-            
-            // Стрелка
-            canvas.drawText("→", margin + 160f, currentY + 10f, shortWordPaint)
-
-            // Клетки для длинного слова
-            var currentX = margin + 200f
-            val boxSize = 34f
-            val boxSpacing = 4f
-
-            for (char in pair.longWord) {
-                canvas.drawRect(currentX, currentY - 15f, currentX + boxSize, currentY + 15f, boxPaint)
-                canvas.drawRect(currentX, currentY - 15f, currentX + boxSize, currentY + 15f, boxBorderPaint)
-                canvas.drawText(char.toString(), currentX + boxSize / 2f, currentY + 8f, letterPaint)
-                currentX += boxSize + boxSpacing
-            }
-
-            currentY += itemHeight
-        }
-
-        val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("a4umka.ru — задания и игры для детей • лист 1", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
+        val rightLabel = if (isAnswer) "ответ" else "Время:"
+        val rightW = if (isAnswer) 70f else 90f
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - rightW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillFill)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - rightW, 25f, PAGE_WIDTH - margin, 45f), 8f, 8f, pillBorder)
+        canvas.drawText(rightLabel, PAGE_WIDTH - margin - rightW + 8f, 39f, headerPaint)
+        if (!isAnswer) canvas.drawLine(PAGE_WIDTH - margin - rightW + 48f, 40f, PAGE_WIDTH - margin - 8f, 40f, linePaint)
     }
 
-    private fun drawAnswers(canvas: Canvas, pairs: List<WordPair>) {
+    private fun drawPage(canvas: Canvas, pairs: List<WordPair>, pageNum: Int, isAnswer: Boolean) {
         val margin = 40f
-        var currentY = 60f
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Ответы", PAGE_WIDTH / 2f, currentY, titlePaint)
-        currentY += 40f
-        
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.BLACK; typeface = Typeface.DEFAULT }
-        val highlightPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.parseColor("#D32F2F"); typeface = Typeface.DEFAULT_BOLD }
-        
-        for (pair in pairs) {
-            canvas.drawText("${pair.emoji} ${pair.shortWord}", margin, currentY, ansPaint)
-            currentY += 20f
-            
-            // Выделяем спрятанное слово
-            var currentX = margin + 40f
-            for (char in pair.longWord) {
-                val charStr = char.toString()
-                val isHidden = pair.shortWord.contains(char) // Упрощенно, выделяем буквы, которые есть в коротком
-                // Для точности лучше выделять подстроку, но для простоты сделаем так
-                if (pair.longWord.contains(pair.shortWord) && pair.longWord.substringAfter(pair.longWord.substringBefore(pair.shortWord)).startsWith(pair.shortWord)) {
-                     // ... сложно, пропустим точное выделение, просто выведем полную строку с подчеркиванием
-                }
-                canvas.drawText(charStr, currentX, currentY, highlightPaint)
-                currentX += 15f
+        drawHeader(canvas, isAnswer)
+
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 36f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(if (isAnswer) "Ответ" else "Найди слово в слове", PAGE_WIDTH / 2f, 88f, titlePaint)
+
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText(if (isAnswer) "спрятанные слова выделены" else "найди и обведи спрятанное слово — подскажет картинка", PAGE_WIDTH / 2f, 110f, subPaint)
+
+        val startY = 140f
+        val step = ((PAGE_HEIGHT - 50f - startY) / pairs.size).coerceIn(40f, 76f)
+
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 28f }
+        val shortWordPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = SHORT_WORD_COLOR; typeface = Typeface.DEFAULT_BOLD }
+        val letterPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = LETTER_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val tileFill = Paint().apply { color = TILE_FILL; style = Paint.Style.FILL }
+        val tileBorder = Paint().apply { color = TILE_BORDER; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val hiddenFill = Paint().apply { color = HIDDEN_FILL; style = Paint.Style.FILL }
+        val hiddenBorder = Paint().apply { color = HIDDEN_TEXT; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+
+        for ((i, pair) in pairs.withIndex()) {
+            val centerY = startY + i * step + step / 2f
+
+            // эмодзи
+            canvas.drawText(pair.emoji, margin + 10f, centerY + 10f, emojiPaint)
+
+            // короткое слово
+            canvas.drawText(pair.shortWord, margin + 50f, centerY + 6f, shortWordPaint)
+
+            // длинное слово в плитках
+            val shortStart = pair.longWord.indexOf(pair.shortWord)
+            val shortEnd = if (shortStart >= 0) shortStart + pair.shortWord.length else -1
+            var x = margin + 160f
+            val boxSize = 32f
+            val boxSpacing = 4f
+            val radius = 6f
+
+            for ((j, char) in pair.longWord.withIndex()) {
+                val isHidden = j in shortStart until shortEnd
+                val rect = RectF(x, centerY - 16f, x + boxSize, centerY + 16f)
+                canvas.drawRoundRect(rect, radius, radius, if (isHidden && isAnswer) hiddenFill else tileFill)
+                canvas.drawRoundRect(rect, radius, radius, if (isHidden && isAnswer) hiddenBorder else tileBorder)
+                canvas.drawText(char.toString(), x + boxSize / 2f, centerY + 6f, if (isHidden && isAnswer) Paint(letterPaint).apply { color = HIDDEN_TEXT } else letterPaint)
+                x += boxSize + boxSpacing
             }
-            currentY += 30f
+        }
+
+        if (!isAnswer) {
+            val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
+            canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerPaint)
         }
     }
 }
