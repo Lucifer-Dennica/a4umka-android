@@ -153,8 +153,14 @@ object WordInWordPdfDrawer {
 
             val n = pair.longWord.length
             val boxSize = minOf(32f, (availRight - (n - 1) * boxSpacing) / n)
-            val textSize = minOf(18f, boxSize * 0.6f)
-            val letterPaint = Paint().apply { isAntiAlias = true; textSize = textSize; color = LETTER_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val letterTextSize = minOf(18f, boxSize * 0.6f)
+            val letterPaint = Paint().apply {
+                isAntiAlias = true
+                this.textSize = letterTextSize
+                color = LETTER_TEXT
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
             val hiddenLetter = Paint(letterPaint).apply { color = HIDDEN_TEXT }
 
             val shortStart = pair.longWord.indexOf(pair.shortWord)
@@ -166,7 +172,7 @@ object WordInWordPdfDrawer {
                 val rect = RectF(tileX, centerY - 16f, tileX + boxSize, centerY + 16f)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenFill else tileFill)
                 canvas.drawRoundRect(rect, radius, radius, if (isHidden) hiddenBorder else tileBorder)
-                canvas.drawText(char.toString(), tileX + boxSize / 2f, centerY + textSize / 3f, if (isHidden) hiddenLetter else letterPaint)
+                canvas.drawText(char.toString(), tileX + boxSize / 2f, centerY + letterTextSize / 3f, if (isHidden) hiddenLetter else letterPaint)
             }
         }
 
