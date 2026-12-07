@@ -43,11 +43,16 @@ object AnagramPdfDrawer {
         }
 
         if (config.showAnswers) {
-            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(Color.WHITE)
-            drawSheet(ansCanvas, config, tasks, 1, isAnswer = true)
-            pages.add(ansBmp)
+            for (p in 0 until config.pagesCount) {
+                val from = p * config.wordsPerPage
+                val to = minOf(from + config.wordsPerPage, tasks.size)
+                if (from >= to) break
+                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val ansCanvas = Canvas(ansBmp)
+                ansCanvas.drawColor(Color.WHITE)
+                drawSheet(ansCanvas, config, tasks.subList(from, to), p + 1, isAnswer = true)
+                pages.add(ansBmp)
+            }
         }
 
         return pages
@@ -70,11 +75,16 @@ object AnagramPdfDrawer {
         }
 
         if (config.showAnswers) {
-            val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-            val ansPage = document.startPage(ansPageInfo)
-            ansPage.canvas.drawColor(Color.WHITE)
-            drawSheet(ansPage.canvas, config, tasks, 1, isAnswer = true)
-            document.finishPage(ansPage)
+            for (p in 0 until config.pagesCount) {
+                val from = p * config.wordsPerPage
+                val to = minOf(from + config.wordsPerPage, tasks.size)
+                if (from >= to) break
+                val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                val ansPage = document.startPage(ansPageInfo)
+                ansPage.canvas.drawColor(Color.WHITE)
+                drawSheet(ansPage.canvas, config, tasks.subList(from, to), p + 1, isAnswer = true)
+                document.finishPage(ansPage)
+            }
         }
     }
 
