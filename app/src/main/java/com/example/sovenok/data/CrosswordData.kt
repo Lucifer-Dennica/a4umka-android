@@ -14,11 +14,10 @@ object CrosswordData {
         CrosswordWord("МЯЧ", "⚽"), CrosswordWord("СОН", "😴"), CrosswordWord("НОС", "👃"),
         CrosswordWord("РОТ", "👄"), CrosswordWord("ОСА", "🐝"), CrosswordWord("УХО", "👂"),
         CrosswordWord("ЗУБ", "🦷"), CrosswordWord("МАК", "🌺"), CrosswordWord("ДУБ", "🌳"),
-        CrosswordWord("ОКНО", "🪟"), CrosswordWord("РЕКА", "🏞️"), CrosswordWord("ГОРА", "⛰️"),
-        CrosswordWord("МОРЕ", "🌊"), CrosswordWord("УТКА", "🦆"), CrosswordWord("ЛИСА", "🦊"),
-        CrosswordWord("РЫБА", "🐟"), CrosswordWord("КОЗА", "🐐"), CrosswordWord("КОСА", "💇"),
-        CrosswordWord("СЛОН", "🐘"), CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"),
-        CrosswordWord("ЛОПА", "🥄"), CrosswordWord("ДВЕРЬ", "🚪"), CrosswordWord("УШИ", "👂")
+        CrosswordWord("РЕКА", "🏞️"), CrosswordWord("ГОРА", "⛰️"), CrosswordWord("МОРЕ", "🌊"),
+        CrosswordWord("УТКА", "🦆"), CrosswordWord("ЛИСА", "🦊"), CrosswordWord("РЫБА", "🐟"),
+        CrosswordWord("КОЗА", "🐐"), CrosswordWord("КОСА", "💇"), CrosswordWord("СЛОН", "🐘"),
+        CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("ЛОПА", "🥄")
     ).filter { it.word.length in 3..4 }
 
     private val mediumWords = listOf(
@@ -29,9 +28,9 @@ object CrosswordData {
         CrosswordWord("КЛЮЧ", "🔑"), CrosswordWord("МЯСО", "🍖"), CrosswordWord("БАНАН", "🍌"),
         CrosswordWord("ЛИМОН", "🍋"), CrosswordWord("АРБУЗ", "🍉"), CrosswordWord("ГРУША", "🍐"),
         CrosswordWord("СЛИВА", "🍑"), CrosswordWord("ВИШНЯ", "🍒"), CrosswordWord("ТОМАТ", "🍅"),
-        CrosswordWord("ПЕРЦЫ", "🌶️"), CrosswordWord("САЛАТ", "🥗"), CrosswordWord("РЕПКА", "🥕"),
-        CrosswordWord("ТЫКВА", "🎃"), CrosswordWord("ЛАМПА", "💡"), CrosswordWord("ОКНО", "🪟"),
-        CrosswordWord("ДВЕРЬ", "🚪"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("СЛОН", "🐘")
+        CrosswordWord("САЛАТ", "🥗"), CrosswordWord("РЕПКА", "🥕"), CrosswordWord("ТЫКВА", "🎃"),
+        CrosswordWord("ЛАМПА", "💡"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("СЛОН", "🐘"),
+        CrosswordWord("ПЁС", "🐶"), CrosswordWord("КОТ", "🐱"), CrosswordWord("ДОМ", "🏠")
     ).filter { it.word.length <= 5 }
 
     private val hardWords = listOf(
@@ -40,11 +39,11 @@ object CrosswordData {
         CrosswordWord("ВИШНЯ", "🍒"), CrosswordWord("МОРКОВЬ", "🥕"), CrosswordWord("КАПУСТА", "🥬"),
         CrosswordWord("ОГУРЕЦ", "🥒"), CrosswordWord("ТЫКВА", "🎃"), CrosswordWord("РЕПКА", "🥕"),
         CrosswordWord("МАЛИНА", "🍓"), CrosswordWord("КЛУБНИКА", "🍓"), CrosswordWord("АПЕЛЬСИН", "🍊"),
-        CrosswordWord("АНАНАС", "🍍"), CrosswordWord("ТОМАТ", "🍅"), CrosswordWord("ПЕРЦЫ", "🌶️"),
-        CrosswordWord("САЛАТ", "🥗"), CrosswordWord("БАКЛАЖАН", "🍆"), CrosswordWord("КАРТОШКА", "🥔"),
-        CrosswordWord("АВОКАДО", "🥑"), CrosswordWord("МАНДАРИН", "🍊"), CrosswordWord("ВИНОГРАД", "🍇"),
-        CrosswordWord("ЗЕМЛЯНИКА", "🍓"), CrosswordWord("КРОКОДИЛ", "🐊"), CrosswordWord("ДЕЛЬФИН", "🐬"),
-        CrosswordWord("БАБОЧКА", "🦋"), CrosswordWord("СТРЕКОЗА", "🦗"), CrosswordWord("СЛОНЁНОК", "🐘")
+        CrosswordWord("АНАНАС", "🍍"), CrosswordWord("ТОМАТ", "🍅"), CrosswordWord("САЛАТ", "🥗"),
+        CrosswordWord("КАРТОШКА", "🥔"), CrosswordWord("АВОКАДО", "🥑"), CrosswordWord("МАНДАРИН", "🍊"),
+        CrosswordWord("ВИНОГРАД", "🍇"), CrosswordWord("КРОКОДИЛ", "🐊"), CrosswordWord("ДЕЛЬФИН", "🐬"),
+        CrosswordWord("БАБОЧКА", "🦋"), CrosswordWord("СТРЕКОЗА", "🦗"), CrosswordWord("СЛОНЁНОК", "🐘"),
+        CrosswordWord("ЖИРАФ", "🦒"), CrosswordWord("ПИНГВИН", "🐧"), CrosswordWord("КЕНГУРУ", "🦘")
     )
 
     private val veryHardWords = hardWords + listOf(
@@ -52,9 +51,8 @@ object CrosswordData {
         CrosswordWord("АВТОМОБИЛЬ", "🚗"), CrosswordWord("ТЕЛЕВИЗОР", "📺"),
         CrosswordWord("КОМПЬЮТЕР", "💻"), CrosswordWord("ПУТЕШЕСТВИЕ", "🌍"),
         CrosswordWord("ГИПОПОТАМ", "🦛"), CrosswordWord("ОБЕЗЬЯНА", "🐵"),
-        CrosswordWord("ЖИРАФ", "🦒"), CrosswordWord("ПИНГВИН", "🐧"),
-        CrosswordWord("КЕНГУРУ", "🦘"), CrosswordWord("ЕХИДНА", "🦔"),
-        CrosswordWord("ОРАНГУТАН", "🦧"), CrosswordWord("ПАВЛИН", "🦚")
+        CrosswordWord("ЕХИДНА", "🦔"), CrosswordWord("ОРАНГУТАН", "🦧"),
+        CrosswordWord("ПАВЛИН", "🦚"), CrosswordWord("КРОКОДИЛ", "🐊")
     )
 
     private fun poolFor(d: CrosswordDifficulty) = when (d) {
@@ -71,8 +69,6 @@ object CrosswordData {
         CrosswordDifficulty.VERY_HARD -> 7..12
     }
 
-    private fun randRange(r: IntRange) = r.random()
-
     private fun buildFrom(words: List<CrosswordWord>, target: Int): CrosswordGrid {
         val cells = mutableMapOf<Pair<Int, Int>, Char>()
         val placed = mutableListOf<PlacedWord>()
@@ -83,8 +79,9 @@ object CrosswordData {
         val first = words.first()
         val fx = (MAX_DIM - first.word.length) / 2
         val fy = MAX_DIM / 2
-        startNums[Pair(fx, fy)] = numCounter++
-        placed.add(PlacedWord(first.word, first.emoji, fx, fy, true, startNums[Pair(fx, fy)]!!))
+        val fnum = numCounter++
+        startNums[Pair(fx, fy)] = fnum
+        placed.add(PlacedWord(first.word, first.emoji, fx, fy, true, fnum))
         for (i in first.word.indices) cells[Pair(fx + i, fy)] = first.word[i]
 
         for (wordObj in words.drop(1)) {
@@ -96,11 +93,10 @@ object CrosswordData {
                     val ch = pw.word[i]
                     val inter = wordObj.word.indexOf(ch)
                     if (inter == -1) continue
-                    val (nx, ny, across) = if (pw.isAcross)
-                        Triple(pw.x + i, pw.y - inter, false)
-                    else
-                        Triple(pw.x - inter, pw.y + i, true)
-                    if (canPlace(cells, wordObj.word, nx, ny, across, requireIntersection = true)) {
+                    val nx: Int; val ny: Int; val across: Boolean
+                    if (pw.isAcross) { nx = pw.x + i; ny = pw.y - inter; across = false }
+                    else { nx = pw.x - inter; ny = pw.y + i; across = true }
+                    if (canPlace(cells, wordObj.word, nx, ny, across)) {
                         val num = startNums.getOrPut(Pair(nx, ny)) { numCounter++ }
                         placed.add(PlacedWord(wordObj.word, wordObj.emoji, nx, ny, across, num))
                         for (j in wordObj.word.indices) {
@@ -112,14 +108,6 @@ object CrosswordData {
                     }
                 }
             }
-            if (!found && wordObj.word.length <= MAX_DIM) {
-                val ox = 1; val oy = 1
-                if (canPlace(cells, wordObj.word, ox, oy, true, requireIntersection = false)) {
-                    val num = startNums.getOrPut(Pair(ox, oy)) { numCounter++ }
-                    placed.add(PlacedWord(wordObj.word, wordObj.emoji, ox, oy, true, num))
-                    for (j in wordObj.word.indices) cells[Pair(ox + j, oy)] = wordObj.word[j]
-                }
-            }
         }
         return CrosswordGrid(cells, placed)
     }
@@ -127,8 +115,7 @@ object CrosswordData {
     private fun canPlace(
         cells: Map<Pair<Int, Int>, Char>,
         word: String,
-        x: Int, y: Int, across: Boolean,
-        requireIntersection: Boolean
+        x: Int, y: Int, across: Boolean
     ): Boolean {
         val len = word.length
         for (i in 0 until len) {
@@ -159,8 +146,7 @@ object CrosswordData {
                 if (cells.containsKey(Pair(p1x, p1y)) || cells.containsKey(Pair(p2x, p2y))) return false
             }
         }
-        if (requireIntersection && intersections == 0) return false
-        return true
+        return intersections >= 1  
     }
 
     fun generateGrid(difficulty: CrosswordDifficulty): CrosswordGrid {
@@ -168,8 +154,8 @@ object CrosswordData {
         val range = rangeFor(difficulty)
         val min = range.first
         var best = CrosswordGrid(emptyMap(), emptyList())
-        repeat(120) {
-            val target = randRange(range)
+        repeat(200) {
+            val target = range.random()
             val grid = buildFrom(pool.shuffled(), target)
             if (grid.words.size >= min && grid.words.size >= best.words.size) {
                 best = grid
@@ -187,7 +173,4 @@ object CrosswordData {
         val maxY = grid.cells.keys.maxOf { it.second }
         return Pair(maxX - minX + 1, maxY - minY + 1)
     }
-
-    fun willFitTwo(difficulty: CrosswordDifficulty): Boolean =
-        difficulty == CrosswordDifficulty.EASY || difficulty == CrosswordDifficulty.MEDIUM
 }
