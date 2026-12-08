@@ -115,6 +115,13 @@ object CustomCrosswordPdfDrawer {
         return if (lines.size <= maxLines) lines else null
     }
 
+    private fun truncate(text: String, paint: Paint, maxW: Float): String {
+        if (paint.measureText(text) <= maxW) return text
+        var s = text
+        while (s.isNotEmpty() && paint.measureText(s + "…") > maxW) s = s.dropLast(1)
+        return s + "…"
+    }    
+    
     private fun drawPage(canvas: Canvas, grid: CrosswordGrid, pairs: List<CustomWordPair>, config: CustomCrosswordConfig, isAnswers: Boolean) {
         val isScan = config.mode == CrosswordMode.SCANWORD
         val (clues, noClue) = if (isScan) buildClues(grid, pairs) else Pair(emptyMap(), emptyList())
@@ -146,7 +153,7 @@ object CustomCrosswordPdfDrawer {
         }
         val subText = when {
             isAnswers -> "так выглядит заполненная сетка"
-            isScan -> "вопрос в клетке, стрелка показывает направление"
+            isScan -> "впиши ответы по стрелкам от вопросов"
             else -> "разгадай вопросы и впиши слова в клетки"
         }
         canvas.drawText(subText, PAGE_WIDTH / 2f, 110f, subPaint)
@@ -171,8 +178,6 @@ object CustomCrosswordPdfDrawer {
         val clueBorderPaint = Paint().apply { color = CLUE_BORDER; strokeWidth = 1.5f; style = Paint.Style.STROKE }
         val letterPaint = Paint().apply { isAntiAlias = true; textSize = cellSize * 0.6f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = NUM_COLOR; typeface = Typeface.DEFAULT_BOLD }
-        val clueTextPaint = Paint().apply { isAntiAlias = true; textSize = 7.5f; color = CLUE_TEXT; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
-        val clueNumPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = CLUE_TEXT; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = ARROW_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
         for ((pos, char) in grid.cells) {
@@ -190,16 +195,26 @@ object CustomCrosswordPdfDrawer {
                 canvas.drawRect(cx, cy, cx + cellSize, cy + cellSize, clueFillPaint)
                 canvas.drawRect(cx, cy, cx + cellSize, cy + cellSize, clueBorderPaint)
 
-                val maxLines = ((cellSize - 12f) / (clueTextPaint.textSize * 1.15f)).toInt().coerceIn(1, 3)
-                val lines = if (clue.question.isNotBlank()) wrapText(clue.question, clueTextPaint, cellSize - 4f, maxLines) else null
-                if (lines != null) {
-                    var ty = cy + 8f
-                    for (l in lines) {
-                        canvas.drawText(l, cx + cellSize / 2f, ty, clueTextPaint)
-                        ty += clueTextPaint.textSize * 1.15f
-                    }
-                } else {
-                    canvas.drawText(clue.num.toString(), cx + cellSize / 2f, cy + cellSize / 2f + 4f, clueNumPaint)
+                val maxLines = ((cellSize - 14f) / 9f).toInt().coerceIn(1, 4)
+                var tSize = 8f
+                var lines: List<String>? = null
+                val clueTextPaint = Paint().apply { isAntiAlias = true; color = CLUE_TEXT; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
+                while (tSize >= 5f) {
+                    clueTextPaint.textSize = tSize
+                    val candidate = wrapText(clue.question, clueTextPaint, cellSize - 4f, maxLines)
+                    if (candidate != null) { lines = candidate; break }
+                    tSize -= 0.5f
+                }
+                if (lines == null) {
+                    clueTextPaint.textSize = 5f
+                    lines = listOf(truncate(clue.question, clueTextPaint, cellSize - 4f))
+                }
+                val lineH = clueTextPaint.textSize * 1.15f
+                val blockH = lines.size * lineH
+                var ty = cy + (cellSize - 6f - blockH) / 2f + clueTextPaint.textSize
+                for (l in lines) {
+                    canvas.drawText(l, cx + cellSize / 2f, ty, clueTextPaint)
+                    ty += lineH
                 }
                 canvas.drawText(if (clue.across) "→" else "↓", cx + cellSize / 2f, cy + cellSize - 3f, arrowPaint)
             }
@@ -207,20 +222,7 @@ object CustomCrosswordPdfDrawer {
             for (w in noClue) {
                 val cx = gridStartX + (w.x - minX) * cellSize
                 val cy = gridStartY + (w.y - minY) * cellSize
-                canvas.drawText(w.num.toString(), cx + 2f, cy + 10f, numPaint)
                 canvas.drawText(if (w.isAcross) "→" else "↓", cx + cellSize - 10f, cy + cellSize - 2f, arrowPaint)
-            }
-
-            if (noClue.isNotEmpty()) {
-                val clueStartY = gridStartY + gridHeight + 30f
-                val clueTitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD }
-                canvas.drawText("Вопросы для клеток без текста:", 40f, clueStartY, clueTitlePaint)
-                val cluePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.BLACK }
-                var y = clueStartY + 18f
-                for (w in noClue) {
-                    canvas.drawText("${w.num}. ${questionFor(w, pairs)}", 40f, y, cluePaint)
-                    y += 16f
-                }
             }
         } else {
             for (word in grid.words) {
