@@ -184,7 +184,7 @@ fun PrepositionGeneratorScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Заданий всего: ${config.pagesCount * config.tasksCount} · на листе ответов вмещается ~40, поэтому листов с ответами: ${((config.pagesCount * config.tasksCount + 39) / 40)}",
+                            "Заданий всего: ${config.pagesCount * config.tasksCount} · на листе ответов вмещается до 56, поэтому листов с ответами: ${((config.pagesCount * config.tasksCount + 55) / 56)}",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
