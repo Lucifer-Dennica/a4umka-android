@@ -3,6 +3,9 @@ package com.example.sovenok.data
 import kotlin.random.Random
 
 object CustomCrosswordData {
+
+    private const val MAX_DIM = 13
+
     val themes = mapOf(
         "Животные" to """
             КОРОВА — Даёт молоко и говорит «му»
@@ -18,7 +21,6 @@ object CustomCrosswordData {
             КАБАН — Дикий лесной родственник свиньи
             ХОМЯК — Прячет зёрнышки за щёки
         """.trimIndent(),
-
         "Школа" to """
             ТЕТРАДЬ — В ней пишут в клетку или в линейку
             ПЕНАЛ — Домик для ручек и карандашей
@@ -33,7 +35,6 @@ object CustomCrosswordData {
             ПЕРЕМЕНА — Отдых между уроками
             КАРАНДАШ — Пишет грифелем, стирается ластиком
         """.trimIndent(),
-
         "Еда" to """
             КАРТОШКА — Растёт в земле, из неё делают пюре
             МОРКОВЬ — Оранжевая, её любит заяц
@@ -48,7 +49,6 @@ object CustomCrosswordData {
             ТОРТ — Сладкий, со свечками на день рождения
             СУП — Его едят ложкой из тарелки
         """.trimIndent(),
-
         "Транспорт" to """
             АВТОБУС — Возит людей по городу
             ТРАМВАЙ — Едет по рельсам и звенит
@@ -63,7 +63,6 @@ object CustomCrosswordData {
             КОРАБЛЬ — Большой, плавает по морю
             САМОКАТ — Отталкиваешься ногой и катишься
         """.trimIndent(),
-
         "Времена года" to """
             ЗИМА — Время года со снегом и морозом
             ВЕСНА — Тает снег и прилетают птицы
@@ -78,7 +77,6 @@ object CustomCrosswordData {
             ЖАРА — Очень тепло, хочется в тень
             ЛУЖА — Появляется после дождя
         """.trimIndent(),
-
         "Профессии" to """
             ВРАЧ — Лечит людей и слушает трубочкой
             ПОВАР — Готовит еду в белом колпаке
@@ -93,7 +91,6 @@ object CustomCrosswordData {
             ПОЧТАЛЬОН — Приносит письма и газеты
             ПАРИКМАХЕР — Делает стрижку и причёску
         """.trimIndent(),
-
         "Сказки" to """
             КОЛОБОК — Круглый, укатился от бабушки
             РЕПКА — Её тянули всей семьёй
@@ -108,7 +105,6 @@ object CustomCrosswordData {
             ВОЛШЕБНИК — Умеет колдовать
             КАРЕТА — В ней Золушка поехала на бал
         """.trimIndent(),
-
         "Новый год" to """
             ЕЛКА — Её наряжают под Новый год
             ПОДАРОК — Лежит под ёлкой в красивой бумаге
@@ -131,9 +127,7 @@ object CustomCrosswordData {
             if (parts.size >= 2) {
                 val word = parts[0].uppercase().replace("Ё", "Е").filter { it.isLetter() }
                 val question = parts[1]
-                if (word.length >= 3 && word.length <= 12) {
-                    CustomWordPair(word, question)
-                } else null
+                if (word.length in 3..12) CustomWordPair(word, question) else null
             } else null
         }
     }
@@ -144,79 +138,75 @@ object CustomCrosswordData {
         val cells = mutableMapOf<Pair<Int, Int>, Char>()
         val failedWords = mutableListOf<String>()
         var numCounter = 1
-
         if (words.isEmpty()) return CrosswordGrid(cells, placed, failedWords)
 
-        // Сортируем по длине (сначала длинные)
         val sortedWords = words.sortedByDescending { it.word.length }
-
-        // Ставим первое слово
         val first = sortedWords.first()
-        placed.add(PlacedWord(first.word, "❓", 10, 10, true, numCounter++))
-        for (i in first.word.indices) {
-            cells[Pair(10 + i, 10)] = first.word[i]
-        }
+        val fx = ((MAX_DIM - first.word.length) / 2).coerceAtLeast(0)
+        val fy = MAX_DIM / 2
+        placed.add(PlacedWord(first.word, "❓", fx, fy, true, numCounter++))
+        for (i in first.word.indices) cells[Pair(fx + i, fy)] = first.word[i]
 
-        // Пытаемся пристроить остальные
         for (wordObj in sortedWords.drop(1)) {
             var foundSpot = false
-            val placedSnapshot = placed.toList().shuffled(random)
-            
-            for (pw in placedSnapshot) {
-                if (foundSpot) break
+            val snapshot = placed.toList().shuffled(random)
+            outer@ for (pw in snapshot) {
                 for (i in pw.word.indices) {
                     val char = pw.word[i]
                     val intersectIndex = wordObj.word.indexOf(char)
-                    if (intersectIndex != -1) {
-                        if (pw.isAcross) {
-                            val nx = pw.x + i
-                            val ny = pw.y - intersectIndex
-                            if (isValidPlacement(cells, wordObj.word, nx, ny, false)) {
-                                placed.add(PlacedWord(wordObj.word, "❓", nx, ny, false, numCounter++))
-                                for (j in wordObj.word.indices) {
-                                    cells[Pair(nx, ny + j)] = wordObj.word[j]
-                                }
-                                foundSpot = true
-                                break
-                            }
-                        } else {
-                            val nx = pw.x - intersectIndex
-                            val ny = pw.y + i
-                            if (isValidPlacement(cells, wordObj.word, nx, ny, true)) {
-                                placed.add(PlacedWord(wordObj.word, "❓", nx, ny, true, numCounter++))
-                                for (j in wordObj.word.indices) {
-                                    cells[Pair(nx + j, ny)] = wordObj.word[j]
-                                }
-                                foundSpot = true
-                                break
-                            }
+                    if (intersectIndex == -1) continue
+                    val nx: Int; val ny: Int; val across: Boolean
+                    if (pw.isAcross) { nx = pw.x + i; ny = pw.y - intersectIndex; across = false }
+                    else { nx = pw.x - intersectIndex; ny = pw.y + i; across = true }
+                    if (isValidPlacement(cells, wordObj.word, nx, ny, across)) {
+                        placed.add(PlacedWord(wordObj.word, "❓", nx, ny, across, numCounter++))
+                        for (j in wordObj.word.indices) {
+                            val cx = if (across) nx + j else nx
+                            val cy = if (across) ny else ny + j
+                            cells[Pair(cx, cy)] = wordObj.word[j]
                         }
+                        foundSpot = true; break@outer
                     }
                 }
             }
-            if (!foundSpot) {
-                failedWords.add(wordObj.word)
-            }
+            if (!foundSpot) failedWords.add(wordObj.word)
         }
         return CrosswordGrid(cells, placed, failedWords)
     }
 
-    private fun isValidPlacement(cells: Map<Pair<Int, Int>, Char>, word: String, x: Int, y: Int, isAcross: Boolean): Boolean {
-        for (i in word.indices) {
+    private fun isValidPlacement(
+        cells: Map<Pair<Int, Int>, Char>,
+        word: String, x: Int, y: Int, isAcross: Boolean
+    ): Boolean {
+        val len = word.length
+        for (i in 0 until len) {
+            val cx = if (isAcross) x + i else x
+            val cy = if (isAcross) y else y + i
+            if (cx < 0 || cy < 0 || cx >= MAX_DIM || cy >= MAX_DIM) return false
+        }
+        val bx = if (isAcross) x - 1 else x
+        val by = if (isAcross) y else y - 1
+        val ax = if (isAcross) x + len else x
+        val ay = if (isAcross) y else y + len
+        if (cells.containsKey(Pair(bx, by))) return false
+        if (cells.containsKey(Pair(ax, ay))) return false
+
+        var intersections = 0
+        for (i in 0 until len) {
             val cx = if (isAcross) x + i else x
             val cy = if (isAcross) y else y + i
             val existing = cells[Pair(cx, cy)]
-            
-            if (existing != null && existing != word[i]) return false
-            
-            if (existing == null) {
+            if (existing != null) {
+                if (existing != word[i]) return false
+                intersections++
+            } else {
                 if (isAcross) {
-                    if (cells[Pair(cx, cy - 1)] != null || cells[Pair(cx, cy + 1)] != null) return false
+                    if (cells.containsKey(Pair(cx, cy - 1)) || cells.containsKey(Pair(cx, cy + 1))) return false
                 } else {
-                    if (cells[Pair(cx - 1, cy)] != null || cells[Pair(cx + 1, cy)] != null) return false
+                    if (cells.containsKey(Pair(cx - 1, cy)) || cells.containsKey(Pair(cx + 1, cy))) return false
                 }
             }
         }
-        return true
+        return intersections >= 1
     }
 }
