@@ -17,7 +17,7 @@ enum class PrepositionEnum(val ruName: String, val fileName: String) {
 enum class ScenePair(val folderName: String, val targetName: String, val baseName: String, val targetNom: String, val baseNom: String) {
     MOUSE_BASKET("mouse_basket", "мышка", "корзина", "мышка", "корзина"),
     CAT_SHELF("cat_shelf", "кот", "полка", "кот", "полка"),
-    APPLE_TABLE("apple_table", "яблоко", "стол", "яблоко", "стол"), // Изменили на стол
+    APPLE_TABLE("apple_table", "яблоко", "стол", "яблоко", "стол"),
     BIRD_TREE("bird_tree", "птичка", "дерево", "птичка", "дерево"),
     TOYS_BOX("toys_box", "игрушки", "коробка", "игрушки", "коробка")
 }
@@ -36,20 +36,27 @@ object PrepositionData {
     private val basicPrepositions = listOf(PrepositionEnum.NAD, PrepositionEnum.ZA, PrepositionEnum.PERED)
     private val allPrepositions = listOf(PrepositionEnum.MEZHDU, PrepositionEnum.SLEVA, PrepositionEnum.SPRAVA)
 
-    private fun getBaseWord(baseNom: String, prep: PrepositionEnum): String {
-        return when (baseNom) {
-            "корзина" -> if (prep == PrepositionEnum.NA || prep == PrepositionEnum.V) "корзине" else "корзиной"
-            "полка" -> if (prep == PrepositionEnum.NA || prep == PrepositionEnum.V) "полке" else "полкой"
-            "дерево" -> if (prep == PrepositionEnum.NA || prep == PrepositionEnum.V) "дереве" else "деревом"
-            "коробка" -> if (prep == PrepositionEnum.NA || prep == PrepositionEnum.V) "коробке" else "коробкой"
-            "стол" -> if (prep == PrepositionEnum.NA || prep == PrepositionEnum.V) "столе" else "столом"
-            else -> "предметом"
+    private fun baseForm(base: String, prep: PrepositionEnum): String = when (prep) {
+        PrepositionEnum.NA, PrepositionEnum.V -> when (base) {
+            "корзина" -> "корзине"; "полка" -> "полке"; "стол" -> "столе"
+            "дерево" -> "дереве"; "коробка" -> "коробке"; else -> base
+        }
+        PrepositionEnum.POD, PrepositionEnum.NAD, PrepositionEnum.ZA, PrepositionEnum.PERED -> when (base) {
+            "корзина" -> "корзиной"; "полка" -> "полкой"; "стол" -> "столом"
+            "дерево" -> "деревом"; "коробка" -> "коробкой"; else -> base
+        }
+        PrepositionEnum.SLEVA, PrepositionEnum.SPRAVA -> when (base) {
+            "корзина" -> "корзины"; "полка" -> "полки"; "стол" -> "стола"
+            "дерево" -> "дерева"; "коробка" -> "коробки"; else -> base
+        }
+        PrepositionEnum.MEZHDU -> when (base) {
+            "корзина" -> "корзинами"; "полка" -> "полками"; "стол" -> "столами"
+            "дерево" -> "деревьями"; "коробка" -> "коробками"; else -> base
         }
     }
 
-    private fun getAnswer(prep: PrepositionEnum, scene: ScenePair): String {
-        return "${prep.ruName} ${getBaseWord(scene.baseNom, prep)}"
-    }
+    private fun getAnswer(prep: PrepositionEnum, scene: ScenePair): String =
+        "${prep.ruName} ${baseForm(scene.baseNom, prep)}"
 
     fun generateTasks(config: PrepositionConfig): List<PrepositionTask> {
         val tasks = mutableListOf<PrepositionTask>()
@@ -58,27 +65,26 @@ object PrepositionData {
             PrepositionLevel.BASIC -> simplePrepositions + basicPrepositions
             PrepositionLevel.ALL -> simplePrepositions + basicPrepositions + allPrepositions
         }
-
         val allScenes = ScenePair.values()
 
         repeat(config.tasksCount) {
             val prep = prepositionsToUse.random()
             val scene = allScenes.random()
-            
             val correctAnswer = getAnswer(prep, scene)
 
             val wrongOptions = mutableSetOf<String>()
             val wrongPreps = mutableSetOf<PrepositionEnum>()
-
-            while (wrongOptions.size < 2) {
+            var guard = 0
+            while (wrongOptions.size < 2 && guard < 50) {
+                guard++
                 val wrongPrep = prepositionsToUse.random()
                 if (wrongPrep != prep) {
                     val wrongAns = getAnswer(wrongPrep, scene)
-                    wrongOptions.add(wrongAns)
-                    wrongPreps.add(wrongPrep)
+                    if (wrongAns != correctAnswer) {
+                        wrongOptions.add(wrongAns); wrongPreps.add(wrongPrep)
+                    }
                 }
             }
-            
             val allOptions = (wrongOptions + correctAnswer).shuffled()
 
             tasks.add(
