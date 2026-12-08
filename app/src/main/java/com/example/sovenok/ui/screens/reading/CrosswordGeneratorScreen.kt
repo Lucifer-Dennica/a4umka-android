@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.CrosswordConfig
-import com.example.sovenok.data.CrosswordData
 import com.example.sovenok.data.CrosswordDifficulty
 import com.example.sovenok.ui.components.ZoomableImage
 import com.example.sovenok.util.CrosswordPdfDrawer
@@ -105,9 +104,7 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                                 Text("Сложно — 6–9 слов (любая длина)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.difficulty == CrosswordDifficulty.VERY_HARD, onClick = {
-                                    config = config.copy(difficulty = CrosswordDifficulty.VERY_HARD, perPage = 1)
-                                })
+                                RadioButton(selected = config.difficulty == CrosswordDifficulty.VERY_HARD, onClick = { config = config.copy(difficulty = CrosswordDifficulty.VERY_HARD) })
                                 Text("Очень сложно — до 12 слов, длинная сетка")
                             }
                         }
@@ -132,45 +129,6 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                             Text("Добавить лист с ответами")
                         }
                     }
-                }
-            }
-
-            if (config.difficulty != CrosswordDifficulty.VERY_HARD) {
-                item {
-                    OutlinedCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text("Кроссвордов на лист", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(1, 2).forEach { count ->
-                                    FilterChip(
-                                        selected = config.perPage == count,
-                                        onClick = { config = config.copy(perPage = count) },
-                                        label = { Text("$count") }
-                                    )
-                                }
-                            }
-                            if (config.perPage == 2 && !CrosswordData.willFitTwo(config.difficulty)) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    "⚠ Сложная сетка занимает много места — на лист может влезть только один кроссворд.",
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                item {
-                    Text(
-                        "Очень сложный кроссворд всегда один на лист — сетка занимает всю страницу.",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
                 }
             }
 
@@ -253,9 +211,8 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                     Text("Как пользоваться приложением", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("1. Выберите сложность, при желании поставьте галочку «показать слова».", style = MaterialTheme.typography.bodySmall)
-                    Text("2. Выберите 1 или 2 кроссворда на лист (для сложной и очень сложной сетки два могут не влезть — приложение предупредит).", style = MaterialTheme.typography.bodySmall)
-                    Text("3. Нажмите «Сохранить в PDF» — откроется документ для печати на формате A4.", style = MaterialTheme.typography.bodySmall)
-                    Text("4. Кнопка ↻ даёт новый кроссворд с другим набором слов и другой раскладкой.", style = MaterialTheme.typography.bodySmall)
+                    Text("2. Нажмите «Сохранить в PDF» — откроется документ для печати на формате A4.", style = MaterialTheme.typography.bodySmall)
+                    Text("3. Кнопка ↻ даёт новый кроссворд с другим набором слов и другой раскладкой.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Режимы и сложность", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
