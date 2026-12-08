@@ -166,7 +166,7 @@ object CustomCrosswordPdfDrawer {
         val cols = maxX - minX + 1
         val rows = maxY - minY + 1
 
-        val cellSize = minOf(if (isScan) 30f else 24f, 360f / rows, (PAGE_WIDTH - 100f) / cols).coerceAtLeast(16f)
+        val cellSize = minOf(if (isScan) 38f else 24f, 440f / rows, (PAGE_WIDTH - 80f) / cols).coerceAtLeast(20f)
         val gridWidth = cols * cellSize
         val gridHeight = rows * cellSize
         val gridStartX = (PAGE_WIDTH - gridWidth) / 2f
@@ -178,7 +178,7 @@ object CustomCrosswordPdfDrawer {
         val clueBorderPaint = Paint().apply { color = CLUE_BORDER; strokeWidth = 1.5f; style = Paint.Style.STROKE }
         val letterPaint = Paint().apply { isAntiAlias = true; textSize = cellSize * 0.6f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = NUM_COLOR; typeface = Typeface.DEFAULT_BOLD }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = ARROW_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = (cellSize * 0.28f).coerceIn(7f, 11f); color = ARROW_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
         for ((pos, char) in grid.cells) {
             val cx = gridStartX + (pos.first - minX) * cellSize
@@ -189,34 +189,43 @@ object CustomCrosswordPdfDrawer {
         }
 
         if (isScan) {
+            val arrowH = arrowPaint.textSize
+            val pad = 3f
             for ((pos, clue) in clues) {
                 val cx = gridStartX + (pos.first - minX) * cellSize
                 val cy = gridStartY + (pos.second - minY) * cellSize
                 canvas.drawRect(cx, cy, cx + cellSize, cy + cellSize, clueFillPaint)
                 canvas.drawRect(cx, cy, cx + cellSize, cy + cellSize, clueBorderPaint)
 
-                val maxLines = ((cellSize - 14f) / 9f).toInt().coerceIn(1, 4)
-                var tSize = 8f
-                var lines: List<String>? = null
                 val clueTextPaint = Paint().apply { isAntiAlias = true; color = CLUE_TEXT; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
-                while (tSize >= 5f) {
+                val availH = cellSize - arrowH - pad * 2f
+                val availW = cellSize - 4f
+                var tSize = (cellSize * 0.30f).coerceIn(7f, 10f)
+                var lines: List<String>? = null
+                var lineH = tSize * 1.12f
+                while (tSize >= 6.5f) {
                     clueTextPaint.textSize = tSize
-                    val candidate = wrapText(clue.question, clueTextPaint, cellSize - 4f, maxLines)
-                    if (candidate != null) { lines = candidate; break }
+                    lineH = tSize * 1.12f
+                    val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
+                    lines = wrapText(clue.question, clueTextPaint, availW, maxLines)
+                    if (lines != null) break
                     tSize -= 0.5f
                 }
                 if (lines == null) {
-                    clueTextPaint.textSize = 5f
-                    lines = listOf(truncate(clue.question, clueTextPaint, cellSize - 4f))
+                    clueTextPaint.textSize = 6.5f
+                    lineH = 6.5f * 1.12f
+                    val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
+                    lines = wrapText(clue.question, clueTextPaint, availW, maxLines)
+                        ?: wrapText(clue.question, clueTextPaint, availW, maxLines + 1)!!.take(maxLines)
                 }
-                val lineH = clueTextPaint.textSize * 1.15f
+
                 val blockH = lines.size * lineH
-                var ty = cy + (cellSize - 6f - blockH) / 2f + clueTextPaint.textSize
+                var ty = cy + pad + tSize  
                 for (l in lines) {
                     canvas.drawText(l, cx + cellSize / 2f, ty, clueTextPaint)
                     ty += lineH
                 }
-                canvas.drawText(if (clue.across) "→" else "↓", cx + cellSize / 2f, cy + cellSize - 3f, arrowPaint)
+                canvas.drawText(if (clue.across) "→" else "↓", cx + cellSize / 2f, cy + cellSize - pad - 1f, arrowPaint)
             }
 
             for (w in noClue) {
