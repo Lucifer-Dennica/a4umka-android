@@ -152,7 +152,7 @@ fun PrepositionGeneratorScreen(
                         Text("Заданий на листе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(4, 6, 8, 9).forEach { count ->
+                            listOf(4, 6, 9).forEach { count ->
                                 FilterChip(
                                     selected = config.tasksCount == count,
                                     onClick = { config = config.copy(tasksCount = count) },
