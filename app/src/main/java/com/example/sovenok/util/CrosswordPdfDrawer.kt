@@ -23,89 +23,42 @@ object CrosswordPdfDrawer {
 
     fun generatePreview(config: CrosswordConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val grid1 = CrosswordData.generateGrid(config.difficulty)
-        val grid2 = if (config.perPage == 2) CrosswordData.generateGrid(config.difficulty) else null
-        val twoFit = config.perPage == 2 && grid2 != null && fitsTwo(grid1, grid2)
+        val grid = CrosswordData.generateGrid(config.difficulty)
 
         val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         canvas.drawColor(Color.WHITE)
-        drawSheet(canvas, grid1, grid2, twoFit, config, isAnswer = false)
+        drawHeader(canvas, grid.words.size)
+        drawCrossword(canvas, grid, 60f, PAGE_HEIGHT - 60f, config)
         pages.add(bmp)
 
         if (config.showAnswers) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
             ansCanvas.drawColor(Color.WHITE)
-            drawSheet(ansCanvas, grid1, grid2, twoFit, config, isAnswer = true)
+            drawAnswerSheet(ansCanvas, grid)
             pages.add(ansBmp)
         }
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: CrosswordConfig, context: Context) {
-        val grid1 = CrosswordData.generateGrid(config.difficulty)
-        val grid2 = if (config.perPage == 2) CrosswordData.generateGrid(config.difficulty) else null
-        val twoFit = config.perPage == 2 && grid2 != null && fitsTwo(grid1, grid2)
-
+        val grid = CrosswordData.generateGrid(config.difficulty)
         var pageNum = 1
+
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         val page = document.startPage(pageInfo)
         page.canvas.drawColor(Color.WHITE)
-        drawSheet(page.canvas, grid1, grid2, twoFit, config, isAnswer = false)
+        drawHeader(page.canvas, grid.words.size)
+        drawCrossword(page.canvas, grid, 60f, PAGE_HEIGHT - 60f, config)
         document.finishPage(page)
 
         if (config.showAnswers) {
             val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             val ansPage = document.startPage(ansPageInfo)
             ansPage.canvas.drawColor(Color.WHITE)
-            drawSheet(ansPage.canvas, grid1, grid2, twoFit, config, isAnswer = true)
+            drawAnswerSheet(ansPage.canvas, grid)
             document.finishPage(ansPage)
-        }
-    }
-
-    private fun fitsTwo(g1: CrosswordGrid, g2: CrosswordGrid): Boolean {
-        val h1 = blockHeight(g1, 22f)
-        val h2 = blockHeight(g2, 22f)
-        return (h1 + h2) <= (PAGE_HEIGHT - 40f)
-    }
-
-    private fun blockHeight(grid: CrosswordGrid, cell: Float): Float {
-        val (_, rows) = CrosswordData.measureGrid(grid)
-        val across = grid.words.count { it.isAcross }
-        val down = grid.words.count { !it.isAcross }
-        val cluesH = 30f + maxOf(across, down) * 18f
-        return 130f + rows * cell + 24f + cluesH
-    }
-
-    private fun drawSheet(canvas: Canvas, grid1: CrosswordGrid, grid2: CrosswordGrid?, twoFit: Boolean, config: CrosswordConfig, isAnswer: Boolean) {
-        if (isAnswer) {
-            val titlePaint = Paint().apply {
-                isAntiAlias = true; textSize = 26f; color = GREEN
-                typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
-            }
-            canvas.drawText("Ответ", PAGE_WIDTH / 2f, 60f, titlePaint)
-            val subPaint = Paint().apply {
-                isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
-            }
-            canvas.drawText("так выглядит заполненная сетка", PAGE_WIDTH / 2f, 78f, subPaint)
-            if (twoFit && grid2 != null) {
-                drawAnswerGrid(canvas, grid1, 95f, PAGE_HEIGHT / 2f)
-                drawAnswerGrid(canvas, grid2, PAGE_HEIGHT / 2f + 20f, PAGE_HEIGHT / 2f)
-            } else {
-                drawAnswerGrid(canvas, grid1, 95f, PAGE_HEIGHT - 110f)
-            }
-            return
-        }
-
-        drawHeader(canvas, grid1.words.size)
-
-        if (twoFit && grid2 != null) {
-            drawCrossword(canvas, grid1, 60f, PAGE_HEIGHT / 2f - 60f, config)
-            drawCrossword(canvas, grid2, PAGE_HEIGHT / 2f, PAGE_HEIGHT / 2f, config)
-        } else {
-            drawCrossword(canvas, grid1, 60f, PAGE_HEIGHT - 60f, config)
         }
     }
 
@@ -136,7 +89,7 @@ object CrosswordPdfDrawer {
         canvas.drawLine(PAGE_WIDTH - margin - nameW + 42f, 40f, PAGE_WIDTH - margin - 8f, 40f, linePaint)
     }
 
-    private fun drawCrossword(canvas: Canvas, grid: CrosswordGrid, topOffset: Float, availableHeight: Float, config: CrosswordConfig) {
+    private fun drawCrossword(canvas: Canvas, grid: CrosswordGrid, topOffset: Float, bottomLimit: Float, config: CrosswordConfig) {
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 26f; color = GREEN
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
@@ -157,13 +110,16 @@ object CrosswordPdfDrawer {
         val across = grid.words.count { it.isAcross }
         val down = grid.words.count { !it.isAcross }
         val cluesH = 30f + maxOf(across, down) * 18f
-        val gridStartY = titleY + 34f
-        val gridArea = availableHeight - (gridStartY - topOffset) - cluesH - 24f
+        val gridTop = titleY + 34f
+        val cluesTop = bottomLimit - cluesH
+        val gridArea = (cluesTop - gridTop - 16f).coerceAtLeast(40f)
         val cellSize = minOf(24f, gridArea / rows, (PAGE_WIDTH - 100f) / cols).coerceAtLeast(14f)
 
         val gridWidth = cols * cellSize
         val gridHeight = rows * cellSize
         val gridStartX = (PAGE_WIDTH - gridWidth) / 2f
+        // вертикальное центрирование сетки в области между заголовком и вопросами
+        val gridStartY = gridTop + (gridArea - gridHeight) / 2f
 
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val linePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1.2f; style = Paint.Style.STROKE }
@@ -181,7 +137,7 @@ object CrosswordPdfDrawer {
             canvas.drawText(word.num.toString(), cx + 2f, cy + 9f, numPaint)
         }
 
-        val clueStartY = gridStartY + gridHeight + 24f
+        val clueStartY = cluesTop
         val colLeftX = 40f
         val colRightX = PAGE_WIDTH / 2f + 20f
         val clueTitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = GREEN; typeface = Typeface.DEFAULT_BOLD }
@@ -213,15 +169,27 @@ object CrosswordPdfDrawer {
         }
     }
 
-    private fun drawAnswerGrid(canvas: Canvas, grid: CrosswordGrid, topOffset: Float, availableHeight: Float) {
+    private fun drawAnswerSheet(canvas: Canvas, grid: CrosswordGrid) {
+        val titlePaint = Paint().apply {
+            isAntiAlias = true; textSize = 26f; color = GREEN
+            typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("Ответ", PAGE_WIDTH / 2f, 60f, titlePaint)
+        val subPaint = Paint().apply {
+            isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
+        }
+        canvas.drawText("так выглядит заполненная сетка", PAGE_WIDTH / 2f, 78f, subPaint)
+
         val (cols, rows) = CrosswordData.measureGrid(grid)
         val minX = grid.cells.keys.minOfOrNull { it.first } ?: 0
         val minY = grid.cells.keys.minOfOrNull { it.second } ?: 0
-        val cellSize = minOf(24f, (availableHeight - 20f) / rows, (PAGE_WIDTH - 100f) / cols).coerceAtLeast(14f)
+        val cellSize = minOf(24f, (PAGE_HEIGHT - 110f) / rows, (PAGE_WIDTH - 100f) / cols).coerceAtLeast(14f)
 
         val gridWidth = cols * cellSize
+        val gridHeight = rows * cellSize
         val gridStartX = (PAGE_WIDTH - gridWidth) / 2f
-        val gridStartY = topOffset
+        val gridStartY = 95f + (PAGE_HEIGHT - 110f - gridHeight) / 2f
 
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val linePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1.2f; style = Paint.Style.STROKE }
