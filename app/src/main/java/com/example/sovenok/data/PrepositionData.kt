@@ -1,7 +1,5 @@
 package com.example.sovenok.data
 
-import kotlin.random.Random
-
 enum class PrepositionEnum(val ruName: String, val fileName: String) {
     NA("на", "na"),
     POD("под", "pod"),
@@ -59,7 +57,6 @@ object PrepositionData {
         "${prep.ruName} ${baseForm(scene.baseNom, prep)}"
 
     fun generateTasks(config: PrepositionConfig): List<PrepositionTask> {
-        val tasks = mutableListOf<PrepositionTask>()
         val prepositionsToUse = when (config.level) {
             PrepositionLevel.SIMPLE -> simplePrepositions
             PrepositionLevel.BASIC -> simplePrepositions + basicPrepositions
@@ -67,11 +64,18 @@ object PrepositionData {
         }
         val allScenes = ScenePair.values()
 
-        repeat(config.tasksCount) {
-            val prep = prepositionsToUse.random()
-            val scene = allScenes.random()
-            val correctAnswer = getAnswer(prep, scene)
+        val combos = mutableListOf<Pair<PrepositionEnum, ScenePair>>()
+        for (p in prepositionsToUse) for (s in allScenes) combos.add(Pair(p, s))
+        combos.shuffle()
 
+        val total = config.pagesCount * config.tasksCount
+        val result = mutableListOf<PrepositionTask>()
+        var comboIdx = 0
+        repeat(total) {
+            val (prep, scene) = if (comboIdx < combos.size) combos[comboIdx++]
+            else combos.random() 
+
+            val correctAnswer = getAnswer(prep, scene)
             val wrongOptions = mutableSetOf<String>()
             val wrongPreps = mutableSetOf<PrepositionEnum>()
             var guard = 0
@@ -85,19 +89,17 @@ object PrepositionData {
                     }
                 }
             }
-            val allOptions = (wrongOptions + correctAnswer).shuffled()
-
-            tasks.add(
+            result.add(
                 PrepositionTask(
                     preposition = prep,
                     scene = scene,
                     question = "Где ${scene.targetNom}?",
                     correctAnswer = correctAnswer,
-                    options = allOptions,
+                    options = (wrongOptions + correctAnswer).shuffled(),
                     wrongPrepositions = wrongPreps.toList()
                 )
             )
         }
-        return tasks
+        return result
     }
 }
