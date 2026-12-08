@@ -94,15 +94,21 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.difficulty == CrosswordDifficulty.EASY, onClick = { config = config.copy(difficulty = CrosswordDifficulty.EASY) })
-                                Text("Легко — от 4 слов (3–4 буквы)")
+                                Text("Легко — 4–7 слов (3–4 буквы)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.difficulty == CrosswordDifficulty.MEDIUM, onClick = { config = config.copy(difficulty = CrosswordDifficulty.MEDIUM) })
-                                Text("Средне — от 5 слов (до 5 букв)")
+                                Text("Средне — 5–8 слов (до 5 букв)")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.difficulty == CrosswordDifficulty.HARD, onClick = { config = config.copy(difficulty = CrosswordDifficulty.HARD) })
-                                Text("Сложно — 6–7 слов (плотная сетка)")
+                                Text("Сложно — 6–9 слов (любая длина)")
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = config.difficulty == CrosswordDifficulty.VERY_HARD, onClick = {
+                                    config = config.copy(difficulty = CrosswordDifficulty.VERY_HARD, perPage = 1)
+                                })
+                                Text("Очень сложно — до 12 слов, длинная сетка")
                             }
                         }
                     }
@@ -129,32 +135,42 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            item {
-                OutlinedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Кроссвордов на лист", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(1, 2).forEach { count ->
-                                FilterChip(
-                                    selected = config.perPage == count,
-                                    onClick = { config = config.copy(perPage = count) },
-                                    label = { Text("$count") }
+            if (config.difficulty != CrosswordDifficulty.VERY_HARD) {
+                item {
+                    OutlinedCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("Кроссвордов на лист", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(1, 2).forEach { count ->
+                                    FilterChip(
+                                        selected = config.perPage == count,
+                                        onClick = { config = config.copy(perPage = count) },
+                                        label = { Text("$count") }
+                                    )
+                                }
+                            }
+                            if (config.perPage == 2 && !CrosswordData.willFitTwo(config.difficulty)) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    "⚠ Сложная сетка занимает много места — на лист может влезть только один кроссворд.",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
-                        if (config.perPage == 2 && !CrosswordData.willFitTwo(config.difficulty)) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                "⚠ Сложная сетка занимает много места — на лист может влезть только один кроссворд. Второй будет нарисован, если хватит места.",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
                     }
+                }
+            } else {
+                item {
+                    Text(
+                        "Очень сложный кроссворд всегда один на лист — сетка занимает всю страницу.",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
                 }
             }
 
@@ -207,7 +223,7 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                     Text("Что это такое и в чём польза", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Генератор делает печатные листы с настоящей крестословицей: слова расположены по горизонтали и вертикали и пересекаются в общих клетках. Определения — это не текст, который ещё нужно прочитать, а картинки-эмодзи: яблоко, рыбка, лиса, гриб. Ребёнок узнаёт образ, вспоминает слово и вписывает его буква за буквой в пронумерованные клетки.",
+                        "Приложение делает печатные листы с настоящей крестословицей: слова расположены по горизонтали и вертикали и пересекаются в общих клетках. Определения — это не текст, который ещё нужно прочитать, а картинки-эмодзи: яблоко, рыбка, лиса, гриб. Ребёнок узнаёт образ, вспоминает слово и вписывает его буква за буквой в пронумерованные клетки.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -237,15 +253,16 @@ fun CrosswordGeneratorScreen(onBack: () -> Unit) {
                     Text("Как пользоваться приложением", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("1. Выберите сложность, при желании поставьте галочку «показать слова».", style = MaterialTheme.typography.bodySmall)
-                    Text("2. Выберите 1 или 2 кроссворда на лист (для сложной сетки два могут не влезть — приложение предупредит).", style = MaterialTheme.typography.bodySmall)
+                    Text("2. Выберите 1 или 2 кроссворда на лист (для сложной и очень сложной сетки два могут не влезть — приложение предупредит).", style = MaterialTheme.typography.bodySmall)
                     Text("3. Нажмите «Сохранить в PDF» — откроется документ для печати на формате A4.", style = MaterialTheme.typography.bodySmall)
                     Text("4. Кнопка ↻ даёт новый кроссворд с другим набором слов и другой раскладкой.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Режимы и сложность", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• Лёгкий — от четырёх коротких слов на 3–4 буквы, просторная сетка.", style = MaterialTheme.typography.bodySmall)
-                    Text("• Средний — от пяти слов до пяти букв, больше пересечений.", style = MaterialTheme.typography.bodySmall)
-                    Text("• Сложный — 6–7 слов в плотной сетке, как в настоящем кроссворде.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Лёгкий — 4–7 коротких слов на 3–4 буквы, просторная сетка.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Средний — 5–8 слов до пяти букв, больше пересечений.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Сложный — 6–9 слов любой длины в плотной сетке.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Очень сложный — до 12 слов, длинная сетка во весь лист, без ограничений.", style = MaterialTheme.typography.bodySmall)
                     Text("• Режим «показать слова» — рядом с каждой картинкой печатается и само слово, для самых маленьких.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Какой навык развивает", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
