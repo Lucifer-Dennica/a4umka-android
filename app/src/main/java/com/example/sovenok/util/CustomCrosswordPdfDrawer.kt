@@ -200,27 +200,34 @@ object CustomCrosswordPdfDrawer {
                 val clueTextPaint = Paint().apply { isAntiAlias = true; color = CLUE_TEXT; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
                 val availH = cellSize - arrowH - pad * 2f
                 val availW = cellSize - 4f
-                var tSize = (cellSize * 0.30f).coerceIn(7f, 10f)
-                var lines: List<String>? = null
-                var lineH = tSize * 1.12f
-                while (tSize >= 6.5f) {
-                    clueTextPaint.textSize = tSize
-                    lineH = tSize * 1.12f
-                    val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
-                    lines = wrapText(clue.question, clueTextPaint, availW, maxLines)
-                    if (lines != null) break
-                    tSize -= 0.5f
-                }
-                if (lines == null) {
-                    clueTextPaint.textSize = 6.5f
-                    lineH = 6.5f * 1.12f
-                    val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
-                    lines = wrapText(clue.question, clueTextPaint, availW, maxLines)
-                        ?: wrapText(clue.question, clueTextPaint, availW, maxLines + 1)!!.take(maxLines)
+
+                // безопасный перенос: пустой вопрос -> пустой список, никаких !!
+                val q = clue.question.trim()
+                var lines: List<String> = emptyList()
+                if (q.isNotEmpty()) {
+                    var tSize = (cellSize * 0.30f).coerceIn(7f, 10f)
+                    var lineH = tSize * 1.12f
+                    while (tSize >= 6.5f) {
+                        clueTextPaint.textSize = tSize
+                        lineH = tSize * 1.12f
+                        val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
+                        val candidate = wrapText(q, clueTextPaint, availW, maxLines)
+                        if (candidate != null) { lines = candidate; break }
+                        tSize -= 0.5f
+                    }
+                    if (lines.isEmpty()) {
+                        // не влезло ни при каком шрифте -> берём maxLines+1 и обрезаем сверху
+                        clueTextPaint.textSize = 6.5f
+                        lineH = 6.5f * 1.12f
+                        val maxLines = (availH / lineH).toInt().coerceAtLeast(1)
+                        val big = wrapText(q, clueTextPaint, availW, maxLines + 4)
+                        lines = (big ?: listOf(truncate(q, clueTextPaint, availW))).take(maxLines)
+                    }
                 }
 
+                val lineH = clueTextPaint.textSize * 1.12f
                 val blockH = lines.size * lineH
-                var ty = cy + pad + tSize  
+                var ty = cy + pad + clueTextPaint.textSize
                 for (l in lines) {
                     canvas.drawText(l, cx + cellSize / 2f, ty, clueTextPaint)
                     ty += lineH
