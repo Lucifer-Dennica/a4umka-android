@@ -166,7 +166,7 @@ object CustomCrosswordPdfDrawer {
         val cols = maxX - minX + 1
         val rows = maxY - minY + 1
 
-        val cellSize = minOf(if (isScan) 46f else 24f, 500f / rows, (PAGE_WIDTH - 80f) / cols).coerceAtLeast(22f)
+        val cellSize = minOf(44f, 500f / rows, (PAGE_WIDTH - 70f) / cols).coerceAtLeast(30f)
         val gridWidth = cols * cellSize
         val gridHeight = rows * cellSize
         val gridStartX = (PAGE_WIDTH - gridWidth) / 2f
@@ -176,9 +176,9 @@ object CustomCrosswordPdfDrawer {
         val borderPaint = Paint().apply { color = Color.GRAY; strokeWidth = 1.5f; style = Paint.Style.STROKE }
         val clueFillPaint = Paint().apply { color = CLUE_FILL; style = Paint.Style.FILL }
         val clueBorderPaint = Paint().apply { color = CLUE_BORDER; strokeWidth = 1.5f; style = Paint.Style.STROKE }
-        val letterPaint = Paint().apply { isAntiAlias = true; textSize = cellSize * 0.6f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val letterPaint = Paint().apply { isAntiAlias = true; textSize = cellSize * 0.52f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = NUM_COLOR; typeface = Typeface.DEFAULT_BOLD }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = (cellSize * 0.24f).coerceIn(7f, 10f); color = ARROW_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = (cellSize * 0.20f).coerceIn(8f, 11f); color = ARROW_COLOR; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
 
         for ((pos, char) in grid.cells) {
             val cx = gridStartX + (pos.first - minX) * cellSize
@@ -198,7 +198,7 @@ object CustomCrosswordPdfDrawer {
                 canvas.drawRect(cx, cy, cx + cellSize, cy + cellSize, clueBorderPaint)
 
                 val clueTextPaint = Paint().apply { isAntiAlias = true; color = CLUE_TEXT; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
-                val availH = cellSize - arrowH - pad * 2f
+                val availH = cellSize - pad * 2f - arrowH * 0.5f
                 val availW = cellSize - 4f
 
                 val q = clue.question.trim()
@@ -234,7 +234,7 @@ object CustomCrosswordPdfDrawer {
                     canvas.drawText(l, cx + cellSize / 2f, ty, clueTextPaint)
                     ty += lineH
                 }
-                canvas.drawText(if (clue.across) "→" else "↓", cx + cellSize / 2f, cy + cellSize - pad - 1f, arrowPaint)
+                canvas.drawText(if (clue.across) "→" else "↓", cx + cellSize - 6f, cy + cellSize - 3f, arrowPaint)
             }
 
             for (w in noClue) {
