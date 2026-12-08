@@ -51,7 +51,7 @@ object CrosswordData {
         CrosswordWord("АВТОМОБИЛЬ", "🚗"), CrosswordWord("ТЕЛЕВИЗОР", "📺"),
         CrosswordWord("КОМПЬЮТЕР", "💻"), CrosswordWord("ПУТЕШЕСТВИЕ", "🌍"),
         CrosswordWord("ГИПОПОТАМ", "🦛"), CrosswordWord("ОБЕЗЬЯНА", "🐵"),
-        CrosswordWord("ЕХИДНА", "🦔"), CrosswordWord("ОРАНГУТАН", "🦧"),
+        CrosswordWord("ЕХИДНА", "🦔"), CrosswordWord("БАКЛАЖАН", "🍆"),
         CrosswordWord("ПАВЛИН", "🦚"), CrosswordWord("КРОКОДИЛ", "🐊")
     )
 
