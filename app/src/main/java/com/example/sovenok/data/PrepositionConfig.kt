@@ -7,5 +7,6 @@ data class PrepositionConfig(
     val taskType: PrepositionTaskType = PrepositionTaskType.FIND_WORD,
     val level: PrepositionLevel = PrepositionLevel.BASIC,
     val tasksCount: Int = 6,
+    val pagesCount: Int = 1,
     val showAnswers: Boolean = true
 )
