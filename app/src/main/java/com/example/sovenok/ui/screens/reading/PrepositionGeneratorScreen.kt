@@ -142,24 +142,30 @@ fun PrepositionGeneratorScreen(
                 }
             }
 
-            // БЛОК: Заданий на листе
+            // БЛОК: Сколько листов
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Заданий на листе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text("Сколько листов", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(4, 6, 9).forEach { count ->
+                            listOf(1, 2, 3, 4, 5, 6).forEach { count ->
                                 FilterChip(
-                                    selected = config.tasksCount == count,
-                                    onClick = { config = config.copy(tasksCount = count) },
+                                    selected = config.pagesCount == count,
+                                    onClick = { config = config.copy(pagesCount = count) },
                                     label = { Text("$count") }
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Заданий всего: ${config.pagesCount * config.tasksCount} · на листе ответов вмещается ~40, поэтому листов с ответами: ${((config.pagesCount * config.tasksCount + 39) / 40)}",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                     }
                 }
             }
