@@ -14,7 +14,7 @@ import com.example.sovenok.data.*
 object PrepositionPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
-    private const val ANSWERS_PER_PAGE = 40
+    private const val ANSWERS_PER_PAGE = 56
 
     private val bitmapCache = mutableMapOf<String, Bitmap?>()
     fun clearCache() { bitmapCache.clear() }
