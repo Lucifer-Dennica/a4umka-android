@@ -142,6 +142,28 @@ fun PrepositionGeneratorScreen(
                 }
             }
 
+            // БЛОК: Заданий на листе
+            item {
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text("Заданий на листе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(4, 6, 9).forEach { count ->
+                                FilterChip(
+                                    selected = config.tasksCount == count,
+                                    onClick = { config = config.copy(tasksCount = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // БЛОК: Сколько листов
             item {
                 OutlinedCard(
