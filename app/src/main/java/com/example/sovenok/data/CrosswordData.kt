@@ -20,8 +20,7 @@ object CrosswordData {
         CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("ЛОПА", "🥄"),
         CrosswordWord("МУХА", "🪰"), CrosswordWord("ПЕРО", "🪶"), CrosswordWord("ВЕЕР", "🪭"),
         CrosswordWord("ОКНО", "🪟"), CrosswordWord("ИГЛА", "🪡"), CrosswordWord("ЛЫЖИ", "🎿"),
-        CrosswordWord("СТУЛ", "🪑"), CrosswordWord("ЗУБ", "🦷")
-         
+        CrosswordWord("СТУЛ", "🪑"), CrosswordWord("ЗУБ", "🦷")         
     ).filter { it.word.length in 3..4 }
 
     private val mediumWords = listOf(
@@ -34,7 +33,11 @@ object CrosswordData {
         CrosswordWord("СЛИВА", "🍑"), CrosswordWord("ВИШНЯ", "🍒"), CrosswordWord("ТОМАТ", "🍅"),
         CrosswordWord("САЛАТ", "🥗"), CrosswordWord("РЕПКА", "🥕"), CrosswordWord("ТЫКВА", "🎃"),
         CrosswordWord("ЛАМПА", "💡"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("СЛОН", "🐘"),
-        CrosswordWord("ПЁС", "🐶"), CrosswordWord("КОТ", "🐱"), CrosswordWord("ДОМ", "🏠")
+        CrosswordWord("ПЁС", "🐶"), CrosswordWord("КОТ", "🐱"), CrosswordWord("ДОМ", "🏠"),
+        CrosswordWord("ПЕРЕЦ", "🫑"), CrosswordWord("БАНКА", "🫙"), CrosswordWord("ГУСЬ", "🪿"),
+        CrosswordWord("ГОРОХ", "🫛"), CrosswordWord("ЛОТОС", "🪷"), CrosswordWord("ЦВЕТОК", "🪴"), 
+        CrosswordWord("КРЫЛО", "🪽"), CrosswordWord("МЕДУЗА", "🪼")
+        
     ).filter { it.word.length <= 5 }
 
     private val hardWords = listOf(
@@ -47,7 +50,14 @@ object CrosswordData {
         CrosswordWord("КАРТОШКА", "🥔"), CrosswordWord("АВОКАДО", "🥑"), CrosswordWord("МАНДАРИН", "🍊"),
         CrosswordWord("ВИНОГРАД", "🍇"), CrosswordWord("КРОКОДИЛ", "🐊"), CrosswordWord("ДЕЛЬФИН", "🐬"),
         CrosswordWord("БАБОЧКА", "🦋"), CrosswordWord("СТРЕКОЗА", "🦗"), CrosswordWord("СЛОНЁНОК", "🐘"),
-        CrosswordWord("ЖИРАФ", "🦒"), CrosswordWord("ПИНГВИН", "🐧"), CrosswordWord("КЕНГУРУ", "🦘")
+        CrosswordWord("ЖИРАФ", "🦒"), CrosswordWord("ПИНГВИН", "🐧"), CrosswordWord("КЕНГУРУ", "🦘"),
+        CrosswordWord("СМОРОДИНА", "🫐"), CrosswordWord("БАТАРЕЯ", "🪫"), CrosswordWord("ШИМПАНЗЕ", "🐒"),
+        CrosswordWord("РАСЧЕСКА", "🪮"), CrosswordWord("ЧЕРВЯК", "🪱"), CrosswordWord("ХОМЯК", "🐹"),
+        CrosswordWord("ТАРКАН", "🪳"), CrosswordWord("БРЕВНО", "🪵"), CrosswordWord("ЗЕБРА", "🦓"),
+        CrosswordWord("ГНЕЗДО", "🪹"), CrosswordWord("ОЛИВКА", "🫒"), CrosswordWord("ДРАКОН", "🐉"),
+        CrosswordWord("ЛЕПЁШКА", "🫓"), CrosswordWord("ЧАЙНИК", "🫖"), CrosswordWord("КИВИ", "🥝"),
+        CrosswordWord("ФАСОЛЬ", "🫘"), CrosswordWord("ИМБИРЬ", "🫚"), CrosswordWord("НОСОРОГ", "🦏"),
+        CrosswordWord("ЯГУАР", "🐆"), CrosswordWord("ЛАМА", "🦙")
     )
 
     private val veryHardWords = hardWords + listOf(
@@ -56,6 +66,7 @@ object CrosswordData {
         CrosswordWord("КОМПЬЮТЕР", "💻"), CrosswordWord("ПУТЕШЕСТВИЕ", "🌍"),
         CrosswordWord("ГИПОПОТАМ", "🦛"), CrosswordWord("ОБЕЗЬЯНА", "🐵"),
         CrosswordWord("ЕХИДНА", "🦔"), CrosswordWord("БАКЛАЖАН", "🍆"),
+        CrosswordWord("ОРАНГУТАН", "🦧"), CrosswordWord("КРОТ", "🦫"),
         CrosswordWord("ПАВЛИН", "🦚"), CrosswordWord("КРОКОДИЛ", "🐊")
     )
 
