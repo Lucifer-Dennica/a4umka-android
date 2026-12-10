@@ -25,7 +25,7 @@ object SoundAutomationData {
             Pair("АР", 1), Pair("ОР", 1), Pair("УР", 1), Pair("ЫР", 1),
             Pair("АРА", 1), Pair("ОРО", 1), Pair("УРУ", 1), Pair("ЫРЫ", 1),
             Pair("ТРА", 1), Pair("КРО", 1), Pair("БРУ", 1), Pair("ВРЫ", 1),
-            Pair("А РО РУ", 0), Pair("О РУ РЫ", 0) // Убрали дефисы, поставили пробелы
+            Pair("А РО РУ", 0), Pair("О РУ РЫ", 0) 
         ),
         wordsStart = listOf(
             AutoWord("РАК", "🦞", 0, 0), AutoWord("РУЧКА", "🖊️", 0, 0), AutoWord("РУКА", "✋", 0, 0), AutoWord("РАКУШКА", "🐚", 0, 0)
