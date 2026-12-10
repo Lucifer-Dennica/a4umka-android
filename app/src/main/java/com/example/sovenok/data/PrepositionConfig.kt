@@ -1,6 +1,6 @@
 package com.example.sovenok.data
 
-enum class PrepositionTaskType { FIND_WORD, FIND_PICTURE, DRAW_SELF }
+enum class PrepositionTaskType { FIND_WORD, FIND_PICTURE, DRAW_SELF, CONNECT }
 enum class PrepositionLevel { SIMPLE, BASIC, ALL }
 
 data class PrepositionConfig(
