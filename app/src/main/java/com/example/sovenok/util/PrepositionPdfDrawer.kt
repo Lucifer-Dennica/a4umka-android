@@ -267,19 +267,29 @@ object PrepositionPdfDrawer {
                     }
                 }
                 PrepositionTaskType.DRAW_SELF -> {
-                    val headPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-                    canvas.drawText("Нарисуй ${task.scene.targetName} ${task.correctAnswer}", cx, top + 30f, headPaint)
+                    val headPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
+                    val headText = "Нарисуй ${task.scene.targetName} ${task.correctAnswer}"
+                    val headX = left + 38f
+                    val headMaxW = right - 10f - headX
+                    val lastBaseline = drawHeadingLeft(canvas, headText, headX, top + 25f, headPaint, headMaxW)
 
-                    val zoneTop = top + 42f
+                    val zoneTop = (lastBaseline + 14f).coerceAtLeast(top + 42f)
                     val zoneBottom = bottom - 8f
                     val zoneRect = RectF(left + 10f, zoneTop, right - 10f, zoneBottom)
                     val dashPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 5f), 0f) }
                     canvas.drawRoundRect(zoneRect, 8f, 8f, dashPaint)
 
-                    val imgH = zoneBottom - zoneTop - 16f
+                    val zoneH = zoneBottom - zoneTop
                     val imgW = (right - left) - 30f
-                    val maxImg = minOf(imgW, imgH).coerceAtLeast(40f)
-                    drawBaseImage(canvas, context, task.scene.baseFile, cx, (zoneTop + zoneBottom) / 2f, maxImg, maxImg)
+                    val baseMaxH: Float
+                    val imgCy: Float
+                    when (task.preposition) {
+                        PrepositionEnum.POD -> { baseMaxH = zoneH * 0.55f; imgCy = zoneTop + baseMaxH / 2f + 4f }
+                        PrepositionEnum.NAD, PrepositionEnum.NA -> { baseMaxH = zoneH * 0.55f; imgCy = zoneBottom - baseMaxH / 2f - 4f }
+                        else -> { baseMaxH = zoneH - 16f; imgCy = (zoneTop + zoneBottom) / 2f }
+                    }
+                    val maxImg = minOf(imgW, baseMaxH).coerceAtLeast(40f)
+                    drawBaseImage(canvas, context, task.scene.baseFile, cx, imgCy, maxImg, maxImg)
                 }
             }
         }
