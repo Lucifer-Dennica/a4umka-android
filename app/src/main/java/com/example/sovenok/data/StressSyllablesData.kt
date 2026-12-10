@@ -2,13 +2,6 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-data class StressWord(
-    val word: String,
-    val emoji: String,
-    val syllables: List<String>,
-    val stressIndex: Int
-)
-
 object StressSyllablesData {
 
     val allWords = listOf(
