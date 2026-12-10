@@ -54,7 +54,7 @@ object StressSyllablesData {
         StressWord("ПЕРЕЦ", "🫑", listOf("ПЕ", "РЕЦ"), 0),
         StressWord("ЧЕСНОК", "🧄", listOf("ЧЕС", "НОК"), 0),
         StressWord("КАШТАН", "🌰", listOf("КАШ", "ТАН"), 1),
-        StressWord("ФАСОЛЬ", "🫘", listOf("ФА", "СОЛЬ"), 1),
+        StressWord("ОРЕХИ", "🥜", listOf("О", "РЕ", "ХИ"), 1),
         StressWord("АВОКАДО", "🥑", listOf("А", "ВО", "КА", "ДО"), 2),
         StressWord("ЧЕРНИКА", "🫐", listOf("ЧЕР", "НИ", "КА"), 1),
         StressWord("КАМЕНЬ", "🪨", listOf("КА", "МЕНЬ"), 0),
