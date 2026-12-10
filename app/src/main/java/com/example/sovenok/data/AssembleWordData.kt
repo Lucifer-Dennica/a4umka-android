@@ -70,13 +70,13 @@ object AssembleWordData {
         WordItem("пирамида", listOf("пи", "ра", "ми", "да"), "🔺", AssembleDifficulty.SUPER_HARD),
         WordItem("велосипед", listOf("ве", "ло", "си", "пед"), "🚲", AssembleDifficulty.SUPER_HARD),
         WordItem("мотоцикл", listOf("мо", "то", "цикл"), "🏍️", AssembleDifficulty.SUPER_HARD),
-        WordItem("самолет", listOf("са", "мо", "лет"), "✈️", AssembleDifficulty.SUPER_HARD)
+        WordItem("самолет", listOf("са", "мо", "лет"), "✈️", AssembleDifficulty.SUPER_HARD),
         WordItem("динозавр", listOf("ди", "но", "завр"), "🦕", AssembleDifficulty.SUPER_HARD),
         WordItem("крокодил", listOf("кро", "ко", "дил"), "🐊", AssembleDifficulty.SUPER_HARD),
         WordItem("бегемот", listOf("бе", "ге", "мот"), "🦛", AssembleDifficulty.SUPER_HARD),
         WordItem("носорог", listOf("но", "со", "рог"), "🦏", AssembleDifficulty.SUPER_HARD),
         WordItem("верблюд", listOf("вер", "блюд"), "🐪", AssembleDifficulty.SUPER_HARD),
-        WordItem("обезьяна", listOf("о", "безь", "я", "на"), "🐵", AssembleDifficulty.SUPER_HARD),
+        WordItem("обезьяна", listOf("о", "безь", "я", "на"), "🐵", AssembleDifficulty.SUPER_HARD)
     )
 
     private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'и')
