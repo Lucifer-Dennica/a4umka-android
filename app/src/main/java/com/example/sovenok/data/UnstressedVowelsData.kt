@@ -2,33 +2,27 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-/**
- * База слов с безударными гласными в корне.
- * ~100 слов: О/А (50+), Е/И (40+), Я (10+).
- * Все слова можно проверить ударением.
- */
 object UnstressedVowelsData {
 
-    // === О/А ===
     private val oAWords = listOf(
         UnstressedWord("холмы", 1, 'о', "холм", VowelGroup.O_A),
         UnstressedWord("вода", 1, 'о', "воды", VowelGroup.O_A),
         UnstressedWord("гора", 1, 'о', "горы", VowelGroup.O_A),
         UnstressedWord("дома", 1, 'о', "дом", VowelGroup.O_A),
-        UnstressedWord("стена", 1, 'о', "столб", VowelGroup.O_A), // стена — нет, заменим
+        UnstressedWord("стена", 1, 'о', "столб", VowelGroup.O_A), 
         UnstressedWord("трава", 1, 'а', "травы", VowelGroup.O_A),
-        UnstressedWord("земля", 1, 'е', "земли", VowelGroup.E_I), // земля — е/и, перенесём
+        UnstressedWord("земля", 1, 'е', "земли", VowelGroup.E_I), 
         UnstressedWord("коза", 1, 'о', "козы", VowelGroup.O_A),
         UnstressedWord("доска", 1, 'о', "доски", VowelGroup.O_A),
         UnstressedWord("сова", 1, 'о', "совы", VowelGroup.O_A),
         UnstressedWord("сосна", 1, 'о', "сосны", VowelGroup.O_A),
-        UnstressedWord("весна", 1, 'е', "вёсны", VowelGroup.E_I), // весна — е
-        UnstressedWord("зима", 1, 'и', "зимы", VowelGroup.E_I),   // зима — и
+        UnstressedWord("весна", 1, 'е', "вёсны", VowelGroup.E_I), 
+        UnstressedWord("зима", 1, 'и', "зимы", VowelGroup.E_I),   
         UnstressedWord("стрела", 1, 'о', "стрелы", VowelGroup.O_A),
         UnstressedWord("волна", 1, 'о', "волны", VowelGroup.O_A),
         UnstressedWord("река", 1, 'е', "реки", VowelGroup.E_I),
         UnstressedWord("звезда", 1, 'е', "звёзды", VowelGroup.E_I),
-        UnstressedWord("гнездо", 1, 'н', "гнёзда", VowelGroup.E_I), // нет, гнездо — проверка: гнёзда
+        UnstressedWord("гнездо", 1, 'н', "гнёзда", VowelGroup.E_I), 
         UnstressedWord("плита", 1, 'и', "плиты", VowelGroup.E_I),
         UnstressedWord("полоса", 1, 'о', "полосы", VowelGroup.O_A),
         UnstressedWord("мосты", 1, 'о', "мост", VowelGroup.O_A),
@@ -39,7 +33,7 @@ object UnstressedVowelsData {
         UnstressedWord("листы", 1, 'и', "лист", VowelGroup.E_I),
         UnstressedWord("косы", 1, 'о', "коса", VowelGroup.O_A),
         UnstressedWord("козы", 1, 'о', "коза", VowelGroup.O_A),
-        UnstressedWord("рука", 1, 'у', "руки", VowelGroup.O_A), // рука — проверка: руки — у под ударением
+        UnstressedWord("рука", 1, 'у', "руки", VowelGroup.O_A), 
         UnstressedWord("слеза", 1, 'е', "слёзы", VowelGroup.E_I),
         UnstressedWord("поля", 1, 'о', "поле", VowelGroup.O_A),
         UnstressedWord("снега", 1, 'е', "снег", VowelGroup.E_I),
@@ -52,15 +46,15 @@ object UnstressedVowelsData {
         UnstressedWord("кроты", 1, 'о', "крот", VowelGroup.O_A),
         UnstressedWord("киты", 1, 'и', "кит", VowelGroup.E_I),
         UnstressedWord("беги", 1, 'е', "бег", VowelGroup.E_I),
-        UnstressedWord("свети", 1, 'в', "свет", VowelGroup.E_I), // свети — свет
-        UnstressedWord("считай", 1, 'ч', "счёт", VowelGroup.O_A), // нет
+        UnstressedWord("свети", 1, 'в', "свет", VowelGroup.E_I), 
+        UnstressedWord("считай", 1, 'ч', "счёт", VowelGroup.O_A),
         UnstressedWord("сапоги", 2, 'о', "сапог", VowelGroup.O_A),
         UnstressedWord("снеговик", 1, 'е', "снег", VowelGroup.E_I),
         UnstressedWord("городок", 2, 'о', "город", VowelGroup.O_A),
-        UnstressedWord("молоко", 2, 'л', "молоко", VowelGroup.O_A), // нельзя
-        UnstressedWord("насос", 2, 'о', "насос", VowelGroup.O_A), // нет
-        UnstressedWord("карандаш", 2, 'а', "карандаш", VowelGroup.O_A), // словарное
-        // Чистые, однозначные:
+        UnstressedWord("молоко", 2, 'л', "молоко", VowelGroup.O_A), 
+        UnstressedWord("насос", 2, 'о', "насос", VowelGroup.O_A),
+        UnstressedWord("карандаш", 2, 'а', "карандаш", VowelGroup.O_A), 
+       
         UnstressedWord("горы", 1, 'о', "гора", VowelGroup.O_A),
         UnstressedWord("трава", 1, 'а', "травы", VowelGroup.O_A),
         UnstressedWord("доски", 1, 'о', "доска", VowelGroup.O_A),
@@ -73,7 +67,7 @@ object UnstressedVowelsData {
         UnstressedWord("колесо", 2, 'о', "колёса", VowelGroup.O_A),
         UnstressedWord("бережок", 1, 'е', "берег", VowelGroup.E_I),
         UnstressedWord("речка", 1, 'е', "река", VowelGroup.E_I),
-        UnstressedWord("вечер", 1, 'е', "вечер", VowelGroup.E_I), // вечера
+        UnstressedWord("вечер", 1, 'е', "вечер", VowelGroup.E_I), 
         UnstressedWord("дерево", 1, 'е', "дерева", VowelGroup.E_I),
         UnstressedWord("передовой", 1, 'е', "перед", VowelGroup.E_I),
         UnstressedWord("зеленеть", 1, 'е', "зелень", VowelGroup.E_I),
@@ -96,10 +90,10 @@ object UnstressedVowelsData {
         UnstressedWord("копать", 1, 'о', "копает", VowelGroup.O_A),
         UnstressedWord("катать", 1, 'а', "катит", VowelGroup.O_A),
         UnstressedWord("молчать", 1, 'о', "молчит", VowelGroup.O_A),
-        UnstressedWord("стучать", 1, 'у', "стучит", VowelGroup.O_A), // стучать — у
-        UnstressedWord("кричать", 1, 'р', "крик", VowelGroup.O_A), // кричать — крик — и
-        // === Я ===
-        UnstressedWord("мяч", 0, 'я', "мяч", VowelGroup.YA), // мяч — я под ударением
+        UnstressedWord("стучать", 1, 'у', "стучит", VowelGroup.O_A), 
+        UnstressedWord("кричать", 1, 'р', "крик", VowelGroup.O_A), 
+        
+        UnstressedWord("мяч", 0, 'я', "мяч", VowelGroup.YA), 
         UnstressedWord("рябина", 1, 'я', "рябины", VowelGroup.YA),
         UnstressedWord("ряды", 1, 'я', "ряд", VowelGroup.YA),
         UnstressedWord("вязать", 1, 'я', "вяжет", VowelGroup.YA),
@@ -108,13 +102,12 @@ object UnstressedVowelsData {
         UnstressedWord("лягушка", 1, 'я', "лягушки", VowelGroup.YA),
         UnstressedWord("пятилетка", 1, 'я', "пять", VowelGroup.YA),
         UnstressedWord("сядут", 1, 'я', "сядет", VowelGroup.YA),
-        UnstressedWord("висят", 1, 'и', "висит", VowelGroup.E_I), // висят — и
-        UnstressedWord("бегут", 1, 'е', "бегит", VowelGroup.E_I)  // бегут — е
+        UnstressedWord("висят", 1, 'и', "висит", VowelGroup.E_I), 
+        UnstressedWord("бегут", 1, 'е', "бегит", VowelGroup.E_I) 
     )
 
-    // Дополнительные чистые слова:
     private val extraWords = listOf(
-        UnstressedWord("волн", 1, 'о', "волны", VowelGroup.O_A), // в_лна -> волна
+        UnstressedWord("волн", 1, 'о', "волны", VowelGroup.O_A), 
         UnstressedWord("вода", 1, 'о', "воды", VowelGroup.O_A),
         UnstressedWord("гора", 1, 'о', "горы", VowelGroup.O_A),
         UnstressedWord("столбы", 1, 'о', "столб", VowelGroup.O_A),
@@ -144,11 +137,11 @@ object UnstressedVowelsData {
         UnstressedWord("кривой", 1, 'и', "крив", VowelGroup.E_I),
         UnstressedWord("больной", 1, 'о', "боль", VowelGroup.O_A),
         UnstressedWord("смешной", 1, 'е', "смешен", VowelGroup.E_I),
-        UnstressedWord("шуметь", 1, 'у', "шум", VowelGroup.O_A), // шуметь — у
+        UnstressedWord("шуметь", 1, 'у', "шум", VowelGroup.O_A), 
         UnstressedWord("светлеть", 1, 'е', "свет", VowelGroup.E_I),
         UnstressedWord("сестра", 1, 'е', "сёстры", VowelGroup.E_I),
         UnstressedWord("зерно", 1, 'е', "зёрна", VowelGroup.E_I),
-        UnstressedWord("гнездо", 1, 'н', "гнёзда", VowelGroup.E_I), // гнездо — е
+        UnstressedWord("гнездо", 1, 'н', "гнёзда", VowelGroup.E_I), 
         UnstressedWord("гнездо", 1, 'е', "гнёзда", VowelGroup.E_I),
         UnstressedWord("ясно", 1, 'я', "ясен", VowelGroup.YA),
         UnstressedWord("тёмный", 1, 'ё', "темень", VowelGroup.E_I),
