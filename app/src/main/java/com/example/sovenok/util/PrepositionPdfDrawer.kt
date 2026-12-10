@@ -28,6 +28,9 @@ object PrepositionPdfDrawer {
         else -> ANSWERS_PER_PAGE_DEFAULT
     }
 
+    private fun lineOrder(n: Int, pageNum: Int): List<Int> =
+        (0 until n).shuffled(Random(pageNum * 7919L + n * 131L + 17L))
+
     fun generatePreview(config: PrepositionConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val tasks = PrepositionData.generateTasks(config)
@@ -94,10 +97,6 @@ object PrepositionPdfDrawer {
         val idx = shuffledChoices(task, num).indexOf(task.preposition)
         return 'А' + idx
     }
-
-    /** Перемешанный порядок строчек для листа CONNECT (детерминирован по номеру листа). */
-    private fun lineOrder(n: Int, pageNum: Int): List<Int> =
-        (0 until n).shuffled(Random(pageNum * 7919L + n * 131L + 17L))
 
     private fun drawMainPage(
         canvas: Canvas, config: PrepositionConfig, tasks: List<PrepositionTask>,
@@ -188,7 +187,10 @@ object PrepositionPdfDrawer {
         val tableTop = 178f
         val availableHeight = PAGE_HEIGHT - tableTop - 60f
         val cellWidth = (PAGE_WIDTH - margin * 2) / cols
-        val cellHeight = availableHeight / rows
+        val rawCellHeight = availableHeight / rows
+        val cellHeight = if (isConnect) minOf(rawCellHeight, 130f) else rawCellHeight
+        val gridTotalH = rows * cellHeight
+        val gridOffsetY = if (isConnect) (availableHeight - gridTotalH) / 2f else 0f
         val isSmall = cols == 3
 
         val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
@@ -199,32 +201,35 @@ object PrepositionPdfDrawer {
 
         if (isConnect) {
             val order = lineOrder(tasks.size, pageNum)
+            val halfW = (PAGE_WIDTH - margin * 2 - 16f) / 2f
             for (i in tasks.indices) {
-                val left = margin + 5f
-                val right = margin + cellWidth - 5f
-                val top = tableTop + i * cellHeight + 5f
-                val bottom = top + cellHeight - 10f
+                val row = i / 2
+                val col = i % 2
+                val top = tableTop + gridOffsetY + row * cellHeight + 4f
+                val bottom = top + cellHeight - 8f
                 val cy = (top + bottom) / 2f
 
-                // левая карточка: картинка + номер + точка справа
-                canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBgPaint)
-                canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBorderPaint)
-                canvas.drawCircle(left + 20f, top + 20f, 12f, numCirclePaint)
-                canvas.drawText("${globalStart + i + 1}", left + 20f, top + 25f, numPaint)
-                val imgCy = (top + 30f + bottom) / 2f
-                val maxImg = minOf((right - left) - 30f, bottom - top - 40f).coerceAtLeast(30f)
-                drawAssetImage(canvas, context, tasks[i].scene.folderName, tasks[i].preposition.fileName, left + (right - left) / 2f, imgCy, maxImg, maxImg)
-                canvas.drawCircle(right - 14f, top + 18f, 5f, dotPaint)
-
-                // правая карточка: точка слева + строчка
-                val rLeft = margin + cellWidth + 5f
-                val rRight = PAGE_WIDTH - margin - 5f
-                canvas.drawRoundRect(RectF(rLeft, top, rRight, bottom), 10f, 10f, cardBgPaint)
-                canvas.drawRoundRect(RectF(rLeft, top, rRight, bottom), 10f, 10f, cardBorderPaint)
-                canvas.drawCircle(rLeft + 14f, top + 18f, 5f, dotPaint)
-                val txt = tasks[order[i]].correctAnswer.replaceFirstChar { it.uppercase() }
-                val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
-                canvas.drawText(txt, rLeft + 34f, cy + 5f, textPaint)
+                if (col == 0) {
+                    val left = margin + 5f
+                    val right = left + halfW
+                    canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBgPaint)
+                    canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBorderPaint)
+                    canvas.drawCircle(left + 20f, top + 20f, 12f, numCirclePaint)
+                    canvas.drawText("${globalStart + i + 1}", left + 20f, top + 25f, numPaint)
+                    val imgCy = (top + 34f + bottom) / 2f
+                    val maxImg = minOf(halfW - 30f, bottom - top - 44f).coerceAtLeast(30f)
+                    drawAssetImage(canvas, context, tasks[i].scene.folderName, tasks[i].preposition.fileName, left + halfW / 2f, imgCy, maxImg, maxImg)
+                    canvas.drawCircle(right - 14f, cy, 6f, dotPaint)
+                } else {
+                    val rLeft = margin + halfW + 16f
+                    val rRight = PAGE_WIDTH - margin - 5f
+                    canvas.drawRoundRect(RectF(rLeft, top, rRight, bottom), 10f, 10f, cardBgPaint)
+                    canvas.drawRoundRect(RectF(rLeft, top, rRight, bottom), 10f, 10f, cardBorderPaint)
+                    canvas.drawCircle(rLeft + 14f, cy, 6f, dotPaint)
+                    val txt = tasks[order[i]].correctAnswer.replaceFirstChar { it.uppercase() }
+                    val textPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.LEFT }
+                    canvas.drawText(txt, rLeft + 36f, cy + 6f, textPaint)
+                }
             }
             val footerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
             canvas.drawText("лист $pageNum", PAGE_WIDTH / 2f, PAGE_HEIGHT - 20f, footerPaint)
@@ -469,7 +474,7 @@ object PrepositionPdfDrawer {
             val startY = 140f
             val cellW = (PAGE_WIDTH - 80f) / cols
             val fullH = (PAGE_HEIGHT - startY - 40f) / rows
-            val cellH = minOf(130f, fullH) // при малом количестве — компактно вверху, без растяжки
+            val cellH = minOf(130f, fullH)
             for ((k, task) in tasks.withIndex()) {
                 val globalNum = startIdx + k + 1
                 val col = k % cols
@@ -487,16 +492,24 @@ object PrepositionPdfDrawer {
             val rowH = 26f
             val startY = 150f
             val perCol = (tasks.size + 1) / 2
+            val tc = config.tasksCount
             for ((k, _) in tasks.withIndex()) {
                 val globalNum = startIdx + k + 1
+                val taskPage = globalNum / tc 
+                val posInPage = (globalNum - 1) % tc 
+                val tasksOnThisPage = if (taskPage == (config.pagesCount * config.tasksCount - 1) / tc) {
+                    val totalTasks = config.pagesCount * config.tasksCount
+                    val remaining = totalTasks - taskPage * tc
+                    minOf(tc, remaining)
+                } else tc
+                val order = lineOrder(tasksOnThisPage, taskPage + 1)
+                val picInPage = if (posInPage < order.size) order[posInPage] + 1 else posInPage + 1
+
                 val col = if (k < perCol) 0 else 1
                 val rowInCol = if (k < perCol) k else k - perCol
                 val x = 40f + col * colW
                 val y = startY + rowInCol * rowH
-                val order = lineOrder(tasks.size, 1) // порядок строчек на листе = перемешанный
-                // строчка (k+1) на листе соответствует картинке order[k]+1
-                val picNum = if (k < order.size) order[k] + 1 else k + 1
-                canvas.drawText("строчка $globalNum → картинка $picNum", x, y, ansPaint)
+                canvas.drawText("строчка $globalNum → картинка $picInPage", x, y, ansPaint)
             }
         } else {
             val ansPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
