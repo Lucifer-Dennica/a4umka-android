@@ -12,12 +12,12 @@ enum class PrepositionEnum(val ruName: String, val fileName: String) {
     SPRAVA("справа от", "sprava")
 }
 
-enum class ScenePair(val folderName: String, val targetName: String, val baseName: String, val targetNom: String, val baseNom: String) {
-    MOUSE_BASKET("mouse_basket", "мышка", "корзина", "мышка", "корзина"),
-    CAT_SHELF("cat_shelf", "кот", "полка", "кот", "полка"),
-    APPLE_TABLE("apple_table", "яблоко", "стол", "яблоко", "стол"),
-    BIRD_TREE("bird_tree", "птичка", "дерево", "птичка", "дерево"),
-    TOYS_BOX("toys_box", "игрушки", "коробка", "игрушки", "коробка")
+enum class ScenePair(val folderName: String, val targetName: String, val baseName: String, val targetNom: String, val baseNom: String, val baseFile: String) {
+    MOUSE_BASKET("mouse_basket", "мышка", "корзина", "мышка", "корзина", "korzina"),
+    CAT_SHELF("cat_shelf", "кот", "полка", "кот", "полка", "polka"),
+    APPLE_TABLE("apple_table", "яблоко", "стол", "яблоко", "стол", "stol"),
+    BIRD_TREE("bird_tree", "птичка", "дерево", "птичка", "дерево", "derevo"),
+    TOYS_BOX("toys_box", "игрушки", "коробка", "игрушки", "коробка", "korobka")
 }
 
 data class PrepositionTask(
