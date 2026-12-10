@@ -28,6 +28,49 @@ object FillwordKidsData {
         KidsWord("ЛЕТО", "☀️"), KidsWord("ЗИМА", "❄️"), KidsWord("ДОЖДЬ", "🌧️"),
         KidsWord("СНЕГ", "🌨️"), KidsWord("ВЕТЕР", "💨"), KidsWord("ГРОМ", "🌩️"),
         KidsWord("ЛЕД", "🧊"), KidsWord("ПАР", "💨"), KidsWord("ЛУЖА", "💦"),
-        KidsWord("РЕКА", "🏞️"), KidsWord("ПРУД", "🏞️"), KidsWord("ПОЛЕ", "🌾")
+        KidsWord("РЕКА", "🏞️"), KidsWord("ПРУД", "🏞️"), KidsWord("ПОЛЕ", "🌾"),
+        
+        KidsWord("ПЕТУХ", "🐓"), KidsWord("КУРИЦА", "🐔"), KidsWord("ЦЫПЛЁНОК", "🐣"),
+        KidsWord("ГУСЬ", "🪿"), KidsWord("СОВА", "🦉"), KidsWord("ЛЯГУШКА", "🐸"),
+        KidsWord("ЧЕРЕПАХА", "🐢"), KidsWord("УЛИТКА", "🐌"), KidsWord("БАБОЧКА", "🦋"),
+        KidsWord("ПЧЕЛА", "🐝"), KidsWord("МУРАВЕЙ", "🐜"), KidsWord("ЖУК", "🪲"),
+        KidsWord("МУХА", "🪰"), KidsWord("КОМАР", "🦟"), KidsWord("СВЕРЧОК", "🦗"),
+        KidsWord("ПАУК", "🕷️"), KidsWord("СКОРПИОН", "🦂"), KidsWord("КРАБ", "🦀"),
+        KidsWord("ОМАР", "🦞"), KidsWord("КРЕВЕТКА", "🦐"), KidsWord("КАЛЬМАР", "🦑"),
+        KidsWord("ОСЬМИНОГ", "🐙"), KidsWord("РАКУШКА", "🐚"), KidsWord("РЫБКА", "🐠"),
+        KidsWord("АКУЛА", "🦈"), KidsWord("ДЕЛЬФИН", "🐬"), KidsWord("КИТ", "🐋"),
+        KidsWord("ТЮЛЕНЬ", "🦭"), KidsWord("ВЫДРА", "🦦"), KidsWord("БОБР", "🦫"),
+        KidsWord("ЕЖИК", "🦔"), KidsWord("ЛЕТУЧАЯ МЫШЬ", "🦇"), KidsWord("МЕДВЕДЬ", "🐻"),
+        KidsWord("КОАЛА", "🐨"), KidsWord("ПАНДА", "🐼"), KidsWord("ЛЕНЕЦ", "🦥"),
+        KidsWord("СКУНС", "🦨"), KidsWord("БАРСУК", "🦡"), KidsWord("ЕНОТ", "🦝"),
+        KidsWord("ЛИСА", "🦊"), KidsWord("ВОЛК", "🐺"), KidsWord("ЛЕВ", "🦁"),
+        KidsWord("ТИГР", "🐯"), KidsWord("ЛЕОПАРД", "🐆"), KidsWord("ЛОШАДЬ", "🐎"),
+        KidsWord("ЕДИНОРОГ", "🦄"), KidsWord("ОЛЕНЬ", "🦌"), KidsWord("БИЗОН", "🦬"),
+        KidsWord("БЫК", "🐂"), KidsWord("КОРОВА", "🐄"), KidsWord("БУЙВОЛ", "🐃"),
+        KidsWord("ВЕРБЛЮД", "🐪"), KidsWord("ЛАМА", "🦙"), KidsWord("ЖИРАФ", "🦒"),
+        KidsWord("СЛОН", "🐘"), KidsWord("НОСОРОГ", "🦏"), KidsWord("БЕГЕМОТ", "🦛"),
+        KidsWord("МЫШЬ", "🐭"), KidsWord("КРЫСА", "🐀"), KidsWord("ХОМЯК", "🐹"),
+        KidsWord("КРОЛИК", "🐰"), KidsWord("ЗАЯЦ", "🐇"), KidsWord("БЕЛКА", "🐿️"),
+        
+        KidsWord("ПЕРЕЦ", "🫑"), KidsWord("БРОККОЛИ", "🥦"), KidsWord("ЧЕСНОК", "🧄"),
+        KidsWord("ЛУК", "🧅"), KidsWord("КАШТАН", "🌰"), KidsWord("ФАСОЛЬ", "🫘"),
+        KidsWord("АВОКАДО", "🥑"), KidsWord("ЧЕРНИКА", "🫐"),
+        
+        KidsWord("КАМЕНЬ", "🪨"), KidsWord("ВУЛКАН", "🌋"), KidsWord("ПАЛЬМА", "🌴"),
+        KidsWord("КАКТУС", "🌵"), KidsWord("ЛАВАНДА", "🪻"),
+        
+        KidsWord("САМОКАТ", "🛴"), KidsWord("МОПЕД", "🛵"), KidsWord("ПИКАП", "🛻"),
+        KidsWord("ТРАКТОР", "🚜"), KidsWord("ГОРНЫЙ ПОЕЗД", "🚞"),
+        KidsWord("МОНОРЕЛЬС", "🚝"), KidsWord("МИКРОАВТОБУС", "🚐"),
+        KidsWord("СКОРАЯ", "🚑"), KidsWord("ПОЖАРНАЯ", "🚒"), KidsWord("ПОЛИЦИЯ", "🚓"),
+        KidsWord("ВНЕДОРОЖНИК", "🚙"), KidsWord("ГОНЩИК", "🏎️"),
+        
+        KidsWord("СТУЛ", "🪑"), KidsWord("ЗЕРКАЛО", "🪞"), KidsWord("ОКНО", "🪟"),
+        KidsWord("ИГЛА", "🪡"), KidsWord("КЛУБОК", "🧶"), KidsWord("НИТКА", "🧵"),
+        KidsWord("ПАЗЛ", "🧩"), KidsWord("МАГНИТ", "🧲"), KidsWord("ПРОБИРКА", "🧪"),
+        KidsWord("МИКРОСКОП", "🔬"), KidsWord("ТЕЛЕСКОП", "🔭"), KidsWord("АНТЕННА", "📡"),
+        KidsWord("ШПРИЦ", "💉"), KidsWord("СТЕТОСКОП", "🩺"), KidsWord("ТАБЛЕТКА", "💊"),
+        KidsWord("ПЛАСТЫРЬ", "🩹"), KidsWord("КОСТЫЛЬ", "🩼"), KidsWord("РЕНТГЕН", "🩻"),
+        KidsWord("КАПЛЯ", "🩸")
     )
 }
