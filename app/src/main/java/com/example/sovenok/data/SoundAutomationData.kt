@@ -1,5 +1,7 @@
 package com.example.sovenok.data
 
+import kotlin.random.Random
+
 data class AutoWord(val word: String, val emoji: String, val highlightIndex: Int, val position: Int)
 
 data class SoundData(
@@ -25,19 +27,22 @@ object SoundAutomationData {
             Pair("АР", 1), Pair("ОР", 1), Pair("УР", 1), Pair("ЫР", 1),
             Pair("АРА", 1), Pair("ОРО", 1), Pair("УРУ", 1), Pair("ЫРЫ", 1),
             Pair("ТРА", 1), Pair("КРО", 1), Pair("БРУ", 1), Pair("ВРЫ", 1),
-            Pair("А РО РУ", 0), Pair("О РУ РЫ", 0) 
+            Pair("А РО РУ", 0), Pair("О РУ РЫ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("РАК", "🦞", 0, 0), AutoWord("РУЧКА", "🖊️", 0, 0), AutoWord("РУКА", "✋", 0, 0), AutoWord("РАКУШКА", "🐚", 0, 0)
+            AutoWord("РАК", "🦞", 0, 0), AutoWord("РУЧКА", "🖊️", 0, 0), 
+            AutoWord("РУКА", "✋", 0, 0), AutoWord("РАКУШКА", "🐚", 0, 0),
+            AutoWord("РОЗА", "🌹", 0, 0), AutoWord("РАДУГА", "🌈", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("ЗЕБРА", "🦓", 3, 1), 
-            AutoWord("ШОРТЫ", "🩳", 2, 1), 
-            AutoWord("ШАРФ", "🧣", 2, 1), 
-            AutoWord("ГРУША", "🍐", 1, 1)
+            AutoWord("ЗЕБРА", "🦓", 3, 1), AutoWord("ШОРТЫ", "🩳", 2, 1), 
+            AutoWord("ШАРФ", "🧣", 2, 1), AutoWord("ГРУША", "🍐", 1, 1),
+            AutoWord("КОРОВА", "🐄", 2, 1), AutoWord("МОРОЗ", "🥶", 2, 1)
         ),
         wordsEnd = listOf(
-            AutoWord("ПОВАР", "👨‍🍳", 4, 2), AutoWord("ТОПОР", "🪓", 4, 2), AutoWord("ТИГР", "🐯", 3, 2), AutoWord("СЫР", "🧀", 2, 2)
+            AutoWord("ПОВАР", "👨‍🍳", 4, 2), AutoWord("ТОПОР", "🪓", 4, 2), 
+            AutoWord("ТИГР", "🐯", 3, 2), AutoWord("СЫР", "🧀", 2, 2),
+            AutoWord("ВЕЧЕР", "🌆", 4, 2), AutoWord("ПАР", "💨", 2, 2)
         ),
         phrases = listOf(
             Pair("Ор-ор-ор — вот высокий забор", 0),
@@ -53,18 +58,14 @@ object SoundAutomationData {
             Pair("У Романа ракета", 2)
         ),
         whereIsSound = listOf(
-            AutoWord("ПОМИДОР", "🍅", 6, 2), 
-            AutoWord("КОМПЬЮТЕР", "💻", 8, 2), 
-            AutoWord("ДРАКОН", "🐉", 1, 1), 
-            AutoWord("РАДУГА", "🌈", 0, 0),
-            AutoWord("БОБР", "🦫", 3, 2), 
-            AutoWord("КОРОВА", "🐄", 2, 1), 
-            AutoWord("РОЗА", "🌹", 0, 0), 
-            AutoWord("РАК", "🦞", 0, 0),
-            AutoWord("РУЧКА", "🖊️", 0, 0), 
-            AutoWord("СВЕТОФОР", "🚦", 7, 2), 
-            AutoWord("КРАБ", "🦀", 1, 1), 
-            AutoWord("КОРОНА", "👑", 2, 1)
+            AutoWord("ПОМИДОР", "🍅", 6, 2), AutoWord("КОМПЬЮТЕР", "💻", 8, 2), 
+            AutoWord("ДРАКОН", "🐉", 1, 1), AutoWord("РАДУГА", "🌈", 0, 0),
+            AutoWord("БОБР", "🦫", 3, 2), AutoWord("КОРОВА", "🐄", 2, 1), 
+            AutoWord("РОЗА", "🌹", 0, 0), AutoWord("РАК", "🦞", 0, 0),
+            AutoWord("РУЧКА", "🖊️", 0, 0), AutoWord("СВЕТОФОР", "🚦", 7, 2), 
+            AutoWord("КРАБ", "🦀", 1, 1), AutoWord("КОРОНА", "👑", 2, 1),
+            AutoWord("ТИГР", "🐯", 3, 2), AutoWord("ПАНДА", "🐼", 4, 1),
+            AutoWord("КРОТ", "🦫", 1, 1), AutoWord("КРЫСА", "🐀", 2, 1)
         )
     )
 
@@ -77,13 +78,19 @@ object SoundAutomationData {
             Pair("ЛА ЛО ЛУ", 0), Pair("ЛО ЛУ ЛЫ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("ЛУК", "🧅", 0, 0), AutoWord("ЛАМПА", "💡", 0, 0), AutoWord("ЛОЖКА", "🥄", 0, 0), AutoWord("ЛОДКА", "🛶", 0, 0)
+            AutoWord("ЛУК", "🧅", 0, 0), AutoWord("ЛАМПА", "💡", 0, 0), 
+            AutoWord("ЛОЖКА", "🥄", 0, 0), AutoWord("ЛОДКА", "🛶", 0, 0),
+            AutoWord("ЛИСА", "🦊", 0, 0), AutoWord("ЛУНА", "🌙", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("ПИЛА", "🪚", 2, 1), AutoWord("ЮЛА", "🪀", 1, 1), AutoWord("КУКЛА", "🪆", 3, 1), AutoWord("ХАЛАТ", "🥼", 2, 1)
+            AutoWord("ПИЛА", "🪚", 2, 1), AutoWord("ЮЛА", "🪀", 1, 1), 
+            AutoWord("КУКЛА", "🪆", 3, 1), AutoWord("ХАЛАТ", "🥼", 2, 1),
+            AutoWord("МОЛОКО", "🥛", 2, 1), AutoWord("КОЛЕСО", "🎡", 2, 1)
         ),
         wordsEnd = listOf(
-            AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("СТУЛ", "🪑", 3, 2), AutoWord("ФУТБОЛ", "⚽", 5, 2), AutoWord("ОСЁЛ", "🫏", 3, 2)
+            AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("СТУЛ", "🪑", 3, 2), 
+            AutoWord("ФУТБОЛ", "⚽", 5, 2), AutoWord("ОСЁЛ", "🫏", 3, 2),
+            AutoWord("ПЕНАЛ", "👝", 4, 2), AutoWord("БОКАЛ", "🍷", 4, 2)
         ),
         phrases = listOf(
             Pair("Ла-ла-ла — в комнате юла", 0),
@@ -94,9 +101,14 @@ object SoundAutomationData {
             Pair("Клава пила сок", 1)
         ),
         whereIsSound = listOf(
-            AutoWord("ЛОПАТА", "🪏", 0, 0), AutoWord("ЮЛА", "🪀", 1, 1), AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("ПАЛАТКА", "⛺", 3, 1),
-            AutoWord("ЛУНА", "🌙", 0, 0), AutoWord("КУКЛА", "🪆", 3, 1), AutoWord("ДЯТЕЛ", "🐦", 3, 2), AutoWord("ЛЫЖИ", "🎿", 0, 0),
-            AutoWord("МОЛОКО", "🥛", 2, 1), AutoWord("ЛОШАДЬ", "🐎", 0, 0), AutoWord("ОСЁЛ", "🫏", 3, 2), AutoWord("БУЛКА", "🥖", 2, 1)
+            AutoWord("ЛОПАТА", "🪏", 0, 0), AutoWord("ЮЛА", "🪀", 1, 1), 
+            AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("ПАЛАТКА", "⛺", 3, 1),
+            AutoWord("ЛУНА", "🌙", 0, 0), AutoWord("КУКЛА", "🪆", 3, 1), 
+            AutoWord("ДЯТЕЛ", "🐦", 3, 2), AutoWord("ЛЫЖИ", "🎿", 0, 0),
+            AutoWord("МОЛОКО", "🥛", 2, 1), AutoWord("ЛОШАДЬ", "🐎", 0, 0), 
+            AutoWord("ОСЁЛ", "🫏", 3, 2), AutoWord("БУЛКА", "🥖", 2, 1),
+            AutoWord("СТУЛ", "🪑", 3, 2), AutoWord("ЗЕРКАЛО", "🪞", 4, 1),
+            AutoWord("ПАЗЛ", "🧩", 2, 1), AutoWord("ИГЛА", "🪡", 3, 2)
         )
     )
 
@@ -109,13 +121,19 @@ object SoundAutomationData {
             Pair("СА СО СУ", 0), Pair("СО СУ СЫ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("СОБАКА", "🐕", 0, 0), AutoWord("СЛОН", "🐘", 0, 0), AutoWord("СЫР", "🧀", 0, 0), AutoWord("САМОЛЁТ", "✈️", 0, 0)
+            AutoWord("СОБАКА", "🐕", 0, 0), AutoWord("СЛОН", "🐘", 0, 0), 
+            AutoWord("СЫР", "🧀", 0, 0), AutoWord("САМОЛЁТ", "✈️", 0, 0),
+            AutoWord("СОВА", "🦉", 0, 0), AutoWord("САМОКАТ", "🛴", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("ЛИСА", "🦊", 2, 1), AutoWord("ОСА", "🐝", 1, 1), AutoWord("КОСА", "🌾", 2, 1), AutoWord("ВЕСЫ", "⚖️", 2, 1)
+            AutoWord("ЛИСА", "🦊", 2, 1), AutoWord("ОСА", "🐝", 1, 1), 
+            AutoWord("КОСА", "🌾", 2, 1), AutoWord("ВЕСЫ", "⚖️", 2, 1),
+            AutoWord("РОСА", "💧", 2, 1), AutoWord("МЫСОК", "🏔️", 2, 1)
         ),
         wordsEnd = listOf(
-            AutoWord("НОС", "👃", 2, 2), AutoWord("ЛЕС", "🌲", 2, 2), AutoWord("ПЁС", "🐕", 2, 2), AutoWord("АВТОБУС", "🚌", 6, 2)
+            AutoWord("НОС", "👃", 2, 2), AutoWord("ЛЕС", "🌲", 2, 2), 
+            AutoWord("ПЁС", "🐕", 2, 2), AutoWord("АВТОБУС", "🚌", 6, 2),
+            AutoWord("ПОЯС", "🎽", 3, 2), AutoWord("ВКУС", "👅", 3, 2)
         ),
         phrases = listOf(
             Pair("Са-са-са — в лесу бегает лиса", 0),
@@ -126,9 +144,14 @@ object SoundAutomationData {
             Pair("В саду стоит стол", 2)
         ),
         whereIsSound = listOf(
-            AutoWord("САМОЛЁТ", "✈️", 0, 0), AutoWord("ЛИСА", "🦊", 2, 1), AutoWord("АНАНАС", "🍍", 5, 2), AutoWord("ВЕСЫ", "⚖️", 2, 1),
-            AutoWord("СЛОН", "🐘", 0, 0), AutoWord("ОСА", "🐝", 1, 1), AutoWord("ПЫЛЕСОС", "🧹", 7, 2), AutoWord("СЫР", "🧀", 0, 0),
-            AutoWord("КОСА", "🌾", 2, 1), AutoWord("СОВА", "🦉", 0, 0), AutoWord("НОС", "👃", 2, 2), AutoWord("БУСЫ", "📿", 2, 1)
+            AutoWord("САМОЛЁТ", "✈️", 0, 0), AutoWord("ЛИСА", "🦊", 2, 1), 
+            AutoWord("АНАНАС", "🍍", 5, 2), AutoWord("ВЕСЫ", "⚖️", 2, 1),
+            AutoWord("СЛОН", "🐘", 0, 0), AutoWord("ОСА", "🐝", 1, 1), 
+            AutoWord("ПЫЛЕСОС", "🧹", 7, 2), AutoWord("СЫР", "🧀", 0, 0),
+            AutoWord("КОСА", "🌾", 2, 1), AutoWord("СОВА", "🦉", 0, 0), 
+            AutoWord("НОС", "👃", 2, 2), AutoWord("БУСЫ", "📿", 2, 1),
+            AutoWord("СТУЛ", "🪑", 0, 0), AutoWord("ПАЗЛ", "🧩", 2, 1),
+            AutoWord("СКОРПИОН", "🦂", 0, 0), AutoWord("АНТЕННА", "📡", 4, 1)
         )
     )
 
@@ -141,13 +164,19 @@ object SoundAutomationData {
             Pair("ЗА ЗО ЗУ", 0), Pair("ЗО ЗУ ЗЫ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("ЗАМОК", "🏰", 0, 0), AutoWord("ЗАЯЦ", "🐇", 0, 0), AutoWord("ЗУБЫ", "🦷", 0, 0), AutoWord("ЗОНТ", "☂️", 0, 0)
+            AutoWord("ЗАМОК", "🏰", 0, 0), AutoWord("ЗАЯЦ", "🐇", 0, 0), 
+            AutoWord("ЗУБЫ", "🦷", 0, 0), AutoWord("ЗОНТ", "☂️", 0, 0),
+            AutoWord("ЗЕБРА", "🦓", 0, 0), AutoWord("ЗИМА", "❄️", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("РОЗА", "🌹", 2, 1), AutoWord("КОЗА", "🐐", 2, 1), AutoWord("ВАЗА", "🏺", 2, 1), AutoWord("ГРОЗА", "⛈️", 2, 1)
+            AutoWord("РОЗА", "🌹", 2, 1), AutoWord("КОЗА", "🐐", 2, 1), 
+            AutoWord("ВАЗА", "🏺", 2, 1), AutoWord("ГРОЗА", "⛈️", 2, 1),
+            AutoWord("БИЗОН", "🦬", 2, 1), AutoWord("ПОЕЗД", "🚂", 3, 1)
         ),
         wordsEnd = listOf(
-            AutoWord("ТАЗ", "🥣", 2, 2), AutoWord("ГЛАЗ", "👁️", 3, 2), AutoWord("АРБУЗ", "🍉", 4, 2), AutoWord("ПАРОВОЗ", "🚂", 6, 2)
+            AutoWord("ТАЗ", "🥣", 2, 2), AutoWord("ГЛАЗ", "👁️", 3, 2), 
+            AutoWord("АРБУЗ", "🍉", 4, 2), AutoWord("ПАРОВОЗ", "🚂", 6, 2),
+            AutoWord("ВЫВОЗ", "🚛", 4, 2), AutoWord("ПОЕЗД", "🚂", 4, 2)
         ),
         phrases = listOf(
             Pair("За-за-за — у нас идёт коза", 0),
@@ -157,9 +186,14 @@ object SoundAutomationData {
             Pair("В вазе стоят розы", 7)
         ),
         whereIsSound = listOf(
-            AutoWord("ЗАМОК", "🏰", 0, 0), AutoWord("КОЗА", "🐐", 2, 1), AutoWord("АРБУЗ", "🍉", 4, 2), AutoWord("РОЗА", "🌹", 2, 1),
-            AutoWord("ЗЕБРА", "🦓", 0, 0), AutoWord("ВАЗА", "🏺", 2, 1), AutoWord("ПАРОВОЗ", "🚂", 6, 2), AutoWord("ЗОНТ", "☂️", 0, 0),
-            AutoWord("БИЗОН", "🦬", 2, 1), AutoWord("ЗАЯЦ", "🐇", 0, 0), AutoWord("ГЛАЗ", "👁️", 3, 2), AutoWord("ГРОЗА", "⛈️", 2, 1)
+            AutoWord("ЗАМОК", "🏰", 0, 0), AutoWord("КОЗА", "🐐", 2, 1), 
+            AutoWord("АРБУЗ", "🍉", 4, 2), AutoWord("РОЗА", "🌹", 2, 1),
+            AutoWord("ЗЕБРА", "🦓", 0, 0), AutoWord("ВАЗА", "🏺", 2, 1), 
+            AutoWord("ПАРОВОЗ", "🚂", 6, 2), AutoWord("ЗОНТ", "☂️", 0, 0),
+            AutoWord("БИЗОН", "🦬", 2, 1), AutoWord("ЗАЯЦ", "🐇", 0, 0), 
+            AutoWord("ГЛАЗ", "👁️", 3, 2), AutoWord("ГРОЗА", "⛈️", 2, 1),
+            AutoWord("ЗУБР", "🦬", 0, 0), AutoWord("ПОЕЗД", "🚂", 3, 1),
+            AutoWord("ВЫВОЗ", "🚛", 4, 2), AutoWord("ЗЕРКАЛО", "🪞", 0, 0)
         )
     )
 
@@ -172,13 +206,19 @@ object SoundAutomationData {
             Pair("ША ШО ШУ", 0), Pair("ШО ШУ ШИ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("ШАР", "🎈", 0, 0), AutoWord("ШАПКА", "🧢", 0, 0), AutoWord("ШУБА", "🧥", 0, 0), AutoWord("ШКОЛА", "🏫", 0, 0)
+            AutoWord("ШАР", "🎈", 0, 0), AutoWord("ШАПКА", "🧢", 0, 0), 
+            AutoWord("ШУБА", "🧥", 0, 0), AutoWord("ШКОЛА", "🏫", 0, 0),
+            AutoWord("ШИШКА", "🌰", 0, 0), AutoWord("ШТАНЫ", "👖", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("МАШИНА", "🚗", 2, 1), AutoWord("МЫШКА", "🐭", 2, 1), AutoWord("КОШКА", "🐈", 2, 1), AutoWord("ЛОШАДЬ", "🐎", 2, 1)
+            AutoWord("МАШИНА", "🚗", 2, 1), AutoWord("МЫШКА", "🐭", 2, 1), 
+            AutoWord("КОШКА", "🐈", 2, 1), AutoWord("ЛОШАДЬ", "🐎", 2, 1),
+            AutoWord("ДУШ", "🚿", 2, 2), AutoWord("КАМЫШ", "🌾", 4, 2)
         ),
         wordsEnd = listOf(
-            AutoWord("ДУШ", "🚿", 2, 2), AutoWord("МЫШЬ", "🐭", 3, 2), AutoWord("КАМЫШ", "🌾", 4, 2), AutoWord("ЛАНДЫШ", "🌼", 5, 2)
+            AutoWord("ДУШ", "🚿", 2, 2), AutoWord("МЫШЬ", "🐭", 3, 2), 
+            AutoWord("КАМЫШ", "🌾", 4, 2), AutoWord("ЛАНДЫШ", "🌼", 5, 2),
+            AutoWord("МАЛЫШ", "👶", 4, 2), AutoWord("ФИНИШ", "🏁", 4, 2)
         ),
         phrases = listOf(
             Pair("Ша-ша-ша — мама моет малыша", 0),
@@ -188,9 +228,14 @@ object SoundAutomationData {
             Pair("У Маши новая шуба", 4)
         ),
         whereIsSound = listOf(
-            AutoWord("ШАР", "🎈", 0, 0), AutoWord("МАШИНА", "🚗", 2, 1), AutoWord("ЛАНДЫШ", "🌼", 5, 2), AutoWord("МЫШКА", "🐭", 2, 1),
-            AutoWord("ШАПКА", "🧢", 0, 0), AutoWord("КОШКА", "🐈", 2, 1), AutoWord("МАЛЫШ", "👶", 4, 2), AutoWord("ШУБА", "🧥", 0, 0),
-            AutoWord("ВИШНЯ", "🍒", 2, 1), AutoWord("ШКОЛА", "🏫", 0, 0), AutoWord("ФИНИШ", "🏁", 4, 2), AutoWord("ПОДУШКА", "🛏️", 4, 1)
+            AutoWord("ШАР", "🎈", 0, 0), AutoWord("МАШИНА", "🚗", 2, 1), 
+            AutoWord("ЛАНДЫШ", "🌼", 5, 2), AutoWord("МЫШКА", "🐭", 2, 1),
+            AutoWord("ШАПКА", "🧢", 0, 0), AutoWord("КОШКА", "🐈", 2, 1), 
+            AutoWord("МАЛЫШ", "👶", 4, 2), AutoWord("ШУБА", "🧥", 0, 0),
+            AutoWord("ВИШНЯ", "🍒", 2, 1), AutoWord("ШКОЛА", "🏫", 0, 0), 
+            AutoWord("ФИНИШ", "🏁", 4, 2), AutoWord("ПОДУШКА", "🛏️", 4, 1),
+            AutoWord("ШИШКА", "🌰", 0, 0), AutoWord("ШТАНЫ", "👖", 0, 0),
+            AutoWord("ДУШ", "🚿", 2, 2), AutoWord("КАМЫШ", "🌾", 4, 2)
         )
     )
 
@@ -203,13 +248,19 @@ object SoundAutomationData {
             Pair("ЖА ЖО ЖУ", 0), Pair("ЖО ЖУ ЖИ", 0)
         ),
         wordsStart = listOf(
-            AutoWord("ЖУК", "🪲", 0, 0), AutoWord("ЖАБА", "🐸", 0, 0), AutoWord("ЖИРАФ", "🦒", 0, 0), AutoWord("ЖЁЛУДЬ", "🌰", 0, 0)
+            AutoWord("ЖУК", "🪲", 0, 0), AutoWord("ЖАБА", "🐸", 0, 0), 
+            AutoWord("ЖИРАФ", "🦒", 0, 0), AutoWord("ЖЁЛУДЬ", "🌰", 0, 0),
+            AutoWord("ЖИЗНЬ", "🌱", 0, 0), AutoWord("ЖУРНАЛ", "📖", 0, 0)
         ),
         wordsMiddle = listOf(
-            AutoWord("ЛУЖА", "💧", 2, 1), AutoWord("НОЖИ", "🔪", 2, 1), AutoWord("ЕЖИ", "🦔", 1, 1), AutoWord("ОДЕЖДА", "👗", 2, 1)
+            AutoWord("ЛУЖА", "💧", 2, 1), AutoWord("НОЖИ", "🔪", 2, 1), 
+            AutoWord("ЕЖИ", "🦔", 1, 1), AutoWord("ОДЕЖДА", "👗", 2, 1),
+            AutoWord("ПИЖАМА", "🩳", 2, 1), AutoWord("ОБЕЗЬЯНА", "🐵", 4, 1)
         ),
         wordsEnd = listOf(
-            AutoWord("НОЖ", "🔪", 2, 2), AutoWord("ЁЖ", "🦔", 1, 2), AutoWord("ЧИЖ", "🐦", 2, 2), AutoWord("БАГАЖ", "🧳", 4, 2)
+            AutoWord("НОЖ", "🔪", 2, 2), AutoWord("ЁЖ", "🦔", 1, 2), 
+            AutoWord("ЧИЖ", "🐦", 2, 2), AutoWord("БАГАЖ", "🧳", 4, 2),
+            AutoWord("СТРАЖ", "💂", 4, 2), AutoWord("ВРАЧ", "👨‍⚕️", 3, 2)
         ),
         phrases = listOf(
             Pair("Жа-жа-жа — есть иголки у ежа", 0),
@@ -218,9 +269,14 @@ object SoundAutomationData {
             Pair("У Жени новый журнал", 2)
         ),
         whereIsSound = listOf(
-            AutoWord("ЖУК", "🪲", 0, 0), AutoWord("ЛУЖА", "💧", 2, 1), AutoWord("НОЖ", "🔪", 2, 2), AutoWord("ЕЖИ", "🦔", 1, 1),
-            AutoWord("ЖАБА", "🐸", 0, 0), AutoWord("НОЖИ", "🔪", 2, 1), AutoWord("ЁЖ", "🦔", 1, 2), AutoWord("ЖИРАФ", "🦒", 0, 0),
-            AutoWord("ОДЕЖДА", "👗", 2, 1), AutoWord("ЖУРНАЛ", "📖", 0, 0), AutoWord("БАГАЖ", "🧳", 4, 2), AutoWord("ПИЖАМА", "🩳", 2, 1)
+            AutoWord("ЖУК", "🪲", 0, 0), AutoWord("ЛУЖА", "💧", 2, 1), 
+            AutoWord("НОЖ", "🔪", 2, 2), AutoWord("ЕЖИ", "🦔", 1, 1),
+            AutoWord("ЖАБА", "🐸", 0, 0), AutoWord("НОЖИ", "🔪", 2, 1), 
+            AutoWord("ЁЖ", "🦔", 1, 2), AutoWord("ЖИРАФ", "🦒", 0, 0),
+            AutoWord("ОДЕЖДА", "👗", 2, 1), AutoWord("ЖУРНАЛ", "📖", 0, 0), 
+            AutoWord("БАГАЖ", "🧳", 4, 2), AutoWord("ПИЖАМА", "🩳", 2, 1),
+            AutoWord("ЖЁЛУДЬ", "🌰", 0, 0), AutoWord("ОБЕЗЬЯНА", "🐵", 4, 1),
+            AutoWord("СТРАЖ", "💂", 4, 2), AutoWord("ВРАЧ", "👨‍⚕️", 3, 2)
         )
     )
 
@@ -228,25 +284,40 @@ object SoundAutomationData {
         SoundPair.S_SH to PairData(
             syllables = listOf("СА-ША", "СО-ШО", "СУ-ШУ", "СЫ-ШИ", "АС-АШ", "ОС-ОШ", "УС-УШ", "АСА-АША"),
             words = listOf(
-                PairWord("ГРУША", "🍐", "Ш"), PairWord("КОШКА", "🐈", "Ш"), PairWord("КОМПАС", "🧭", "С"), PairWord("ПОДСОЛНУХ", "🌻", "С"),
-                PairWord("БАБУШКА", "👵", "Ш"), PairWord("СОК", "🧃", "С"), PairWord("РОМАШКА", "🌼", "Ш"), PairWord("АНАНАС", "🍍", "С"),
-                PairWord("МОСТ", "🌉", "С"), PairWord("ШАРФ", "🧣", "Ш"), PairWord("ШАХМАТЫ", "♟️", "Ш"), PairWord("СКРИПКА", "🎻", "С")
+                PairWord("ГРУША", "🍐", "Ш"), PairWord("КОШКА", "🐈", "Ш"), 
+                PairWord("КОМПАС", "🧭", "С"), PairWord("ПОДСОЛНУХ", "🌻", "С"),
+                PairWord("БАБУШКА", "👵", "Ш"), PairWord("СОК", "🧃", "С"), 
+                PairWord("РОМАШКА", "🌼", "Ш"), PairWord("АНАНАС", "🍍", "С"),
+                PairWord("МОСТ", "🌉", "С"), PairWord("ШАРФ", "🧣", "Ш"), 
+                PairWord("ШАХМАТЫ", "♟️", "Ш"), PairWord("СКРИПКА", "🎻", "С"),
+                PairWord("СТУЛ", "🪑", "С"), PairWord("ШАПКА", "🧢", "Ш"),
+                PairWord("СКОРПИОН", "🦂", "С"), PairWord("ШКОЛА", "🏫", "Ш")
             )
         ),
         SoundPair.R_L to PairData(
             syllables = listOf("РА-ЛА", "РО-ЛО", "РУ-ЛУ", "РЫ-ЛЫ", "АР-АЛ", "ОР-ОЛ", "УР-УЛ", "АРА-АЛА"),
             words = listOf(
-                PairWord("ЖИРАФ", "🦒", "Р"), PairWord("ЛОДКА", "🛶", "Л"), PairWord("ЛАМА", "🦙", "Л"), PairWord("ЁЛКА", "🎄", "Л"),
-                PairWord("ОБЛАКО", "☁️", "Л"), PairWord("БАКЛАЖАН", "🍆", "Л"), PairWord("РАК", "🦞", "Р"), PairWord("СЫР", "🧀", "Р"),
-                PairWord("РУКА", "✋", "Р"), PairWord("ЛЫЖИ", "🎿", "Л"), PairWord("КОРОНА", "👑", "Р"), PairWord("ПИРОЖНОЕ", "🍰", "Р")
+                PairWord("ЖИРАФ", "🦒", "Р"), PairWord("ЛОДКА", "🛶", "Л"), 
+                PairWord("ЛАМА", "🦙", "Л"), PairWord("ЁЛКА", "🎄", "Л"),
+                PairWord("ОБЛАКО", "☁️", "Л"), PairWord("БАКЛАЖАН", "🍆", "Л"), 
+                PairWord("РАК", "🦞", "Р"), PairWord("СЫР", "🧀", "Р"),
+                PairWord("РУКА", "✋", "Р"), PairWord("ЛЫЖИ", "🎿", "Л"), 
+                PairWord("КОРОНА", "👑", "Р"), PairWord("ПИРОЖНОЕ", "🍰", "Р"),
+                PairWord("КРОТ", "🦫", "Р"), PairWord("СТУЛ", "🪑", "Л"),
+                PairWord("КРЫСА", "🐀", "Р"), PairWord("ЗЕРКАЛО", "🪞", "Л")
             )
         ),
         SoundPair.Z_ZH to PairData(
             syllables = listOf("ЗА-ЖА", "ЗО-ЖО", "ЗУ-ЖУ", "ЗЫ-ЖИ", "АЗА-АЖА", "ОЗО-ОЖО", "УЗУ-УЖУ", "АЗА-АЖА"),
             words = listOf(
-                PairWord("ЛЫЖИ", "🎿", "Ж"), PairWord("НОЖНИЦЫ", "✂️", "Ж"), PairWord("ЖОНГЛЁР", "🤹", "Ж"), PairWord("РОЗА", "🌹", "З"),
-                PairWord("ПАЗЛ", "🧩", "З"), PairWord("БАКЛАЖАН", "🍆", "Ж"), PairWord("НОЖИК", "🔪", "Ж"), PairWord("ГРУЗОВИК", "🚚", "З"),
-                PairWord("ВАЗА", "🏺", "З"), PairWord("ЗУБ", "🦷", "З"), PairWord("ЗАЯЦ", "🐇", "З"), PairWord("ЖИЛЕТ", "🦺", "Ж")
+                PairWord("ЛЫЖИ", "🎿", "Ж"), PairWord("НОЖНИЦЫ", "✂️", "Ж"), 
+                PairWord("ЖОНГЛЁР", "🤹", "Ж"), PairWord("РОЗА", "🌹", "З"),
+                PairWord("ПАЗЛ", "🧩", "З"), PairWord("БАКЛАЖАН", "🍆", "Ж"), 
+                PairWord("НОЖИК", "🔪", "Ж"), PairWord("ГРУЗОВИК", "🚚", "З"),
+                PairWord("ВАЗА", "🏺", "З"), PairWord("ЗУБ", "🦷", "З"), 
+                PairWord("ЗАЯЦ", "🐇", "З"), PairWord("ЖИЛЕТ", "🦺", "Ж"),
+                PairWord("ЗЕБРА", "🦓", "З"), PairWord("ЖИРАФ", "🦒", "Ж"),
+                PairWord("БИЗОН", "🦬", "З"), PairWord("ЖУК", "🪲", "Ж")
             )
         )
     )
