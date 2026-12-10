@@ -12,7 +12,7 @@ object SimpleRebusData {
         SimpleRebusWord("РАК", listOf("🐟", "🚌", "🐱")),
         SimpleRebusWord("МЁД", listOf("🐭", "🦔", "🏠")),
         SimpleRebusWord("ЛЕС", listOf("🦊", "🌲", "🐘")),
-        SimpleRebusWord("ЖУК", listOf("🪲", "☁️", "🐱")),
+        SimpleRebusWord("ЖУК", listOf("🦒", "🦆", "🐱")),
         SimpleRebusWord("НОС", listOf("🦏", "☁️", "🐘")),
         SimpleRebusWord("РОТ", listOf("🐟", "🌰", "🐯")),
         SimpleRebusWord("СОК", listOf("🧀", "👓", "🐱")),
@@ -25,16 +25,19 @@ object SimpleRebusData {
         SimpleRebusWord("ЯМА", listOf("🍎", "🐭", "🍉")),
         SimpleRebusWord("ДУШ", listOf("🏠", "🦆", "🎈")),
         SimpleRebusWord("КОМ", listOf("🐱", "☁️", "🐭")),
-        SimpleRebusWord("ЛАК", listOf("🦊", "🚌", "🐱"))
+        SimpleRebusWord("ЛАК", listOf("🦊", "🍉", "🐱")),
+        SimpleRebusWord("КИТ", listOf("🐱", "🧸", "🐯")),
+        SimpleRebusWord("СОМ", listOf("🧀", "☁️", "🐭")),
+        SimpleRebusWord("ЛЕВ", listOf("🦊", "🦔", "🐺")),
+        SimpleRebusWord("РОГ", listOf("🐟", "🌰", "🍄")),
+        SimpleRebusWord("НОЖ", listOf("🦏", "☁️", "🦒")),
+        SimpleRebusWord("ПАР", listOf("🐧", "🍉", "🦞")),
+        SimpleRebusWord("ШАР", listOf("🎈", "🍉", "🦞")),
+        SimpleRebusWord("ЭХО", listOf("🍦", "🍞", "☁️"))  
     )
 
     val threeFourLetters = listOf(
         SimpleRebusWord("ЛИСА", listOf("🦊", "🧸", "🐘", "🍉")),
-        SimpleRebusWord("КРОТ", listOf("🦫", "☁️", "🐭")),
-        SimpleRebusWord("МУХА", listOf("🪰", "☁️", "🐘")),
-        SimpleRebusWord("СТУЛ", listOf("🪑", "☁️", "🦊")),
-        SimpleRebusWord("ОКНО", listOf("🪟", "☁️", "🐱")),
-        SimpleRebusWord("ИГЛА", listOf("🪡", "☁️", "🦊")),
         SimpleRebusWord("ЛУНА", listOf("🦊", "🦆", "🦏", "🍉")),
         SimpleRebusWord("РОЗА", listOf("🐟", "☁️", "🦓", "🍉")),
         SimpleRebusWord("ЗИМА", listOf("🦓", "🧸", "🐭", "🍉")),
@@ -53,7 +56,31 @@ object SimpleRebusData {
         SimpleRebusWord("МАМА", listOf("🐭", "🍉", "🐭", "🍉")),
         SimpleRebusWord("ПАПА", listOf("🐧", "🍉", "🐧", "🍉")),
         SimpleRebusWord("САНИ", listOf("🐘", "🍉", "🦏", "🧸")),
-        SimpleRebusWord("ЭХО", listOf("🍦", "🍞", "☁️"))
+    
+        SimpleRebusWord("КРОТ", listOf("🐱", "🐟", "☁️", "🐯")),
+        SimpleRebusWord("СЛОН", listOf("🧀", "🦊", "☁️", "🦏")),
+        SimpleRebusWord("ТИГР", listOf("🐯", "🧸", "🍄", "🐟")),
+        SimpleRebusWord("ВОЛК", listOf("🐺", "☁️", "🦊", "🐱")),
+        SimpleRebusWord("УТКА", listOf("🦆", "🐯", "🐱", "🍎")),
+        SimpleRebusWord("ЛИСА", listOf("🦊", "🧸", "🧀", "🍎")),
+        SimpleRebusWord("КОЗА", listOf("🐱", "☁️", "🦓", "🍎")),
+        SimpleRebusWord("ЗИМА", listOf("🦓", "🧸", "🐭", "🍎")),
+        SimpleRebusWord("ЛЕТО", listOf("🦊", "🦔", "🐯", "☁️")),
+        SimpleRebusWord("МОРЕ", listOf("🐭", "☁️", "🐟", "🦔")),
+        SimpleRebusWord("ГОРА", listOf("🍄", "☁️", "🐟", "🍎")),
+        SimpleRebusWord("НЕБО", listOf("🦏", "🦔", "🐝", "☁️")),
+        SimpleRebusWord("ВОДА", listOf("🐺", "☁️", "🏠", "🍎")),
+        SimpleRebusWord("РУКА", listOf("🐟", "🦆", "🐱", "🍎")),
+        SimpleRebusWord("НОГА", listOf("🦏", "☁️", "🍄", "🍎")),
+        SimpleRebusWord("СТУЛ", listOf("🧀", "🐯", "🦆", "🦊")),
+        SimpleRebusWord("ОКНО", listOf("☁️", "🐱", "🦏", "☁️")),
+        SimpleRebusWord("ИГЛА", listOf("🧸", "🍄", "🦊", "🍎")),
+        SimpleRebusWord("ПАЗЛ", listOf("🐧", "🍎", "🦓", "🦊")),
+        SimpleRebusWord("ВЕЕР", listOf("🚲", "🦔", "🌲", "🐟")),
+        SimpleRebusWord("КАША", listOf("🐱", "🍉", "🎈", "🍉")),
+        SimpleRebusWord("МАМА", listOf("🐭", "🍉", "🐭", "🍉")),
+        SimpleRebusWord("ПАПА", listOf("🐧", "🍉", "🐧", "🍉")),
+        SimpleRebusWord("САНИ", listOf("🐘", "🍉", "🦏", "🧸"))
     )
 
     fun getRandomWords(length: SimpleRebusLength, count: Int): List<SimpleRebusWord> {
