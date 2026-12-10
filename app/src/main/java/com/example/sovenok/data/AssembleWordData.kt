@@ -11,7 +11,7 @@ data class WordItem(
 
 object AssembleWordData {
     val allWords = listOf(
-        // EASY (2 слога)
+        
         WordItem("лиса", listOf("ли", "са"), "🦊", AssembleDifficulty.EASY),
         WordItem("коза", listOf("ко", "за"), "🐐", AssembleDifficulty.EASY),
         WordItem("луна", listOf("лу", "на"), "🌙", AssembleDifficulty.EASY),
@@ -27,8 +27,21 @@ object AssembleWordData {
         WordItem("кино", listOf("ки", "но"), "🎬", AssembleDifficulty.EASY),
         WordItem("небо", listOf("не", "бо"), "☁️", AssembleDifficulty.EASY),
         WordItem("море", listOf("мо", "ре"), "🌊", AssembleDifficulty.EASY),
+        WordItem("утка", listOf("ут", "ка"), "🦆", AssembleDifficulty.EASY),
+        WordItem("гусь", listOf("гусь"), "🪿", AssembleDifficulty.EASY),
+        WordItem("петух", listOf("пе", "тух"), "🐓", AssembleDifficulty.EASY),
+        WordItem("сова", listOf("со", "ва"), "🦉", AssembleDifficulty.EASY),
+        WordItem("жаба", listOf("жа", "ба"), "🐸", AssembleDifficulty.EASY),
+        WordItem("рыба", listOf("ры", "ба"), "🐟", AssembleDifficulty.EASY),
+        WordItem("краб", listOf("краб"), "🦀", AssembleDifficulty.EASY),
+        WordItem("жук", listOf("жук"), "🪲", AssembleDifficulty.EASY),
+        WordItem("муха", listOf("му", "ха"), "🪰", AssembleDifficulty.EASY),
+        WordItem("пчела", listOf("пче", "ла"), "🐝", AssembleDifficulty.EASY),
+        WordItem("муравей", listOf("му", "ра", "вей"), "🐜", AssembleDifficulty.EASY),
+        WordItem("бабочка", listOf("ба", "боч", "ка"), "🦋", AssembleDifficulty.EASY),
+        WordItem("улитка", listOf("у", "лит", "ка"), "🐌", AssembleDifficulty.EASY),
+        WordItem("паук", listOf("па", "ук"), "🕷️", AssembleDifficulty.EASY),
         
-        // MEDIUM (3 слога)
         WordItem("машина", listOf("ма", "ши", "на"), "🚗", AssembleDifficulty.MEDIUM),
         WordItem("собака", listOf("со", "ба", "ка"), "🐶", AssembleDifficulty.MEDIUM),
         WordItem("корова", listOf("ко", "ро", "ва"), "🐮", AssembleDifficulty.MEDIUM),
@@ -40,8 +53,17 @@ object AssembleWordData {
         WordItem("помидор", listOf("по", "ми", "дор"), "🍅", AssembleDifficulty.MEDIUM),
         WordItem("огурец", listOf("о", "гу", "рец"), "🥒", AssembleDifficulty.MEDIUM),
         WordItem("телефон", listOf("те", "ле", "фон"), "📱", AssembleDifficulty.MEDIUM),
-        
-        // SUPER_HARD (4 слога)
+        WordItem("черепаха", listOf("че", "ре", "па", "ха"), "🐢", AssembleDifficulty.MEDIUM),
+        WordItem("ящерица", listOf("я", "ще", "ри", "ца"), "🦎", AssembleDifficulty.MEDIUM),
+        WordItem("попугай", listOf("по", "пу", "гай"), "🦜", AssembleDifficulty.MEDIUM),
+        WordItem("павлин", listOf("пав", "лин"), "🦚", AssembleDifficulty.MEDIUM),
+        WordItem("фламинго", listOf("фла", "мин", "го"), "🦩", AssembleDifficulty.MEDIUM),
+        WordItem("жираф", listOf("жи", "раф"), "🦒", AssembleDifficulty.MEDIUM),
+        WordItem("зебра", listOf("зе", "бра"), "🦓", AssembleDifficulty.MEDIUM),
+        WordItem("кенгуру", listOf("кен", "гу", "ру"), "🦘", AssembleDifficulty.MEDIUM),
+        WordItem("панда", listOf("пан", "да"), "🐼", AssembleDifficulty.MEDIUM),
+        WordItem("коала", listOf("ко", "а", "ла"), "🐨", AssembleDifficulty.MEDIUM),
+
         WordItem("черепаха", listOf("че", "ре", "па", "ха"), "🐢", AssembleDifficulty.SUPER_HARD),
         WordItem("кукуруза", listOf("ку", "ку", "ру", "за"), "🌽", AssembleDifficulty.SUPER_HARD),
         WordItem("гусеница", listOf("гу", "се", "ни", "ца"), "🐛", AssembleDifficulty.SUPER_HARD),
@@ -49,6 +71,12 @@ object AssembleWordData {
         WordItem("велосипед", listOf("ве", "ло", "си", "пед"), "🚲", AssembleDifficulty.SUPER_HARD),
         WordItem("мотоцикл", listOf("мо", "то", "цикл"), "🏍️", AssembleDifficulty.SUPER_HARD),
         WordItem("самолет", listOf("са", "мо", "лет"), "✈️", AssembleDifficulty.SUPER_HARD)
+        WordItem("динозавр", listOf("ди", "но", "завр"), "🦕", AssembleDifficulty.SUPER_HARD),
+        WordItem("крокодил", listOf("кро", "ко", "дил"), "🐊", AssembleDifficulty.SUPER_HARD),
+        WordItem("бегемот", listOf("бе", "ге", "мот"), "🦛", AssembleDifficulty.SUPER_HARD),
+        WordItem("носорог", listOf("но", "со", "рог"), "🦏", AssembleDifficulty.SUPER_HARD),
+        WordItem("верблюд", listOf("вер", "блюд"), "🐪", AssembleDifficulty.SUPER_HARD),
+        WordItem("обезьяна", listOf("о", "безь", "я", "на"), "🐵", AssembleDifficulty.SUPER_HARD),
     )
 
     private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'и')
