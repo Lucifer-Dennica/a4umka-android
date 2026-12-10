@@ -130,6 +130,13 @@ fun PrepositionGeneratorScreen(
                                 })
                                 Text("Нарисуй сам — дорисуй предмет")
                             }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = config.taskType == PrepositionTaskType.CONNECT, onClick = {
+                                    val tc = if (config.tasksCount !in listOf(4, 5, 6)) 4 else config.tasksCount
+                                    config = config.copy(taskType = PrepositionTaskType.CONNECT, tasksCount = tc, pagesCount = config.pagesCount.coerceIn(1, 6))
+                                })
+                                Text("Соедини — картинки и строчки соединить линиями")
+                            }
                         }
                     }
                 }
@@ -175,6 +182,7 @@ fun PrepositionGeneratorScreen(
                             val counts = when (config.taskType) {
                                 PrepositionTaskType.FIND_PICTURE -> listOf(3, 4)
                                 PrepositionTaskType.DRAW_SELF -> listOf(4, 6)
+                                PrepositionTaskType.CONNECT -> listOf(4, 5, 6)
                                 else -> listOf(4, 6, 9)
                             }
                             counts.forEach { count ->
