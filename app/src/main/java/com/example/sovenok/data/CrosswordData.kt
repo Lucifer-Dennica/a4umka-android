@@ -17,7 +17,11 @@ object CrosswordData {
         CrosswordWord("РЕКА", "🏞️"), CrosswordWord("ГОРА", "⛰️"), CrosswordWord("МОРЕ", "🌊"),
         CrosswordWord("УТКА", "🦆"), CrosswordWord("ЛИСА", "🦊"), CrosswordWord("РЫБА", "🐟"),
         CrosswordWord("КОЗА", "🐐"), CrosswordWord("КОСА", "💇"), CrosswordWord("СЛОН", "🐘"),
-        CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("ЛОПА", "🥄")
+        CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("ЛОПА", "🥄"),
+        CrosswordWord("МУХА", "🪰"), CrosswordWord("ПЕРО", "🪶"), CrosswordWord("ВЕЕР", "🪭"),
+        CrosswordWord("ОКНО", "🪟"), CrosswordWord("ИГЛА", "🪡"), CrosswordWord("ЛЫЖИ", "🎿"),
+        CrosswordWord("СТУЛ", "🪑"), CrosswordWord("ЗУБ", "🦷")
+         
     ).filter { it.word.length in 3..4 }
 
     private val mediumWords = listOf(
