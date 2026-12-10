@@ -148,7 +148,7 @@ object AnagramPdfDrawer {
                 val floorW = size * 1.9f
                 val tilesW = task.shuffledParts.sumOf { (max(floorW, probe.measureText(it) + 18f)).toDouble() }.toFloat() + (task.shuffledParts.size - 1) * 5f
                 val cellsW = answerParts.sumOf { (max(floorW, probe.measureText(it) + 18f)).toDouble() }.toFloat() + (answerParts.size - 1) * 5f
-                return 48f + tilesW + 40f + cellsW
+                return 40f + tilesW + 20f + cellsW
             }
             var partSize = 18f
             while (partSize > 11f && rowWidth(partSize) > avail) partSize -= 1f
@@ -163,9 +163,9 @@ object AnagramPdfDrawer {
             val boxTop = centerY - boxH / 2f
             val floorW = partSize * 1.9f
 
-            canvas.drawText(task.word.emoji, margin + 20f, centerY + 10f, emojiPaint)
+            canvas.drawText(task.word.emoji, margin + 16f, centerY + 10f, emojiPaint)
 
-            var x = margin + 48f
+            var x = margin + 40f
             for (part in task.shuffledParts) {
                 val w = max(floorW, partPaint.measureText(part) + 18f)
                 val rect = RectF(x, boxTop, x + w, boxTop + boxH)
@@ -175,8 +175,8 @@ object AnagramPdfDrawer {
                 x += w + 5f
             }
 
-            canvas.drawText("→", x + 8f, centerY + 6f, arrowPaint)
-            x += 40f
+            canvas.drawText("→", x + 4f, centerY + 6f, arrowPaint)
+            x += 20f
 
             val dashPaint = if (isAnswer) ansDash else emptyDash
             for (part in answerParts) {
