@@ -15,10 +15,14 @@ import kotlin.random.Random
 object PrepositionPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
-    private const val ANSWERS_PER_PAGE = 56
+    private const val ANSWERS_PER_PAGE_DEFAULT = 56
+    private const val ANSWERS_PER_PAGE_DRAW = 6
 
     private val bitmapCache = mutableMapOf<String, Bitmap?>()
     fun clearCache() { bitmapCache.clear() }
+
+    private fun answersPerPage(config: PrepositionConfig) =
+        if (config.taskType == PrepositionTaskType.DRAW_SELF) ANSWERS_PER_PAGE_DRAW else ANSWERS_PER_PAGE_DEFAULT
 
     fun generatePreview(config: PrepositionConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
@@ -36,12 +40,13 @@ object PrepositionPdfDrawer {
         }
 
         if (config.showAnswers) {
-            for (chunk in tasks.chunked(ANSWERS_PER_PAGE)) {
+            val cap = answersPerPage(config)
+            for (chunk in tasks.chunked(cap)) {
                 val startIdx = tasks.indexOf(chunk.first())
                 val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
                 val ansCanvas = Canvas(ansBmp)
                 ansCanvas.drawColor(Color.WHITE)
-                drawAnswersPage(ansCanvas, chunk, startIdx, config)
+                drawAnswersPage(ansCanvas, chunk, startIdx, config, context)
                 pages.add(ansBmp)
             }
         }
@@ -64,12 +69,13 @@ object PrepositionPdfDrawer {
         }
 
         if (config.showAnswers) {
-            for (chunk in tasks.chunked(ANSWERS_PER_PAGE)) {
+            val cap = answersPerPage(config)
+            for (chunk in tasks.chunked(cap)) {
                 val startIdx = tasks.indexOf(chunk.first())
                 val ansPageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                 val ansPage = document.startPage(ansPageInfo)
                 ansPage.canvas.drawColor(Color.WHITE)
-                drawAnswersPage(ansPage.canvas, chunk, startIdx, config)
+                drawAnswersPage(ansPage.canvas, chunk, startIdx, config, context)
                 document.finishPage(ansPage)
             }
         }
@@ -92,6 +98,7 @@ object PrepositionPdfDrawer {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
         val isPicture = config.taskType == PrepositionTaskType.FIND_PICTURE
+        val isDraw = config.taskType == PrepositionTaskType.DRAW_SELF
 
         val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
@@ -100,8 +107,8 @@ object PrepositionPdfDrawer {
         canvas.drawText("Дата:", PAGE_WIDTH - 140f, 40f, headerPaint)
         canvas.drawLine(PAGE_WIDTH - 100f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
 
-        if (isPicture) {
-            val chipText = "Найди картинку"
+        if (isPicture || isDraw) {
+            val chipText = if (isDraw) "Нарисуй сам" else "Найди картинку"
             val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
             val chipBorder = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
             val chipW = headerPaint.measureText(chipText) + 24f
@@ -120,7 +127,7 @@ object PrepositionPdfDrawer {
         val subText = when (config.taskType) {
             PrepositionTaskType.FIND_WORD -> "посмотри на картинку и обведи верные слова"
             PrepositionTaskType.FIND_PICTURE -> "прочитай (или послушай) и обведи нужную картинку"
-            PrepositionTaskType.DRAW_SELF -> "прочитай задание и нарисуй предмет сам"
+            PrepositionTaskType.DRAW_SELF -> "дорисуй предмет туда, куда просят"
         }
         canvas.drawText(subText, PAGE_WIDTH / 2f, 110f, subPaint)
 
@@ -142,7 +149,8 @@ object PrepositionPdfDrawer {
                 listOf("которая подходит." to false)
             )
             PrepositionTaskType.DRAW_SELF -> listOf(
-                listOf("Прочитай задание и " to false, "нарисуй предмет сам" to true, "." to false)
+                listOf("Прочитай задание и " to false, "нарисуй предмет" to true, " там, где сказано." to false),
+                listOf("Получится своя картинка." to false)
             )
         }
         val instrCx = PAGE_WIDTH / 2f
@@ -153,7 +161,11 @@ object PrepositionPdfDrawer {
             drawRichCentered(canvas, instrLines[0], instrCx, instrTop + 28f, 11f, Color.parseColor("#37474F"), textColor)
         }
 
-        val cols = if (isPicture) 1 else if (tasks.size > 6) 3 else 2
+        val cols = when {
+            isPicture -> 1
+            isDraw -> 2
+            else -> if (tasks.size > 6) 3 else 2
+        }
         val rows = (tasks.size + cols - 1) / cols
         val tableTop = 178f
         val availableHeight = PAGE_HEIGHT - tableTop - 60f
@@ -255,11 +267,19 @@ object PrepositionPdfDrawer {
                     }
                 }
                 PrepositionTaskType.DRAW_SELF -> {
-                    val qPaint = Paint().apply { isAntiAlias = true; textSize = if (isSmall) 11f else 13f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-                    canvas.drawText("Нарисуй ${task.scene.targetName} ${task.correctAnswer}", cx, top + 40f, qPaint)
-                    val drawRect = RectF(left + 10f, top + 55f, right - 10f, bottom - 10f)
+                    val headPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+                    canvas.drawText("Нарисуй ${task.scene.targetName} ${task.correctAnswer}", cx, top + 30f, headPaint)
+
+                    val zoneTop = top + 42f
+                    val zoneBottom = bottom - 8f
+                    val zoneRect = RectF(left + 10f, zoneTop, right - 10f, zoneBottom)
                     val dashPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 5f), 0f) }
-                    canvas.drawRoundRect(drawRect, 8f, 8f, dashPaint)
+                    canvas.drawRoundRect(zoneRect, 8f, 8f, dashPaint)
+
+                    val imgH = zoneBottom - zoneTop - 16f
+                    val imgW = (right - left) - 30f
+                    val maxImg = minOf(imgW, imgH).coerceAtLeast(40f)
+                    drawBaseImage(canvas, context, task.scene.baseFile, cx, (zoneTop + zoneBottom) / 2f, maxImg, maxImg)
                 }
             }
         }
@@ -305,11 +325,29 @@ object PrepositionPdfDrawer {
         }
     }
 
-    private fun drawAnswersPage(canvas: Canvas, tasks: List<PrepositionTask>, startIdx: Int, config: PrepositionConfig) {
+    private fun drawBaseImage(canvas: Canvas, context: Context, baseFile: String, cx: Float, cy: Float, maxWidth: Float, maxHeight: Float) {
+        val assetPath = "prepositions/$baseFile.png"
+        var bitmap = bitmapCache[assetPath]
+        if (bitmap == null && !bitmapCache.containsKey(assetPath)) {
+            bitmap = try { context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            bitmapCache[assetPath] = bitmap
+        }
+        if (bitmap != null) {
+            val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
+            var drawW = maxWidth
+            var drawH = maxWidth / ratio
+            if (drawH > maxHeight) { drawH = maxHeight; drawW = maxHeight * ratio }
+            val rect = RectF(cx - drawW / 2f, cy - drawH / 2f, cx + drawW / 2f, cy + drawH / 2f)
+            canvas.drawBitmap(bitmap, null, rect, Paint().apply { isFilterBitmap = true; isAntiAlias = true })
+        }
+    }
+
+    private fun drawAnswersPage(canvas: Canvas, tasks: List<PrepositionTask>, startIdx: Int, config: PrepositionConfig, context: Context) {
         val textColor = Color.parseColor("#33691E")
         val isPicture = config.taskType == PrepositionTaskType.FIND_PICTURE
+        val isDraw = config.taskType == PrepositionTaskType.DRAW_SELF
 
-        if (isPicture) {
+        if (isPicture || isDraw) {
             val pillBorder = Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1f }
             val pillFill = Paint().apply { color = Color.parseColor("#F1F8E9"); style = Paint.Style.FILL }
             val chipFill = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
@@ -331,21 +369,46 @@ object PrepositionPdfDrawer {
             isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
         }
-        canvas.drawText(if (isPicture) "буква верной картинки" else "верные слова", PAGE_WIDTH / 2f, 112f, subPaint)
+        val subText = when {
+            isDraw -> "как могло получиться"
+            isPicture -> "буква верной картинки"
+            else -> "верные слова"
+        }
+        canvas.drawText(subText, PAGE_WIDTH / 2f, 112f, subPaint)
 
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
-        val colW = (PAGE_WIDTH - 80f) / 2f
-        val rowH = 24f
-        val startY = 150f
-        val perCol = (tasks.size + 1) / 2
-        for ((k, task) in tasks.withIndex()) {
-            val globalNum = startIdx + k + 1
-            val col = if (k < perCol) 0 else 1
-            val rowInCol = if (k < perCol) k else k - perCol
-            val x = 40f + col * colW
-            val y = startY + rowInCol * rowH
-            val body = if (isPicture) correctLetter(task, globalNum).toString() else task.correctAnswer
-            canvas.drawText("$globalNum.  $body", x, y, ansPaint)
+        if (isDraw) {
+            val ansPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val cols = 3
+            val rows = (tasks.size + cols - 1) / cols
+            val startY = 150f
+            val cellW = (PAGE_WIDTH - 80f) / cols
+            val cellH = (PAGE_HEIGHT - startY - 40f) / rows
+            for ((k, task) in tasks.withIndex()) {
+                val globalNum = startIdx + k + 1
+                val col = k % cols
+                val row = k / cols
+                val cx = 40f + col * cellW + cellW / 2f
+                val cellTop = startY + row * cellH
+                val imgCy = cellTop + cellH * 0.42f
+                val maxImg = minOf(cellW - 24f, cellH * 0.6f).coerceAtLeast(40f)
+                drawAssetImage(canvas, context, task.scene.folderName, task.preposition.fileName, cx, imgCy, maxImg, maxImg)
+                canvas.drawText("$globalNum. ${task.scene.targetName} ${task.correctAnswer}", cx, cellTop + cellH - 6f, ansPaint)
+            }
+        } else {
+            val ansPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
+            val colW = (PAGE_WIDTH - 80f) / 2f
+            val rowH = 24f
+            val startY = 150f
+            val perCol = (tasks.size + 1) / 2
+            for ((k, task) in tasks.withIndex()) {
+                val globalNum = startIdx + k + 1
+                val col = if (k < perCol) 0 else 1
+                val rowInCol = if (k < perCol) k else k - perCol
+                val x = 40f + col * colW
+                val y = startY + rowInCol * rowH
+                val body = if (isPicture) correctLetter(task, globalNum).toString() else task.correctAnswer
+                canvas.drawText("$globalNum.  $body", x, y, ansPaint)
+            }
         }
     }
 }
