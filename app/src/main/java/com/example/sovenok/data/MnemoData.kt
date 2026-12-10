@@ -1,17 +1,8 @@
 package com.example.sovenok.data
 
-/**
- * База мнемотаблиц. ~80 текстов: 4 сезона × 8 + потешки 12 + сказки 12 + животные 12 + 12 описательных схем.
- * Тексты — народные потешки/заклички, краткие пересказы народных сказок, классика XIX–нач. XX в.,
- * короткие авторские описания животных и Seasons-стихи (в общественном достоянии или народные).
- */
 object MnemoData {
 
-    // ===========================================================
-    //                          ОСЕНЬ
-    // ===========================================================
     private val autumnTexts = listOf(
-        // 4-5 лет (4 клетки)
         MnemoText(
             id = "autumn_1", title = "Листья жёлтые летят",
             theme = MnemoTheme.AUTUMN, age = MnemoAge.AGE_4_5, type = MnemoType.POEM,
@@ -52,7 +43,7 @@ object MnemoData {
                 MnemoLine("Будет сытым мой зверёк.", "😋")
             )
         ),
-        // 5-6 лет (6 клеток)
+
         MnemoText(
             id = "autumn_5", title = "Осень",
             theme = MnemoTheme.AUTUMN, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
@@ -137,7 +128,7 @@ object MnemoData {
                 MnemoLine("И домой возьму с собой.", "🏠")
             )
         ),
-        // 6-7 лет (9 клеток)
+
         MnemoText(
             id = "autumn_12", title = "Как звери готовятся к зиме",
             theme = MnemoTheme.AUTUMN, age = MnemoAge.AGE_6_7, type = MnemoType.STORY,
@@ -170,11 +161,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                          ЗИМА
-    // ===========================================================
     private val winterTexts = listOf(
-        // 4-5 лет (4 клетки)
+
         MnemoText(
             id = "winter_1", title = "Снег пушистый за окном",
             theme = MnemoTheme.WINTER, age = MnemoAge.AGE_4_5, type = MnemoType.POEM,
@@ -215,7 +203,7 @@ object MnemoData {
                 MnemoLine("Со добра коня упал.", "😮")
             )
         ),
-        // 5-6 лет (6 клеток)
+
         MnemoText(
             id = "winter_5", title = "Зима",
             theme = MnemoTheme.WINTER, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
@@ -276,7 +264,7 @@ object MnemoData {
                 MnemoLine("Медведь крепко спит в берлоге до весны.", "🐻")
             )
         ),
-        // 6-7 лет (9 клеток)
+
         MnemoText(
             id = "winter_10", title = "Зимние забавы",
             theme = MnemoTheme.WINTER, age = MnemoAge.AGE_6_7, type = MnemoType.STORY,
@@ -309,11 +297,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                          ВЕСНА
-    // ===========================================================
     private val springTexts = listOf(
-        // 4-5 лет (4 клетки)
+
         MnemoText(
             id = "spring_1", title = "Солнце светит, снег растаял",
             theme = MnemoTheme.SPRING, age = MnemoAge.AGE_4_5, type = MnemoType.POEM,
@@ -374,7 +359,7 @@ object MnemoData {
                 MnemoLine("Зима нам надоела, весь хлеб у нас поела!", "🌾")
             )
         ),
-        // 5-6 лет (6 клеток)
+
         MnemoText(
             id = "spring_7", title = "Весна",
             theme = MnemoTheme.SPRING, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
@@ -423,7 +408,7 @@ object MnemoData {
                 MnemoLine("С хлебом обильным!", "🌾")
             )
         ),
-        // 6-7 лет (9 клеток)
+
         MnemoText(
             id = "spring_11", title = "Весеннее пробуждение",
             theme = MnemoTheme.SPRING, age = MnemoAge.AGE_6_7, type = MnemoType.POEM,
@@ -456,11 +441,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                          ЛЕТО
-    // ===========================================================
     private val summerTexts = listOf(
-        // 4-5 лет (4 клетки)
+
         MnemoText(
             id = "summer_1", title = "Летом солнышко печёт",
             theme = MnemoTheme.SUMMER, age = MnemoAge.AGE_4_5, type = MnemoType.POEM,
@@ -511,7 +493,7 @@ object MnemoData {
                 MnemoLine("Колоколнышка!", "🔔")
             )
         ),
-        // 5-6 лет (6 клеток)
+
         MnemoText(
             id = "summer_6", title = "Лето",
             theme = MnemoTheme.SUMMER, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
@@ -560,7 +542,7 @@ object MnemoData {
                 MnemoLine("На море было очень весело!", "😄")
             )
         ),
-        // 6-7 лет (9 клеток)
+
         MnemoText(
             id = "summer_10", title = "Жаркий полдень",
             theme = MnemoTheme.SUMMER, age = MnemoAge.AGE_6_7, type = MnemoType.POEM,
@@ -593,11 +575,9 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                       ПОТЕШКИ
-    // ===========================================================
+
     private val poteshkiTexts = listOf(
-        // === 4-5 лет (4 клетки) ===
+
         MnemoText(
             id = "poteshki_1", title = "Как у нашего кота",
             theme = MnemoTheme.POTESHKI, age = MnemoAge.AGE_4_5, type = MnemoType.POTESHKA,
@@ -708,7 +688,7 @@ object MnemoData {
                 MnemoLine("Вот так, вот так топни ножкой!", "👣")
             )
         ),
-        // === 5-6 лет (6 клеток) ===
+
         MnemoText(
             id = "poteshki_12", title = "Сорока-белобока",
             theme = MnemoTheme.POTESHKI, age = MnemoAge.AGE_5_6, type = MnemoType.POTESHKA,
@@ -841,7 +821,7 @@ object MnemoData {
                 MnemoLine("— Ну летите как хотите, только крылья берегите!", "🪶")
             )
         ),
-        // === 6-7 лет (9 клеток) ===
+
         MnemoText(
             id = "poteshki_23", title = "Ладушки",
             theme = MnemoTheme.POTESHKI, age = MnemoAge.AGE_6_7, type = MnemoType.POTESHKA,
@@ -857,7 +837,7 @@ object MnemoData {
                 MnemoLine("На головку сели!", "👶")
             )
         ),
-        // НОВЫЕ — длинные потешки по образцу для 9 клеток
+
         MnemoText(
             id = "poteshki_24", title = "Сорока-ворона",
             theme = MnemoTheme.POTESHKI, age = MnemoAge.AGE_6_7, type = MnemoType.POTESHKA,
@@ -890,11 +870,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                          СКАЗКИ
-    // ===========================================================
     private val skazkiTexts = listOf(
-        // === 5-6 лет (6 клеток) ===
+
         MnemoText(
             id = "skazki_1", title = "Репка",
             theme = MnemoTheme.SKAZKI, age = MnemoAge.AGE_5_6, type = MnemoType.TALE,
@@ -1015,7 +992,7 @@ object MnemoData {
                 MnemoLine("Дед вернулся, собака залаяла — и звери разбежались.", "🐕")
             )
         ),
-        // === 6-7 лет (9 клеток) ===
+
         MnemoText(
             id = "skazki_11", title = "Колобок",
             theme = MnemoTheme.SKAZKI, age = MnemoAge.AGE_6_7, type = MnemoType.TALE,
@@ -1061,7 +1038,7 @@ object MnemoData {
                 MnemoLine("Козлята выскочили целые и невредимые!", "🎉")
             )
         ),
-        // НОВЫЕ — русские народные сказки по образцу
+ 
         MnemoText(
             id = "skazki_14", title = "Лисичка со скалочкой",
             theme = MnemoTheme.SKAZKI, age = MnemoAge.AGE_5_6, type = MnemoType.TALE,
@@ -1091,11 +1068,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //                       ПРО ЖИВОТНЫХ
-    // ===========================================================
     private val animalsTexts = listOf(
-        // === 4-5 лет (4 клетки) — короткие описания для малышей ===
+
         MnemoText(
             id = "animals_1", title = "Котик",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
@@ -1136,7 +1110,7 @@ object MnemoData {
                 MnemoLine("Она плавает быстро-быстро.", "🏊")
             )
         ),
-        // === 5-6 лет (6 клеток) — основные оригинальные тексты ===
+
         MnemoText(
             id = "animals_5", title = "Ёжик",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
@@ -1269,7 +1243,7 @@ object MnemoData {
                 MnemoLine("Детёныш лошади — жеребёнок.", "🐴")
             )
         ),
-        // === 6-7 лет (9 клеток) — мои по образцу ===
+
         MnemoText(
             id = "animals_16", title = "Дельфин",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_6_7, type = MnemoType.STORY,
@@ -1302,11 +1276,8 @@ object MnemoData {
         )
     )
 
-    // ===========================================================
-    //          ОПИСАТЕЛЬНЫЕ СХЕМЫ (много на категорию)
-    // ===========================================================
     val descriptiveSchemes = listOf(
-        // === Овощи (12) ===
+
         DescriptiveScheme(id = "desc_veg_1", title = "Помидор", category = DescriptiveCategory.VEGETABLES, emoji = "🍅"),
         DescriptiveScheme(id = "desc_veg_2", title = "Огурец", category = DescriptiveCategory.VEGETABLES, emoji = "🥒"),
         DescriptiveScheme(id = "desc_veg_3", title = "Морковь", category = DescriptiveCategory.VEGETABLES, emoji = "🥕"),
@@ -1319,7 +1290,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_veg_10", title = "Горошек", category = DescriptiveCategory.VEGETABLES, emoji = "🟢"),
         DescriptiveScheme(id = "desc_veg_11", title = "Баклажан", category = DescriptiveCategory.VEGETABLES, emoji = "🍆"),
         DescriptiveScheme(id = "desc_veg_12", title = "Кукуруза", category = DescriptiveCategory.VEGETABLES, emoji = "🌽"),
-        // === Фрукты (14) — добавлены ягоды ===
+
         DescriptiveScheme(id = "desc_fru_1", title = "Яблоко", category = DescriptiveCategory.FRUITS, emoji = "🍎"),
         DescriptiveScheme(id = "desc_fru_2", title = "Груша", category = DescriptiveCategory.FRUITS, emoji = "🍐"),
         DescriptiveScheme(id = "desc_fru_3", title = "Банан", category = DescriptiveCategory.FRUITS, emoji = "🍌"),
@@ -1334,7 +1305,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_fru_12", title = "Черника", category = DescriptiveCategory.FRUITS, emoji = "🫐"),
         DescriptiveScheme(id = "desc_fru_13", title = "Дыня", category = DescriptiveCategory.FRUITS, emoji = "🍈"),
         DescriptiveScheme(id = "desc_fru_14", title = "Мандарин", category = DescriptiveCategory.FRUITS, emoji = "🍊"),
-        // === Животные (15) ===
+
         DescriptiveScheme(id = "desc_an_1", title = "Корова", category = DescriptiveCategory.ANIMALS, emoji = "🐄"),
         DescriptiveScheme(id = "desc_an_2", title = "Лошадь", category = DescriptiveCategory.ANIMALS, emoji = "🐎"),
         DescriptiveScheme(id = "desc_an_3", title = "Собака", category = DescriptiveCategory.ANIMALS, emoji = "🐕"),
@@ -1350,7 +1321,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_an_13", title = "Панда", category = DescriptiveCategory.ANIMALS, emoji = "🐼"),
         DescriptiveScheme(id = "desc_an_14", title = "Обезьяна", category = DescriptiveCategory.ANIMALS, emoji = "🐵"),
         DescriptiveScheme(id = "desc_an_15", title = "Овца", category = DescriptiveCategory.ANIMALS, emoji = "🐑"),
-        // === Птицы (10) ===
+ 
         DescriptiveScheme(id = "desc_bird_1", title = "Воробей", category = DescriptiveCategory.BIRDS, emoji = "🐦"),
         DescriptiveScheme(id = "desc_bird_2", title = "Петух", category = DescriptiveCategory.BIRDS, emoji = "🐓"),
         DescriptiveScheme(id = "desc_bird_3", title = "Утка", category = DescriptiveCategory.BIRDS, emoji = "🦆"),
@@ -1361,7 +1332,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_bird_8", title = "Дятел", category = DescriptiveCategory.BIRDS, emoji = "🐦"),
         DescriptiveScheme(id = "desc_bird_9", title = "Аист", category = DescriptiveCategory.BIRDS, emoji = "🕊️"),
         DescriptiveScheme(id = "desc_bird_10", title = "Пингвин", category = DescriptiveCategory.BIRDS, emoji = "🐧"),
-        // === Игрушки (10) ===
+
         DescriptiveScheme(id = "desc_toy_1", title = "Мяч", category = DescriptiveCategory.TOYS, emoji = "⚽"),
         DescriptiveScheme(id = "desc_toy_2", title = "Кукла", category = DescriptiveCategory.TOYS, emoji = "🪆"),
         DescriptiveScheme(id = "desc_toy_3", title = "Машинка", category = DescriptiveCategory.TOYS, emoji = "🚗"),
@@ -1372,7 +1343,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_toy_8", title = "Робот", category = DescriptiveCategory.TOYS, emoji = "🤖"),
         DescriptiveScheme(id = "desc_toy_9", title = "Юла", category = DescriptiveCategory.TOYS, emoji = "🌀"),
         DescriptiveScheme(id = "desc_toy_10", title = "Воздушный змей", category = DescriptiveCategory.TOYS, emoji = "🪁"),
-        // === Транспорт (11) ===
+
         DescriptiveScheme(id = "desc_tr_1", title = "Машина", category = DescriptiveCategory.TRANSPORT, emoji = "🚗"),
         DescriptiveScheme(id = "desc_tr_2", title = "Самолёт", category = DescriptiveCategory.TRANSPORT, emoji = "✈️"),
         DescriptiveScheme(id = "desc_tr_3", title = "Поезд", category = DescriptiveCategory.TRANSPORT, emoji = "🚂"),
@@ -1384,7 +1355,7 @@ object MnemoData {
         DescriptiveScheme(id = "desc_tr_9", title = "Лодка", category = DescriptiveCategory.TRANSPORT, emoji = "⛵"),
         DescriptiveScheme(id = "desc_tr_10", title = "Ракета", category = DescriptiveCategory.TRANSPORT, emoji = "🚀"),
         DescriptiveScheme(id = "desc_tr_11", title = "Грузовик", category = DescriptiveCategory.TRANSPORT, emoji = "🚛"),
-        // === Одежда (10) ===
+ 
         DescriptiveScheme(id = "desc_cl_1", title = "Кепка", category = DescriptiveCategory.CLOTHES, emoji = "🧢"),
         DescriptiveScheme(id = "desc_cl_2", title = "Куртка", category = DescriptiveCategory.CLOTHES, emoji = "🧥"),
         DescriptiveScheme(id = "desc_cl_3", title = "Шарф", category = DescriptiveCategory.CLOTHES, emoji = "🧣"),
@@ -1397,9 +1368,6 @@ object MnemoData {
         DescriptiveScheme(id = "desc_cl_10", title = "Кроссовки", category = DescriptiveCategory.CLOTHES, emoji = "👟")
     )
 
-    // ===========================================================
-    //                       ПУБЛИЧНЫЕ МЕТОДЫ
-    // ===========================================================
     val allTexts: List<MnemoText> = autumnTexts + winterTexts + springTexts + summerTexts +
         poteshkiTexts + skazkiTexts + animalsTexts
 
@@ -1429,13 +1397,9 @@ object MnemoData {
         return if (list.isEmpty()) null else list.random()
     }
 
-    /**
-     * План вопросов и иконок для каждой категории описательного рассказа.
-     * Свой набор из 6 пунктов для овощей, животных, птиц, игрушек, транспорта, одежды.
-     */
     fun getQuestionsForCategory(category: DescriptiveCategory): QuestionPlan {
         return when (category) {
-            // Овощи и Фрукты — одинаковый план
+   
             DescriptiveCategory.VEGETABLES,
             DescriptiveCategory.FRUITS -> QuestionPlan(
                 questions = listOf(
