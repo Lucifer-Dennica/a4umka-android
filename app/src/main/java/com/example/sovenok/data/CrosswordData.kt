@@ -20,7 +20,7 @@ object CrosswordData {
         CrosswordWord("ТИГР", "🐯"), CrosswordWord("МЫЛО", "🧼"), CrosswordWord("ЛОПА", "🥄"),
         CrosswordWord("МУХА", "🪰"), CrosswordWord("ПЕРО", "🪶"), CrosswordWord("ВЕЕР", "🪭"),
         CrosswordWord("ОКНО", "🪟"), CrosswordWord("ИГЛА", "🪡"), CrosswordWord("ЛЫЖИ", "🎿"),
-        CrosswordWord("СТУЛ", "🪑"), CrosswordWord("ЗУБ", "🦷")         
+        CrosswordWord("СТУЛ", "🪑")       
     ).filter { it.word.length in 3..4 }
 
     private val mediumWords = listOf(
@@ -67,7 +67,7 @@ object CrosswordData {
         CrosswordWord("ГИПОПОТАМ", "🦛"), CrosswordWord("ОБЕЗЬЯНА", "🐵"),
         CrosswordWord("ЕХИДНА", "🦔"), CrosswordWord("БАКЛАЖАН", "🍆"),
         CrosswordWord("ОРАНГУТАН", "🦧"), CrosswordWord("КРОТ", "🦫"),
-        CrosswordWord("ПАВЛИН", "🦚"), CrosswordWord("КРОКОДИЛ", "🐊")
+        CrosswordWord("ПАВЛИН", "🦚")
     )
 
     private fun poolFor(d: CrosswordDifficulty) = when (d) {
