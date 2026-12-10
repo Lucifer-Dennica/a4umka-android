@@ -84,6 +84,7 @@ object SoundSchemeData {
         SoundWord("ОКНО", "🪟", listOf(V, H, H, V)),
         SoundWord("ИГЛА", "🪡", listOf(V, H, H, V)),
         SoundWord("МУХА", "🪰", listOf(H, V, H, V))
+        SoundWord("ПЕРО", "🪶", listOf(H, V, H, V)),
     )
 
     private val words5 = listOf(
@@ -119,6 +120,11 @@ object SoundSchemeData {
         SoundWord("НИТКА", "🧵", listOf(S, V, H, H, V)),
         SoundWord("КУКЛА", "🪆", listOf(H, V, H, H, V)),
         SoundWord("ДРОВА", "🪵", listOf(H, H, V, H, V))
+        SoundWord("ПЕРЕЦ", "🫑", listOf(H, V, H, V, H)),
+        SoundWord("БАНКА", "🫙", listOf(H, V, H, H, V)),
+        SoundWord("ГОРОХ", "🫛", listOf(H, V, H, V, H)),
+        SoundWord("ЛОТОС", "🪷", listOf(H, V, H, V, H)),
+        SoundWord("КРЫЛО", "🪽", listOf(H, H, V, H, V)),
     ).filter { it.sounds.size == 5 }
 
     private fun poolFor(l: SoundSchemeLength) = when (l) {
