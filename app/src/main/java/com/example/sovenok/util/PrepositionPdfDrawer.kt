@@ -311,6 +311,26 @@ object PrepositionPdfDrawer {
         }
     }
 
+    private fun drawHeadingLeft(canvas: Canvas, text: String, x: Float, y: Float, paint: Paint, maxW: Float): Float {
+        if (paint.measureText(text) <= maxW) {
+            canvas.drawText(text, x, y, paint)
+            return y
+        }
+        val words = text.split(" ").filter { it.isNotBlank() }
+        val lines = mutableListOf<String>()
+        val cur = StringBuilder()
+        for (w in words) {
+            val add = if (cur.isEmpty()) w else " $w"
+            if (paint.measureText(cur.toString() + add) <= maxW || cur.isEmpty()) cur.append(add)
+            else { lines.add(cur.toString()); cur.clear(); cur.append(w) }
+        }
+        if (cur.isNotEmpty()) lines.add(cur.toString())
+        val take = lines.take(2)
+        var by = y
+        for (l in take) { canvas.drawText(l, x, by, paint); by += 14f }
+        return by - 14f
+    }
+
     private fun drawAssetImage(canvas: Canvas, context: Context, folder: String, fileName: String, cx: Float, cy: Float, maxWidth: Float, maxHeight: Float) {
         val assetPath = "prepositions/$folder/$fileName.png"
         var bitmap = bitmapCache[assetPath]
