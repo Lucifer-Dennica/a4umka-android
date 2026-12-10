@@ -16,7 +16,7 @@ object PrepositionPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
     private const val ANSWERS_PER_PAGE_DEFAULT = 56
-    private const val ANSWERS_PER_PAGE_DRAW = 6
+    private const val ANSWERS_PER_PAGE_DRAW = 18
 
     private val bitmapCache = mutableMapOf<String, Bitmap?>()
     fun clearCache() { bitmapCache.clear() }
@@ -377,10 +377,10 @@ object PrepositionPdfDrawer {
         canvas.drawText(subText, PAGE_WIDTH / 2f, 112f, subPaint)
 
         if (isDraw) {
-            val ansPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            val ansPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.parseColor("#37474F"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
             val cols = 3
             val rows = (tasks.size + cols - 1) / cols
-            val startY = 150f
+            val startY = 140f
             val cellW = (PAGE_WIDTH - 80f) / cols
             val cellH = (PAGE_HEIGHT - startY - 40f) / rows
             for ((k, task) in tasks.withIndex()) {
@@ -389,10 +389,10 @@ object PrepositionPdfDrawer {
                 val row = k / cols
                 val cx = 40f + col * cellW + cellW / 2f
                 val cellTop = startY + row * cellH
-                val imgCy = cellTop + cellH * 0.42f
-                val maxImg = minOf(cellW - 24f, cellH * 0.6f).coerceAtLeast(40f)
+                val imgCy = cellTop + cellH * 0.38f
+                val maxImg = minOf(cellW - 20f, cellH * 0.5f).coerceAtMost(50f)
                 drawAssetImage(canvas, context, task.scene.folderName, task.preposition.fileName, cx, imgCy, maxImg, maxImg)
-                canvas.drawText("$globalNum. ${task.scene.targetName} ${task.correctAnswer}", cx, cellTop + cellH - 6f, ansPaint)
+                canvas.drawText("$globalNum. ${task.scene.targetName} ${task.correctAnswer}", cx, cellTop + cellH - 4f, ansPaint)
             }
         } else {
             val ansPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
