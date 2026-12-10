@@ -100,19 +100,33 @@ fun PrepositionGeneratorScreen(
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.taskType == PrepositionTaskType.FIND_WORD, onClick = {
-                                    config = config.copy(taskType = PrepositionTaskType.FIND_WORD, tasksCount = if (config.tasksCount == 3) 4 else config.tasksCount)
+                                    config = config.copy(
+                                        taskType = PrepositionTaskType.FIND_WORD,
+                                        tasksCount = if (config.tasksCount !in listOf(4, 6, 9)) 6 else config.tasksCount,
+                                        pagesCount = config.pagesCount.coerceIn(1, 6)
+                                    )
                                 })
                                 Text("Где находится? — обведи верные слова")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.taskType == PrepositionTaskType.FIND_PICTURE, onClick = {
-                                    config = config.copy(taskType = PrepositionTaskType.FIND_PICTURE, tasksCount = if (config.tasksCount !in 3..4) 4 else config.tasksCount)
+                                    config = config.copy(
+                                        taskType = PrepositionTaskType.FIND_PICTURE,
+                                        tasksCount = if (config.tasksCount !in listOf(3, 4)) 4 else config.tasksCount,
+                                        pagesCount = config.pagesCount.coerceIn(1, 6)
+                                    )
                                 })
                                 Text("Найди картинку — выбери подходящую")
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.taskType == PrepositionTaskType.DRAW_SELF, onClick = {
-                                    config = config.copy(taskType = PrepositionTaskType.DRAW_SELF, tasksCount = if (config.tasksCount == 3) 4 else config.tasksCount)
+                                    val tc = if (config.tasksCount !in listOf(4, 6)) 4 else config.tasksCount
+                                    val maxP = if (tc == 6) 3 else 4
+                                    config = config.copy(
+                                        taskType = PrepositionTaskType.DRAW_SELF,
+                                        tasksCount = tc,
+                                        pagesCount = config.pagesCount.coerceIn(1, maxP)
+                                    )
                                 })
                                 Text("Нарисуй сам — дорисуй предмет")
                             }
@@ -158,7 +172,11 @@ fun PrepositionGeneratorScreen(
                         Text("Заданий на листе", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val counts = if (config.taskType == PrepositionTaskType.FIND_PICTURE) listOf(3, 4) else listOf(4, 6, 9)
+                            val counts = when (config.taskType) {
+                                PrepositionTaskType.FIND_PICTURE -> listOf(3, 4)
+                                PrepositionTaskType.DRAW_SELF -> listOf(4, 6)
+                                else -> listOf(4, 6, 9)
+                            }
                             counts.forEach { count ->
                                 FilterChip(
                                     selected = config.tasksCount == count,
@@ -181,7 +199,11 @@ fun PrepositionGeneratorScreen(
                         Text("Сколько листов", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(1, 2, 3, 4, 5, 6).forEach { count ->
+                            val pageCounts = when (config.taskType) {
+                                PrepositionTaskType.DRAW_SELF -> if (config.tasksCount == 6) listOf(1, 2, 3) else listOf(1, 2, 3, 4)
+                                else -> listOf(1, 2, 3, 4, 5, 6)
+                            }
+                            pageCounts.forEach { count ->
                                 FilterChip(
                                     selected = config.pagesCount == count,
                                     onClick = { config = config.copy(pagesCount = count) },
@@ -191,7 +213,7 @@ fun PrepositionGeneratorScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Заданий всего: ${config.pagesCount * config.tasksCount} · на листе ответов вмещается до 56, поэтому листов с ответами: ${((config.pagesCount * config.tasksCount + 55) / 56)}",
+                            "Заданий всего: ${config.pagesCount * config.tasksCount}" + if (config.taskType == PrepositionTaskType.DRAW_SELF) " · на листе ответов вмещается 6, листов с ответами: ${((config.pagesCount * config.tasksCount + 5) / 6)}" else " · на листе ответов вмещается до 56, листов с ответами: ${((config.pagesCount * config.tasksCount + 55) / 56)}",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
