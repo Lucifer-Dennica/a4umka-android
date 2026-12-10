@@ -28,8 +28,15 @@ object PrepositionPdfDrawer {
         else -> ANSWERS_PER_PAGE_DEFAULT
     }
 
-    private fun lineOrder(n: Int, pageNum: Int): List<Int> =
-        (0 until n).shuffled(Random(pageNum * 7919L + n * 131L + 17L))
+    private fun lineOrder(n: Int, pageNum: Int): List<Int> {
+        if (n <= 1) return listOf(0)
+        val rnd = Random(pageNum * 7919L + n * 131L + 17L)
+        repeat(60) {
+            val p = (0 until n).shuffled(rnd)
+            if (p.indices.all { p[it] != it }) return p
+        }
+        return (0 until n).map { (it + 1) % n } // запасной беспорядок
+    }
 
     fun generatePreview(config: PrepositionConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
@@ -188,7 +195,6 @@ object PrepositionPdfDrawer {
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
         val dotPaint = Paint().apply { color = Color.parseColor("#43A047"); style = Paint.Style.FILL }
 
-        // ===== CONNECT: две независимые колонки, N картинок слева + N строчек справа =====
         if (isConnect) {
             val n = tasks.size
             val order = lineOrder(n, pageNum)
@@ -203,19 +209,17 @@ object PrepositionPdfDrawer {
                 val bottom = top + cellHeight - 8f
                 val cy = (top + bottom) / 2f
 
-                // левая карточка — картинка tasks[i]
                 val left = margin + 5f
                 val right = left + halfW
                 canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBgPaint)
                 canvas.drawRoundRect(RectF(left, top, right, bottom), 10f, 10f, cardBorderPaint)
                 canvas.drawCircle(left + 20f, top + 20f, 12f, numCirclePaint)
                 canvas.drawText("${globalStart + i + 1}", left + 20f, top + 25f, numPaint)
-                val imgCy = (top + 34f + bottom) / 2f
-                val maxImg = minOf(halfW - 30f, bottom - top - 44f).coerceAtLeast(30f)
+                val imgCy = (top + bottom) / 2f
+                val maxImg = minOf(halfW - 20f, bottom - top - 14f).coerceAtLeast(40f)
                 drawAssetImage(canvas, context, tasks[i].scene.folderName, tasks[i].preposition.fileName, left + halfW / 2f, imgCy, maxImg, maxImg)
                 canvas.drawCircle(right - 14f, cy, 6f, dotPaint)
 
-                // правая карточка — строчка tasks[order[i]]
                 val rLeft = margin + halfW + 16f
                 val rRight = PAGE_WIDTH - margin - 5f
                 canvas.drawRoundRect(RectF(rLeft, top, rRight, bottom), 10f, 10f, cardBgPaint)
@@ -342,13 +346,8 @@ object PrepositionPdfDrawer {
 
                     val zoneH = zoneBottom - zoneTop
                     val imgW = (right - left) - 30f
-                    val baseMaxH: Float
-                    val imgCy: Float
-                    when (task.preposition) {
-                        PrepositionEnum.POD -> { baseMaxH = zoneH * 0.55f; imgCy = zoneTop + baseMaxH / 2f + 4f }
-                        PrepositionEnum.NAD, PrepositionEnum.NA -> { baseMaxH = zoneH * 0.55f; imgCy = zoneBottom - baseMaxH / 2f - 4f }
-                        else -> { baseMaxH = zoneH - 16f; imgCy = (zoneTop + zoneBottom) / 2f }
-                    }
+                    val baseMaxH = (zoneH * 0.62f).coerceAtLeast(40f)
+                    val imgCy = (zoneTop + zoneBottom) / 2f
                     val maxImg = minOf(imgW, baseMaxH).coerceAtLeast(40f)
                     drawBaseImage(canvas, context, task.scene.baseFile, cx, imgCy, maxImg, maxImg)
                 }
@@ -499,12 +498,12 @@ object PrepositionPdfDrawer {
             val totalTasks = config.pagesCount * config.tasksCount
             for ((k, _) in tasks.withIndex()) {
                 val globalNum = startIdx + k + 1
-                val taskPage = (globalNum - 1) / tc         
-                val posInPage = (globalNum - 1) % tc         
+                val taskPage = (globalNum - 1) / tc
+                val posInPage = (globalNum - 1) % tc
                 val nOnPage = minOf(tc, totalTasks - taskPage * tc)
                 val order = lineOrder(nOnPage, taskPage + 1)
                 val picLocal = if (posInPage < order.size) order[posInPage] + 1 else posInPage + 1
-                val picGlobal = taskPage * tc + picLocal   
+                val picGlobal = taskPage * tc + picLocal
 
                 val col = if (k < perCol) 0 else 1
                 val rowInCol = if (k < perCol) k else k - perCol
