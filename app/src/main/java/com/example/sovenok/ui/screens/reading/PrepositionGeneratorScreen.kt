@@ -291,23 +291,84 @@ fun PrepositionGeneratorScreen(
 
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Как заниматься по этим листам", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text("Предлоги в картинках", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "«Где мяч?» — «Там». Знакомо? Ребёнок видит, где лежит предмет, но ему не хватает слов, чтобы это описать. Наши листы помогают превратить указательный жест в полноценную фразу: «мяч под столом», «кот в корзине».\n\n" +
-                        "Задания развивают:\n" +
-                        "• Связную речь — ребёнок строит предложение целиком.\n" +
-                        "• Пространственное мышление — понимание верха, низа, переда и зада.\n" +
-                        "• Грамматику — предлог требует правильного падежа.\n" +
-                        "• Ориентировку «лево — право», так необходимую в школе.\n\n" +
-                        "Для кого подходит:\n" +
-                        "• 4 года — начните с «Простых» (на, под, в).\n" +
-                        "• 5 лет — переходите к «Основным» (над, за, перед).\n" +
-                        "• 6–7 лет — используйте все предлоги, включая сложные (между, слева, справа).\n\n" +
-                        "Совет: даже если ребёнок правильно обвёл слово, попросите его проговорить всю фразу вслух. А режим «Нарисуй сам» отлично тренирует слуховое внимание — ведь ответ нельзя подсмотреть, его нужно услышать!",
-                        style = MaterialTheme.typography.bodyLarge
+                        "«Где мяч?» — «Там». Знакомый ответ? Ребёнок отлично видит, где лежит предмет, но сказать словами не может: не хватает маленьких слов — предлогов. Приложение делает готовые листы формата A4, где предлоги показаны так, что разница видна глазами: на одной картинке мяч на столе, на другой — под столом, на третьей — за коробкой. Ребёнок учится не показывать пальцем, а строить фразу целиком: «мяч под столом», «кот в корзине». Нажимаете «Сохранить в PDF» — и сразу отправляете на печать.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Кнопка ↻ вверху экрана создаёт новый лист: другие предметы, другие предлоги, другие сценки. Один ребёнок может заниматься неделями без повторов, а воспитателю хватит пары минут, чтобы напечатать разные листы на всю группу. Галочка «Добавить ответы» кладёт вторым листом страницу для взрослого.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Что это такое и в чём польза", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "На каждом листе — простая понятная сценка: стол, стул, коробка, корзина, дерево или полка, а рядом предмет — мяч, яблоко, кот, птичка, мышка, машинка, кубик или цветок. Задача ребёнка — определить, где именно находится предмет, и назвать это словами. Всего в заданиях девять предлогов: на, под, в, над, за, перед, между, слева от, справа от.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Предлоги — это «скелет» фразы: без них речь рассыпается на отдельные слова. Дети, которые уверенно пользуются предлогами, раньше начинают говорить развёрнутыми предложениями и легче пересказывают.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Вот что развивают эти листы:", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("• Связную речь — ребёнок строит фразу целиком, а не отвечает одним словом «там».", style = MaterialTheme.typography.bodySmall)
+                    Text("• Пространственное мышление — понимание, что предмет может быть выше, ниже, внутри, за или между.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Грамматику — предлог требует своего падежа: «на столе», но «под столом».", style = MaterialTheme.typography.bodySmall)
+                    Text("• Внимание к деталям — в режиме выбора картинки различаются только положением предмета.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Понимание инструкции — умение выполнить то, что сказали словами, а не показали пальцем.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• 4 года — уровень «Простые»: на, под, в. Начните с режима «Нарисуй сам» или разбирайте картинки вслух вместе.", style = MaterialTheme.typography.bodySmall)
+                    Text("• 5 лет — уровень «Основные»: добавляются над, за, перед. Подойдут режимы «Где находится?» и «Найди картинку».", style = MaterialTheme.typography.bodySmall)
+                    Text("• 6–7 лет — уровень «Все»: между, слева от, справа от. Здесь же полезен режим «Соедини»: ребёнок уже читает короткие строчки сам.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Режимы заданий", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Где находится? — под картинкой три варианта словами, нужный ребёнок обводит.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Найди картинку — наоборот: сверху написана фраза, а ниже три похожие картинки. Обвести нужно ту, что подходит.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Нарисуй сам — на листе только стол или коробка и задание «Нарисуй кота на стуле». Ребёнок дорисовывает предмет сам.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Соедини — слева картинки, справа перепутанные строчки. Нужно соединить линиями то, что подходит друг другу.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Какой навык развивает", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Главный навык — речевой. Ребёнок переходит от указательного жеста к фразе. Логопеды называют это работой над предложно-падежными конструкциями, и в занятиях перед школой она занимает не последнее место. Второй навык — ориентировка в пространстве: чтобы понять «между коробками», нужно удержать в голове сразу три объекта.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Подготовка к школе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "На собеседовании перед первым классом ребёнка почти наверняка попросят выполнить устную инструкцию: «положи карандаш справа от книги», «нарисуй кружок над домиком». Задания с предлогами — прямая тренировка этого умения.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Советы родителям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• Проговаривайте вслух: даже если ребёнок обвёл верно, попросите сказать фразу целиком.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Начинайте с трёх предлогов: на, под, в — этого достаточно на первые недели.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Переносите в жизнь: «положи ложку слева от тарелки», «спрячь мишку под подушку».", style = MaterialTheme.typography.bodySmall)
+                    Text("• Не исправляйте резко: если ребёнок сказал «на столом», просто повторите правильно — «да, на столе».", style = MaterialTheme.typography.bodySmall)
+                    Text("• Занимайтесь по 5–10 минут два-три раза в неделю. Один лист за подход.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Где использовать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("• дома — короткое занятие перед ужином или спокойное дело в тихий час;", style = MaterialTheme.typography.bodySmall)
+                    Text("• в детском саду — на занятиях по развитию речи;", style = MaterialTheme.typography.bodySmall)
+                    Text("• у логопеда — материал для отработки предложно-падежных конструкций;", style = MaterialTheme.typography.bodySmall)
+                    Text("• в дорогу — распечатанный лист и карандаш работают без интернета.", style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
