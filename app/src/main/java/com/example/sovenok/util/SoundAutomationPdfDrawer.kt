@@ -234,7 +234,7 @@ object SoundAutomationPdfDrawer {
         canvas.drawText(suffix, startX + w1 + w2, y, leftBase)
     }
 
-    private fun drawHighlightByLetter(canvas: Canvas, text: String, letter: String, x: Float, y: Float, basePaint: Paint, hlPaint: Paint) {
+    private fun drawHighlightByLetter(canvas: Canvas, text: String, letter: Char, x: Float, y: Float, basePaint: Paint, hlPaint: Paint) {
         val leftBase = Paint(basePaint).apply { textAlign = Paint.Align.LEFT }
         val leftHl = Paint(hlPaint).apply { textAlign = Paint.Align.LEFT }
         var total = 0f
@@ -350,7 +350,7 @@ object SoundAutomationPdfDrawer {
                 val currentHighlightPaint = if (bIndex == 4) Paint(highlightPaint).apply { textSize = 16f } else highlightPaint
 
                 if (bIndex == 4) {
-                    drawHighlightByLetter(canvas, item.first, config.sound.letter, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                    drawHighlightByLetter(canvas, item.first, config.sound.letter[0], cx, cy + 6f, currentTextPaint, currentHighlightPaint)
                 } else {
                     drawHighlightedText(canvas, item.first, item.second, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
                 }
