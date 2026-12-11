@@ -272,8 +272,10 @@ object SoundAutomationPdfDrawer {
                 val cx = cardLeft + (cardRight - cardLeft) / 2f
                 val cy = cardTop + (cardBottom - cardTop) / 2f
 
-                val currentTextPaint = if (bIndex == 4) Paint(textPaint).also { it.textSize = 16f } else textPaint
-                val currentHighlightPaint = if (bIndex == 4) Paint(highlightPaint).also { it.textSize = 16f } else highlightPaint
+                val smallTextPaint = Paint(textPaint).apply { textSize = 16f }
+                val smallHighlightPaint = Paint(highlightPaint).apply { textSize = 16f }
+                val currentTextPaint = if (bIndex == 4) smallTextPaint else textPaint
+                val currentHighlightPaint = if (bIndex == 4) smallHighlightPaint else highlightPaint
 
                 drawHighlightedText(canvas, item.first, item.second, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
 
