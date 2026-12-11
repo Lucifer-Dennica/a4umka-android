@@ -91,7 +91,7 @@ object SoundAutomationData {
         ),
         wordsEnd = listOf(
             AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("СТУЛ", "🪑", 3, 2), 
-            AutoWord("ФУТБОЛ", "⚽", 5, 2), AutoWord("ОСЁЛ", "🫏", 3, 2),
+            AutoWord("ФУТБОЛ", "⚽", 5, 2), AutoWord("ОСЁЛ", "🐴", 3, 2),
             AutoWord("ПЕНАЛ", "👝", 4, 2), AutoWord("БОКАЛ", "🍷", 4, 2)
         ),
         phrases = listOf(
@@ -103,12 +103,12 @@ object SoundAutomationData {
             Pair("Клава пила сок", 1)
         ),
         whereIsSound = listOf(
-            AutoWord("ЛОПАТА", "🪏", 0, 0), AutoWord("ЮЛА", "🪀", 1, 1), 
+            AutoWord("ЛИМОН", "🍋", 0, 0), AutoWord("ЮЛА", "🪀", 1, 1), 
             AutoWord("СТОЛ", "🪵", 3, 2), AutoWord("ПАЛАТКА", "⛺", 3, 1),
             AutoWord("ЛУНА", "🌙", 0, 0), AutoWord("КУКЛА", "🪆", 3, 1), 
             AutoWord("ДЯТЕЛ", "🐦", 3, 2), AutoWord("ЛЫЖИ", "🎿", 0, 0),
             AutoWord("МОЛОКО", "🥛", 2, 1), AutoWord("ЛОШАДЬ", "🐎", 0, 0), 
-            AutoWord("ОСЁЛ", "🫏", 3, 2), AutoWord("БУЛКА", "🥖", 2, 1),
+            AutoWord("ОСЁЛ", "🐴", 3, 2), AutoWord("БУЛКА", "🥖", 2, 1),
             AutoWord("СТУЛ", "🪑", 3, 2), AutoWord("ЗЕРКАЛО", "🪞", 4, 1),
             AutoWord("ПАЗЛ", "🧩", 2, 1), AutoWord("ИГЛА", "🪡", 3, 2)
         )
