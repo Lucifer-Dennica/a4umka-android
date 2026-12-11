@@ -1,5 +1,6 @@
 package com.example.sovenok.util
 
+import kotlin.random.Random
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -450,6 +451,7 @@ object SoundAutomationPdfDrawer {
         val margin = 40f
         
         if (isAnswer) {
+            val shown = words.shuffled(Random(config.randomSeed)).take(minOf(12, words.size))
             canvas.drawColor(bgColor)
             val titlePaint = Paint()
             titlePaint.isAntiAlias = true
@@ -527,8 +529,8 @@ object SoundAutomationPdfDrawer {
 
             val startY = 145f
 
-            for (index in words.indices) {
-                val word = words[index]
+            for (index in shown.indices) {
+                val word = shown[index]
                 val col: Int
                 val row: Int
                 if (columns == 2) {
@@ -666,8 +668,9 @@ object SoundAutomationPdfDrawer {
         boxPaint.style = Paint.Style.STROKE
         boxPaint.strokeWidth = 1f
 
-        for (index in words.indices) {
-            val word = words[index]
+        val shown = words.shuffled(Random(config.randomSeed)).take(minOf(12, words.size))
+        for (index in shown.indices) {
+            val word = shown[index]
             val col = index % cols
             val row = index / cols
             
