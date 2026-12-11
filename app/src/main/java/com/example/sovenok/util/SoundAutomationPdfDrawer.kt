@@ -254,8 +254,8 @@ object SoundAutomationPdfDrawer {
         var currentY = 130f
         
         val blockTitles = listOf("Слог в начале", "Слог в конце", "Между гласными", "С другим согласным", "Цепочки")
-        val startIndexes = listOf(0, 4, 8, 12, 16)
-        val endIndexes = listOf(4, 8, 12, 16, 18)
+        val startIndexes = listOf(0, 4, 8, 12, 20)
+        val endIndexes = listOf(4, 8, 12, 20, 24)
 
         val blockBgPaint = Paint()
         blockBgPaint.color = Color.WHITE
