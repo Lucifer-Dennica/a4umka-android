@@ -364,7 +364,6 @@ object SoundAutomationPdfDrawer {
         }
     }
 
-    // ПРАВКА: блоки растянуты на весь лист, эмодзи/шрифт крупнее, индикатор-пилюля в углу и под словом
     private fun drawWordsPage(canvas: Canvas, config: SoundAutomationConfig, data: SoundData) {
         drawHeader(canvas, config, "Звук ${config.sound.letter} в словах", "Назови картинку чётко, выделяя звук ${config.sound.letter}. Клеточка показывает, где он спрятался", "Звук ${config.sound.letter} · слова")
 
@@ -375,10 +374,11 @@ object SoundAutomationPdfDrawer {
         val headerH = 34f
         val cardBottomPad = 12f
 
+        val rnd = Random(config.randomSeed)
         val sections = listOf(
-            "Звук ${config.sound.letter} в начале слова" to data.wordsStart.take(4),
-            "Звук ${config.sound.letter} в середине слова" to data.wordsMiddle.take(4),
-            "Звук ${config.sound.letter} в конце слова" to data.wordsEnd.take(4)
+            "Звук ${config.sound.letter} в начале слова" to data.wordsStart.shuffled(rnd).take(4),
+            "Звук ${config.sound.letter} в середине слова" to data.wordsMiddle.shuffled(rnd).take(4),
+            "Звук ${config.sound.letter} в конце слова" to data.wordsEnd.shuffled(rnd).take(4)
         )
 
         val activeBlocks = sections.count { it.second.isNotEmpty() }
@@ -451,8 +451,8 @@ object SoundAutomationPdfDrawer {
         val margin = 40f
         
         if (isAnswer) {
-            val shown = words.shuffled(Random(config.randomSeed)).take(minOf(12, words.size))
             canvas.drawColor(bgColor)
+            val shown = words.shuffled(Random(config.randomSeed)).take(minOf(12, words.size))
             val titlePaint = Paint()
             titlePaint.isAntiAlias = true
             titlePaint.textSize = 28f
