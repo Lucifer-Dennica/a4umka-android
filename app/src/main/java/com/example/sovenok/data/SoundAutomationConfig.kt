@@ -17,5 +17,6 @@ data class SoundAutomationConfig(
     val mode: SpeechMode = SpeechMode.SYLLABLES,
     val pair: SoundPair = SoundPair.S_SH,
     val showAnswers: Boolean = true,
-    val answerColumns: Int = 1
+    val answerColumns: Int = 1,
+    val randomSeed: Long = System.currentTimeMillis()
 )
