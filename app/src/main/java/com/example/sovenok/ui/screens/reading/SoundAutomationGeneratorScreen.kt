@@ -119,27 +119,6 @@ fun SoundAutomationGeneratorScreen(
                         }
                     }
                 }
-            } else {
-                    OutlinedCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Различаем пару звуков", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SoundPair.values().forEach { pair ->
-                                    FilterChip(
-                                        selected = config.pair == pair,
-                                        onClick = { config = config.copy(pair = pair) },
-                                        label = { Text(pair.title) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
             item {
                 if (config.mode != SpeechMode.PAIRS) {
