@@ -234,8 +234,21 @@ object SoundAutomationPdfDrawer {
         canvas.drawText(suffix, startX + w1 + w2, y, leftBase)
     }
 
+    private fun drawHighlightByLetter(canvas: Canvas, text: String, letter: String, x: Float, y: Float, basePaint: Paint, hlPaint: Paint) {
+        val leftBase = Paint(basePaint).apply { textAlign = Paint.Align.LEFT }
+        val leftHl = Paint(hlPaint).apply { textAlign = Paint.Align.LEFT }
+        var total = 0f
+        for (ch in text) total += (if (ch.equals(letter, ignoreCase = true)) leftHl else leftBase).measureText(ch.toString())
+        var sx = x - total / 2f
+        for (ch in text) {
+            val p = if (ch.equals(letter, ignoreCase = true)) leftHl else leftBase
+            canvas.drawText(ch.toString(), sx, y, p)
+            sx += p.measureText(ch.toString())
+        }
+    }
+
     private fun drawSyllablesPage(canvas: Canvas, config: SoundAutomationConfig, syllables: List<Pair<String, Int>>) {
-        drawHeader(canvas, config, "Звук ${config.sound.letter}: слоги", "Прочитай или повтори за взрослым каждый слог три раза. После каждого раза закрась кружок")
+        drawHeader(canvas, config, "Звук ${config.sound.letter}: слоги", "Прочитай или повтори за взрослым каждый слог три раза. После каждого раза закрась кружок", "Звук ${config.sound.letter} · слоги")
         
         val margin = 40f
         var currentY = 130f
@@ -314,7 +327,7 @@ object SoundAutomationPdfDrawer {
             canvas.drawText((bIndex + 1).toString(), margin + 15f, currentY + 19f, circleNumText)
             canvas.drawText(title, margin + 35f, currentY + 19f, blockTitlePaint)
 
-            val cols = if (bIndex == 4) 2 else 4
+            val cols = 4
             val itemWidth = (PAGE_WIDTH - margin * 2 - 20f) / cols
             
             for (iIdx in 0 until itemsCount) {
@@ -333,10 +346,14 @@ object SoundAutomationPdfDrawer {
                 val cx = cardLeft + (cardRight - cardLeft) / 2f
                 val cy = cardTop + (cardBottom - cardTop) / 2f
 
-                val currentTextPaint = if (bIndex == 4) Paint(textPaint).also { it.textSize = 16f } else textPaint
-                val currentHighlightPaint = if (bIndex == 4) Paint(highlightPaint).also { it.textSize = 16f } else highlightPaint
+                val currentTextPaint = if (bIndex == 4) Paint(textPaint).apply { textSize = 16f } else textPaint
+                val currentHighlightPaint = if (bIndex == 4) Paint(highlightPaint).apply { textSize = 16f } else highlightPaint
 
-                drawHighlightedText(canvas, item.first, item.second, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                if (bIndex == 4) {
+                    drawHighlightByLetter(canvas, item.first, config.sound.letter, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                } else {
+                    drawHighlightedText(canvas, item.first, item.second, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                }
                 
                 val circleRadius = 4f
                 val circleSpacing = 12f
