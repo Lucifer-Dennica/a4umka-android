@@ -55,35 +55,45 @@ object SoundAutomationPdfDrawer {
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WORDS) {
-            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bmp)
-            canvas.drawColor(bgColor)
-            drawWordsPage(canvas, config, data)
-            pages.add(bmp)
+            for (page in 0 until config.pagesCount) {
+                val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                canvas.drawColor(bgColor)
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                drawWordsPage(canvas, pageConfig, data)
+                pages.add(bmp)
+            }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WHERE_IS_SOUND) {
-            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bmp)
-            canvas.drawColor(bgColor)
-            drawWhereIsSoundPage(canvas, config, data.whereIsSound, isAnswer = false)
-            pages.add(bmp)
+            for (page in 0 until config.pagesCount) {
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                
+                val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                canvas.drawColor(bgColor)
+                drawWhereIsSoundPage(canvas, pageConfig, data.whereIsSound, isAnswer = false)
+                pages.add(bmp)
 
-            if (config.showAnswers) {
-                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-                val ansCanvas = Canvas(ansBmp)
-                ansCanvas.drawColor(bgColor)
-                drawWhereIsSoundPage(ansCanvas, config, data.whereIsSound, isAnswer = true)
-                pages.add(ansBmp)
+                if (config.showAnswers) {
+                    val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                    val ansCanvas = Canvas(ansBmp)
+                    ansCanvas.drawColor(bgColor)
+                    drawWhereIsSoundPage(ansCanvas, pageConfig, data.whereIsSound, isAnswer = true)
+                    pages.add(ansBmp)
+                }
             }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.PHRASES) {
-            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bmp)
-            canvas.drawColor(bgColor)
-            drawPhrasesPage(canvas, config, data.phrases)
-            pages.add(bmp)
+            for (page in 0 until config.pagesCount) {
+                val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                canvas.drawColor(bgColor)
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                drawPhrasesPage(canvas, pageConfig, data.phrases)
+                pages.add(bmp)
+            }
         }
 
         return pages
@@ -120,29 +130,38 @@ object SoundAutomationPdfDrawer {
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WORDS) {
-            val page = startNewPage()
-            drawWordsPage(page.canvas, config, data)
-            document.finishPage(page)
+            for (page in 0 until config.pagesCount) {
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                val page = startNewPage()
+                drawWordsPage(page.canvas, pageConfig, data)
+                document.finishPage(page)
+            }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WHERE_IS_SOUND) {
-            val page = startNewPage()
-            drawWhereIsSoundPage(page.canvas, config, data.whereIsSound, isAnswer = false)
-            document.finishPage(page)
+            for (page in 0 until config.pagesCount) {
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                
+                val page = startNewPage()
+                drawWhereIsSoundPage(page.canvas, pageConfig, data.whereIsSound, isAnswer = false)
+                document.finishPage(page)
 
-            if (config.showAnswers) {
-                val ansPage = startNewPage()
-                drawWhereIsSoundPage(ansPage.canvas, config, data.whereIsSound, isAnswer = true)
-                document.finishPage(ansPage)
+                if (config.showAnswers) {
+                    val ansPage = startNewPage()
+                    drawWhereIsSoundPage(ansPage.canvas, pageConfig, data.whereIsSound, isAnswer = true)
+                    document.finishPage(ansPage)
+                }
             }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.PHRASES) {
-            val page = startNewPage()
-            drawPhrasesPage(page.canvas, config, data.phrases)
-            document.finishPage(page)
+            for (page in 0 until config.pagesCount) {
+                val pageConfig = config.copy(randomSeed = config.randomSeed + page)
+                val page = startNewPage()
+                drawPhrasesPage(page.canvas, pageConfig, data.phrases)
+                document.finishPage(page)
+            }
         }
-    }
 
     private fun drawHeader(canvas: Canvas, config: SoundAutomationConfig, title: String, sub: String, chip: String = "Звук ${config.sound.letter}") {
         val margin = 40f
