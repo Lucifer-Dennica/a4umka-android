@@ -75,7 +75,7 @@ object SoundAutomationData {
             Pair("ЛА", 0), Pair("ЛО", 0), Pair("ЛУ", 0), Pair("ЛЫ", 0),
             Pair("АЛ", 1), Pair("ОЛ", 1), Pair("УЛ", 1), Pair("ЫЛ", 1),
             Pair("АЛА", 1), Pair("ОЛО", 1), Pair("УЛУ", 1), Pair("ЫЛЫ", 1),
-            Pair("ТЛА",1),Pair("ТЛО",1),Pair("ТЛУ",1),Pair("ТЛЫ",1),
+            Pair("ПЛА",1),Pair("ПЛО",1),Pair("ПЛУ",1),Pair("ПЛЫ",1),
             Pair("КЛА",1),Pair("КЛО",1),Pair("КЛУ",1),Pair("КЛЫ",1),
             Pair("ЛА-ЛО-ЛУ",0),Pair("ЛО-ЛУ-ЛЫ",0),Pair("ЛУ-ЛЫ-ЛА",0),Pair("ЛЫ-ЛА-ЛО",0)
         ),
@@ -119,8 +119,8 @@ object SoundAutomationData {
             Pair("СА", 0), Pair("СО", 0), Pair("СУ", 0), Pair("СЫ", 0),
             Pair("АС", 1), Pair("ОС", 1), Pair("УС", 1), Pair("ЫС", 1),
             Pair("АСА", 1), Pair("ОСО", 1), Pair("УСУ", 1), Pair("ЫСЫ", 1),
-            Pair("СПА",0),Pair("СПО",0),Pair("СПУ",0),Pair("СПЫ",0),
-            Pair("СЛА",0),Pair("СЛО",0),Pair("СЛУ",0),Pair("СЛЫ",0),
+            Pair("СТА",0),Pair("СТО",0),Pair("СТУ",0),Pair("СТЫ",0),
+            Pair("СКА",0),Pair("СКО",0),Pair("СКУ",0),Pair("СКЫ",0),
             Pair("СА-СО-СУ",0),Pair("СО-СУ-СЫ",0),Pair("СУ-СЫ-СА",0),Pair("СЫ-СА-СО",0)
         ),
         wordsStart = listOf(
@@ -164,7 +164,7 @@ object SoundAutomationData {
             Pair("АЗ", 1), Pair("ОЗ", 1), Pair("УЗ", 1), Pair("ЫЗ", 1),
             Pair("АЗА", 1), Pair("ОЗО", 1), Pair("УЗУ", 1), Pair("ЫЗЫ", 1),
             Pair("ЗВА",0),Pair("ЗВО",0),Pair("ЗВУ",0),Pair("ЗВЫ",0),
-            Pair("ЗДА",0),Pair("ЗДО",0),Pair("ЗДУ",0),Pair("ЗДЫ",0),
+            Pair("ЗНА",0),Pair("ЗНО",0),Pair("ЗНУ",0),Pair("ЗНЫ",0),
             Pair("ЗА-ЗО-ЗУ",0),Pair("ЗО-ЗУ-ЗЫ",0),Pair("ЗУ-ЗЫ-ЗА",0),Pair("ЗЫ-ЗА-ЗО",0)
         ),
         wordsStart = listOf(
@@ -206,8 +206,8 @@ object SoundAutomationData {
             Pair("ША", 0), Pair("ШО", 0), Pair("ШУ", 0), Pair("ШИ", 0),
             Pair("АШ", 1), Pair("ОШ", 1), Pair("УШ", 1), Pair("ЫШ", 1),
             Pair("АША", 1), Pair("ОШО", 1), Pair("УШУ", 1), Pair("ЫШИ", 1),
-            Pair("ШПА",0),Pair("ШПО",0),Pair("ШПУ",0),Pair("ШПЫ",0),
-            Pair("ШТА",0),Pair("ШТО",0),Pair("ШТУ",0),Pair("ШТЫ",0),
+            Pair("ШКА",0),Pair("ШКО",0),Pair("ШКУ",0),Pair("ШКИ",0),
+            Pair("ШТА",0),Pair("ШТО",0),Pair("ШТУ",0),Pair("ШТИ",0),
             Pair("ША-ШО-ШУ",0),Pair("ШО-ШУ-ШИ",0),Pair("ШУ-ШИ-ША",0),Pair("ШИ-ША-ШО",0)
         ),
         wordsStart = listOf(
@@ -249,8 +249,8 @@ object SoundAutomationData {
             Pair("ЖА", 0), Pair("ЖО", 0), Pair("ЖУ", 0), Pair("ЖИ", 0),
             Pair("АЖ", 1), Pair("ОЖ", 1), Pair("УЖ", 1), Pair("ИЖ", 1),
             Pair("АЖА", 1), Pair("ОЖО", 1), Pair("УЖУ", 1), Pair("ИЖИ", 1),
-            Pair("ЖДА",0),Pair("ЖДО",0),Pair("ЖДУ",0),Pair("ЖДЫ",0),
-            Pair("ЖВА",0),Pair("ЖВО",0),Pair("ЖВУ",0),Pair("ЖВЫ",0),
+            Pair("ЖНА",0),Pair("ЖНО",0),Pair("ЖНУ",0),Pair("ЖНИ",0),
+            Pair("ЖДА",0),Pair("ЖДО",0),Pair("ЖДУ",0),Pair("ЖДИ",0),
             Pair("ЖА-ЖО-ЖУ",0),Pair("ЖО-ЖУ-ЖИ",0),Pair("ЖУ-ЖИ-ЖА",0),Pair("ЖИ-ЖА-ЖО",0)
         ),
         wordsStart = listOf(
