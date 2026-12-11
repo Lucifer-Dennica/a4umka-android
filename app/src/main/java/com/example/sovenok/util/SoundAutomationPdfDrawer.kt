@@ -247,8 +247,27 @@ object SoundAutomationPdfDrawer {
         }
     }
 
+    // НОВОЕ: индикатор позиции звука — скруглённая пилюля из 3 сегментов, один залит (скрины 3-4)
+    private fun drawPositionPill(canvas: Canvas, left: Float, top: Float, width: Float, height: Float, active: Int, borderColor: Int) {
+        val rect = RectF(left, top, left + width, top + height)
+        val radius = height / 2f
+        canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.save()
+        val clip = android.graphics.Path()
+        clip.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+        canvas.clipPath(clip)
+        val segW = width / 3f
+        val sx = left + active * segW
+        canvas.drawRect(RectF(sx, top, sx + segW, top + height), Paint().apply { color = Color.parseColor("#FFB74D"); style = Paint.Style.FILL })
+        canvas.restore()
+        canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+        val sep = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
+        canvas.drawLine(left + segW, top + 1f, left + segW, top + height - 1f, sep)
+        canvas.drawLine(left + segW * 2, top + 1f, left + segW * 2, top + height - 1f, sep)
+    }
+
     private fun drawSyllablesPage(canvas: Canvas, config: SoundAutomationConfig, syllables: List<Pair<String, Int>>) {
-        drawHeader(canvas, config, "Звук ${config.sound.letter}: слоги", "Прочитай или повтори за взрослым каждый слог три раза. После каждого раза закрась кружок", "Звук ${config.sound.letter} · слоги")
+        drawHeader(canvas, config, "Звук ${config.sound.letter}: слоги", "Прочитай или повтори за взрослый каждый слог три раза. После каждого раза закрась кружок", "Звук ${config.sound.letter} · слоги")
 
         val margin = 40f
         val startY = 130f
@@ -344,147 +363,86 @@ object SoundAutomationPdfDrawer {
         }
     }
 
+    // ПРАВКА: блоки растянуты на весь лист, эмодзи/шрифт крупнее, индикатор-пилюля в углу и под словом
     private fun drawWordsPage(canvas: Canvas, config: SoundAutomationConfig, data: SoundData) {
-        drawHeader(canvas, config, "Звук ${config.sound.letter} в словах", "Назови картинку чётко, выделяя звук ${config.sound.letter}. Клеточка показывает, где он спрятался")
-        
+        drawHeader(canvas, config, "Звук ${config.sound.letter} в словах", "Назови картинку чётко, выделяя звук ${config.sound.letter}. Клеточка показывает, где он спрятался", "Звук ${config.sound.letter} · слова")
+
         val margin = 40f
-        var currentY = 130f
+        val startY = 130f
+        val bottomMargin = 30f
+        val blockGap = 14f
+        val headerH = 34f
+        val cardBottomPad = 12f
 
         val sections = listOf(
-            "Звук ${config.sound.letter} в начале слова" to data.wordsStart,
-            "Звук ${config.sound.letter} в середине слова" to data.wordsMiddle,
-            "Звук ${config.sound.letter} в конце слова" to data.wordsEnd
+            "Звук ${config.sound.letter} в начале слова" to data.wordsStart.take(4),
+            "Звук ${config.sound.letter} в середине слова" to data.wordsMiddle.take(4),
+            "Звук ${config.sound.letter} в конце слова" to data.wordsEnd.take(4)
         )
 
-        val blockBgPaint = Paint()
-        blockBgPaint.color = Color.WHITE
-        blockBgPaint.style = Paint.Style.FILL
+        val activeBlocks = sections.count { it.second.isNotEmpty() }
+        val available = PAGE_HEIGHT - startY - bottomMargin - blockGap * (activeBlocks - 1)
+        val blockHeight = (available / activeBlocks).coerceAtLeast(150f)
 
-        val blockBorderPaint = Paint()
-        blockBorderPaint.color = borderColor
-        blockBorderPaint.style = Paint.Style.STROKE
-        blockBorderPaint.strokeWidth = 1.5f
-        
-        val circleNumBg = Paint()
-        circleNumBg.color = greenCircleColor
-        circleNumBg.style = Paint.Style.FILL
+        val blockBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val blockBorderPaint = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val circleNumBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val circleNumText = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val blockTitlePaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; typeface = safeTypefaceBold }
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = textColor; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val highlightPaint = Paint(wordPaint).apply { color = highlightColor }
+        val emojiPaint = Paint().apply { textSize = 66f; textAlign = Paint.Align.CENTER }
+        val circlePaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
 
-        val circleNumText = Paint()
-        circleNumText.isAntiAlias = true
-        circleNumText.textSize = 12f
-        circleNumText.color = Color.WHITE
-        circleNumText.typeface = safeTypefaceBold
-        circleNumText.textAlign = Paint.Align.CENTER
-
-        val blockTitlePaint = Paint()
-        blockTitlePaint.isAntiAlias = true
-        blockTitlePaint.textSize = 12f
-        blockTitlePaint.color = Color.DKGRAY
-        blockTitlePaint.typeface = safeTypefaceBold
-
-        val cardBgPaint = Paint()
-        cardBgPaint.color = Color.WHITE
-        cardBgPaint.style = Paint.Style.FILL
-
-        val cardBorderPaint = Paint()
-        cardBorderPaint.color = Color.parseColor("#E0E0E0")
-        cardBorderPaint.style = Paint.Style.STROKE
-        cardBorderPaint.strokeWidth = 1f
-        
-        val wordPaint = Paint()
-        wordPaint.isAntiAlias = true
-        wordPaint.textSize = 12f 
-        wordPaint.color = textColor
-        wordPaint.typeface = safeTypefaceBold
-        wordPaint.textAlign = Paint.Align.CENTER
-
-        val highlightPaint = Paint(wordPaint)
-        highlightPaint.color = highlightColor
-
-        val emojiPaint = Paint()
-        emojiPaint.textSize = 36f
-        emojiPaint.textAlign = Paint.Align.CENTER
-        
-        val circlePaint = Paint()
-        circlePaint.color = Color.LTGRAY
-        circlePaint.style = Paint.Style.STROKE
-        circlePaint.strokeWidth = 1.5f
-
+        var currentY = startY
         for (sIndex in sections.indices) {
             val title = sections[sIndex].first
             val words = sections[sIndex].second
             if (words.isEmpty()) continue
-            val blockHeight = 160f
-            
+
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBgPaint)
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBorderPaint)
-            
-            canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
-            canvas.drawText((sIndex + 1).toString(), margin + 15f, currentY + 19f, circleNumText)
-            canvas.drawText(title, margin + 35f, currentY + 19f, blockTitlePaint)
+            canvas.drawCircle(margin + 15f, currentY + 20f, 10f, circleNumBg)
+            canvas.drawText((sIndex + 1).toString(), margin + 15f, currentY + 24f, circleNumText)
+            canvas.drawText(title, margin + 35f, currentY + 24f, blockTitlePaint)
 
-            val indicatorX = PAGE_WIDTH - margin - 40f
-            val indicatorY = currentY + 10f
-            for (i in 0 until 3) {
-                val rect = RectF(indicatorX + i * 12f, indicatorY, indicatorX + i * 12f + 10f, indicatorY + 10f)
-                if (i == sIndex) {
-                    val fillPaint = Paint()
-                    fillPaint.color = Color.parseColor("#FFB74D")
-                    fillPaint.style = Paint.Style.FILL
-                    canvas.drawRoundRect(rect, 3f, 3f, fillPaint)
-                } else {
-                    val strokePaint = Paint()
-                    strokePaint.color = Color.WHITE
-                    strokePaint.style = Paint.Style.STROKE
-                    strokePaint.strokeWidth = 1f
-                    canvas.drawRoundRect(rect, 3f, 3f, strokePaint)
-                }
-            }
+            // индикатор блока в углу справа вверху (скрин 3): залит сегмент = позиция блока
+            drawPositionPill(canvas, PAGE_WIDTH - margin - 52f, currentY + 14f, 44f, 14f, sIndex, borderColor)
 
             val itemWidth = (PAGE_WIDTH - margin * 2 - 20f) / 4
-            
+            val cardTop = currentY + headerH
+            val cardH = blockHeight - headerH - cardBottomPad
+
             for (iIndex in words.indices) {
                 val item = words[iIndex]
                 val col = iIndex % 4
                 val cardLeft = margin + 10f + col * itemWidth
-                val cardTop = currentY + 30f
                 val cardRight = cardLeft + itemWidth - 5f
-                val cardBottom = cardTop + 120f
+                val cardBottom = cardTop + cardH
 
                 canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, cardBgPaint)
                 canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, cardBorderPaint)
-                
+
                 val cx = cardLeft + (cardRight - cardLeft) / 2f
-                
-                canvas.drawText(item.emoji, cx, cardTop + 50f, emojiPaint)
-                drawHighlightedText(canvas, item.word, item.highlightIndex, cx, cardTop + 75f, wordPaint, highlightPaint)
+                val emojiY = cardTop + cardH * 0.40f
+                val wordY = cardTop + cardH * 0.64f
+                val pillTop = cardTop + cardH * 0.70f
+                val pillH = 16f
+                val circlesY = cardTop + cardH * 0.92f
 
-                val boxW = 16f
-                val boxH = 8f
-                val startBoxX = cx - (boxW * 3 + 2f) / 2f
-                val boxY = cardTop + 85f
-                for (i in 0 until 3) {
-                    val r = RectF(startBoxX + i * (boxW + 1f), boxY, startBoxX + i * (boxW + 1f) + boxW, boxY + boxH)
-                    if (i == item.position) {
-                        val fillPaint = Paint()
-                        fillPaint.color = Color.parseColor("#FFB74D")
-                        fillPaint.style = Paint.Style.FILL
-                        canvas.drawRoundRect(r, 2f, 2f, fillPaint)
-                    } else {
-                        val strokePaint = Paint()
-                        strokePaint.color = Color.LTGRAY
-                        strokePaint.style = Paint.Style.STROKE
-                        strokePaint.strokeWidth = 1f
-                        canvas.drawRoundRect(r, 2f, 2f, strokePaint)
-                    }
-                }
+                canvas.drawText(item.emoji, cx, emojiY, emojiPaint)
+                drawHighlightedText(canvas, item.word, item.highlightIndex, cx, wordY, wordPaint, highlightPaint)
+                drawPositionPill(canvas, cx - 24f, pillTop, 48f, pillH, item.position, Color.LTGRAY)
 
-                val startCircleX = cx - 12f
+                val circleSpacing = 14f
+                val startCircleX = cx - circleSpacing
                 for (i in 0 until 3) {
-                    canvas.drawCircle(startCircleX + i * 12f, cardTop + 105f, 4f, circlePaint)
+                    canvas.drawCircle(startCircleX + i * circleSpacing, circlesY, 4.5f, circlePaint)
                 }
             }
-            currentY += blockHeight + 10f
+            currentY += blockHeight + blockGap
         }
     }
 
@@ -765,7 +723,7 @@ object SoundAutomationPdfDrawer {
     }
 
     private fun drawPhrasesPage(canvas: Canvas, config: SoundAutomationConfig, phrases: List<Pair<String, Int>>) {
-        drawHeader(canvas, config, "Звук ${config.sound.letter} во фразах", "Повтори за взрослым чистоговорку или фразу. После каждого раза закрась кружок")
+        drawHeader(canvas, config, "Звук ${config.sound.letter} во фразах", "Повтори за взрослый чистоговорку или фразу. После каждого раза закрась кружок")
 
         val margin = 40f
         var currentY = 130f
