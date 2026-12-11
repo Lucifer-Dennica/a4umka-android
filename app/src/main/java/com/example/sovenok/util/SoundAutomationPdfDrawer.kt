@@ -162,7 +162,7 @@ object SoundAutomationPdfDrawer {
                 document.finishPage(page)
             }
         }
-
+    }
     private fun drawHeader(canvas: Canvas, config: SoundAutomationConfig, title: String, sub: String, chip: String = "Звук ${config.sound.letter}") {
         val margin = 40f
         val textSize = 10f
