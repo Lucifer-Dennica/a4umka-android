@@ -248,6 +248,29 @@ object SoundAutomationPdfDrawer {
         }
     }
 
+    private fun drawHighlightByLetterLeft(canvas: Canvas, text: String, letter: Char, x: Float, y: Float, basePaint: Paint, hlPaint: Paint) {
+        var sx = x
+        for (ch in text) {
+            val p = if (ch.equals(letter, ignoreCase = true)) hlPaint else basePaint
+            canvas.drawText(ch.toString(), sx, y, p)
+            sx += p.measureText(ch.toString())
+        }
+    }
+
+    private val phraseEmojiMap = mapOf(
+        "торт" to "🎂", "ракет" to "🚀", "морков" to "🥕", "жираф" to "🦒", "тигр" to "🐯",
+        "шар" to "🎈", "паровоз" to "🚂", "комар" to "🦟", "рыба" to "🐟", "корова" to "🐄",
+        "кенгуру" to "🦘", "самовар" to "🫖", "забор" to "🚧", "кур" to "🐔", "сыр" to "🧀",
+        "игр" to "🎮", "трава" to "🌿", "ворот" to "⚽", "ведер" to "🪣", "бабушк" to "👵",
+        "ухом" to "👂", "красный" to "🔴", "роман" to "🚀", "тамар" to "🎈"
+    )
+
+    private fun emojiForPhrase(text: String): String {
+        val lower = text.lowercase()
+        for ((key, emoji) in phraseEmojiMap) if (lower.contains(key)) return emoji
+        return "🐯"
+    }
+    
     // НОВОЕ: индикатор позиции звука — скруглённая пилюля из 3 сегментов, один залит (скрины 3-4)
     private fun drawPositionPill(canvas: Canvas, left: Float, top: Float, width: Float, height: Float, active: Int, borderColor: Int) {
         val rect = RectF(left, top, left + width, top + height)
@@ -555,91 +578,66 @@ object SoundAutomationPdfDrawer {
     }
 
     private fun drawPhrasesPage(canvas: Canvas, config: SoundAutomationConfig, phrases: List<Pair<String, Int>>) {
-        drawHeader(canvas, config, "Звук ${config.sound.letter} во фразах", "Повтори за взрослый чистоговорку или фразу. После каждого раза закрась кружок")
+        drawHeader(canvas, config, "Звук ${config.sound.letter} во фразах", "Повтори за взрослым чистоговорку или фразу. После каждого раза закрась кружок", "Звук ${config.sound.letter} · фразы и чистоговорки")
 
         val margin = 40f
-        var currentY = 130f
+        val startY = 130f
+        val bottomMargin = 30f
+        val blockGap = 16f
+        val headerH = 30f
+        val innerPad = 16f
+        val letter = config.sound.letter
 
-        val blockBgPaint = Paint()
-        blockBgPaint.color = Color.WHITE
-        blockBgPaint.style = Paint.Style.FILL
-        
-        val blockBorderPaint = Paint()
-        blockBorderPaint.color = borderColor
-        blockBorderPaint.style = Paint.Style.STROKE
-        blockBorderPaint.strokeWidth = 1.5f
-        
-        val circleNumBg = Paint()
-        circleNumBg.color = greenCircleColor
-        circleNumBg.style = Paint.Style.FILL
-        
-        val circleNumText = Paint()
-        circleNumText.isAntiAlias = true
-        circleNumText.textSize = 12f
-        circleNumText.color = Color.WHITE
-        circleNumText.typeface = safeTypefaceBold
-        circleNumText.textAlign = Paint.Align.CENTER
-        
-        val blockTitlePaint = Paint()
-        blockTitlePaint.isAntiAlias = true
-        blockTitlePaint.textSize = 12f
-        blockTitlePaint.color = Color.DKGRAY
-        blockTitlePaint.typeface = safeTypefaceBold
+        val rnd = Random(config.randomSeed)
+        val twisters = phrases.filter { it.first.contains(" — ") }.shuffled(rnd).take(5)
+        val sentences = phrases.filter { !it.first.contains(" — ") }.shuffled(rnd).take(6)
 
-        val textPaint = Paint()
-        textPaint.isAntiAlias = true
-        textPaint.textSize = 16f
-        textPaint.color = textColor
-        textPaint.typeface = safeTypeface
-        
-        val highlightPaint = Paint(textPaint)
-        highlightPaint.color = highlightColor
-        
-        val circlePaint = Paint()
-        circlePaint.color = Color.LTGRAY
-        circlePaint.style = Paint.Style.STROKE
-        circlePaint.strokeWidth = 1.5f
-        
-        val dashPaint = Paint()
-        dashPaint.color = Color.parseColor("#E0E0E0")
-        dashPaint.strokeWidth = 1f
-        dashPaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f)
+        val blocks = listOf("Чистоговорки" to twisters, "Скажи фразу" to sentences)
+        val activeBlocks = blocks.count { it.second.isNotEmpty() }
+        val totalRows = blocks.sumOf { it.second.size }
+        val available = PAGE_HEIGHT - startY - bottomMargin - blockGap * (activeBlocks - 1)
+        val rowStep = ((available - (headerH + innerPad * 2) * activeBlocks) / totalRows).coerceAtLeast(44f)
 
-        val blocks = listOf(
-            "Чистоговорки" to phrases.take(5),
-            "Скажи фразу" to phrases.drop(5)
-        )
+        val blockBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val blockBorderPaint = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val circleNumBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val circleNumText = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val blockTitlePaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; typeface = safeTypefaceBold }
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = textColor; typeface = safeTypeface }
+        val highlightPaint = Paint(textPaint).apply { color = highlightColor }
+        val circlePaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val dashPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); strokeWidth = 1f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f) }
+        val emojiPaint = Paint().apply { textSize = 22f }
 
+        var currentY = startY
         for (bIndex in blocks.indices) {
             val title = blocks[bIndex].first
             val items = blocks[bIndex].second
             if (items.isEmpty()) continue
-            val blockHeight = items.size * 40f + 30f
-            
+            val isTwister = bIndex == 0
+            val blockHeight = headerH + items.size * rowStep + innerPad * 2
+
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBgPaint)
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBorderPaint)
-            
             canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
             canvas.drawText((bIndex + 1).toString(), margin + 15f, currentY + 19f, circleNumText)
             canvas.drawText(title, margin + 35f, currentY + 19f, blockTitlePaint)
 
             for (index in items.indices) {
                 val item = items[index]
-                val cy = currentY + 45f + index * 40f
-                
-                val emojiPaint = Paint()
-                emojiPaint.textSize = 16f
-                canvas.drawText("🦁", margin + 15f, cy, emojiPaint)
-                
-                drawHighlightedText(canvas, item.first, item.second, margin + 200f, cy, textPaint, highlightPaint)
-                canvas.drawLine(margin + 15f, cy + 12f, PAGE_WIDTH - margin - 15f, cy + 12f, dashPaint)
+                val cy = currentY + headerH + innerPad + index * rowStep + rowStep / 2f
+
+                val emoji = if (isTwister) "🐯" else emojiForPhrase(item.first)
+                canvas.drawText(emoji, margin + 18f, cy + 7f, emojiPaint)
+                drawHighlightByLetterLeft(canvas, item.first, letter[0], margin + 46f, cy + 6f, textPaint, highlightPaint)
+                canvas.drawLine(margin + 15f, cy + rowStep / 2f - 8f, PAGE_WIDTH - margin - 15f, cy + rowStep / 2f - 8f, dashPaint)
 
                 val startCircleX = PAGE_WIDTH - margin - 60f
                 for (i in 0 until 3) {
                     canvas.drawCircle(startCircleX + i * 15f, cy - 4f, 5f, circlePaint)
                 }
             }
-            currentY += blockHeight + 10f
+            currentY += blockHeight + blockGap
         }
     }
 
