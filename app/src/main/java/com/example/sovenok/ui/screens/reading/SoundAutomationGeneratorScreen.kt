@@ -84,26 +84,42 @@ fun SoundAutomationGeneratorScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                if (config.mode != SpeechMode.PAIRS) {
-                    OutlinedCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Звук", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SpeechSound.values().forEach { sound ->
-                                    FilterChip(
-                                        selected = config.sound == sound,
-                                        onClick = { config = config.copy(sound = sound) },
-                                        label = { Text(sound.letter) }
-                                    )
-                                }
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("Звук", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SpeechSound.values().forEach { sound ->
+                                FilterChip(
+                                    selected = config.mode != SpeechMode.PAIRS && config.sound == sound,
+                                    onClick = {
+                                        config = config.copy(
+                                            sound = sound,
+                                            mode = if (config.mode == SpeechMode.PAIRS) SpeechMode.SYLLABLES else config.mode
+                                        )
+                                    },
+                                    label = { Text(sound.letter) }
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Различаем пару звуков:", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SoundPair.values().forEach { pair ->
+                                FilterChip(
+                                    selected = config.mode == SpeechMode.PAIRS && config.pair == pair,
+                                    onClick = { config = config.copy(pair = pair, mode = SpeechMode.PAIRS) },
+                                    label = { Text(pair.title) }
+                                )
                             }
                         }
                     }
-                } else {
+                }
+            } else {
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -126,50 +142,46 @@ fun SoundAutomationGeneratorScreen(
             }
 
             item {
-                OutlinedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Что напечатать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.height(8.dp))
+                if (config.mode != SpeechMode.PAIRS) {
+                    OutlinedCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("Что напечатать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                        ModeRadioButton(
-                            title = "Комплект",
-                            desc = "вся лесенка: слоги, слова, «где живёт звук», фразы + ответы (4–5 листов)",
-                            selected = config.mode == SpeechMode.KIT,
-                            onClick = { config = config.copy(mode = SpeechMode.KIT) }
-                        )
-                        ModeRadioButton(
-                            title = "Слоги",
-                            desc = "РА-РО-РУ, АР-ОР, АРА, ТРА и цепочки слогов",
-                            selected = config.mode == SpeechMode.SYLLABLES,
-                            onClick = { config = config.copy(mode = SpeechMode.SYLLABLES) }
-                        )
-                        ModeRadioButton(
-                            title = "Слова",
-                            desc = "звук в начале, в середине и в конце слова, с картинками",
-                            selected = config.mode == SpeechMode.WORDS,
-                            onClick = { config = config.copy(mode = SpeechMode.WORDS) }
-                        )
-                        ModeRadioButton(
-                            title = "Где живёт звук?",
-                            desc = "12 картинок, ребёнок сам отмечает место звука + ответы",
-                            selected = config.mode == SpeechMode.WHERE_IS_SOUND,
-                            onClick = { config = config.copy(mode = SpeechMode.WHERE_IS_SOUND) }
-                        )
-                        ModeRadioButton(
-                            title = "Фразы и чистоговорки",
-                            desc = "«Ра-ра-ра — начинается игра»",
-                            selected = config.mode == SpeechMode.PHRASES,
-                            onClick = { config = config.copy(mode = SpeechMode.PHRASES) }
-                        )
-                        ModeRadioButton(
-                            title = "Различаем пару",
-                            desc = "дифференциация звуков С–Ш, Р–Л, З–Ж",
-                            selected = config.mode == SpeechMode.PAIRS,
-                            onClick = { config = config.copy(mode = SpeechMode.PAIRS) }
-                        )
+                            ModeRadioButton(
+                                title = "Комплект",
+                                desc = "вся лесенка: слоги, слова, «где живёт звук», фразы + ответы (4–5 листов)",
+                                selected = config.mode == SpeechMode.KIT,
+                                onClick = { config = config.copy(mode = SpeechMode.KIT) }
+                            )
+                            ModeRadioButton(
+                                title = "Слоги",
+                                desc = "РА-РО-РУ, АР-ОР, АРА, ТРА и цепочки слогов",
+                                selected = config.mode == SpeechMode.SYLLABLES,
+                                onClick = { config = config.copy(mode = SpeechMode.SYLLABLES) }
+                            )
+                            ModeRadioButton(
+                                title = "Слова",
+                                desc = "звук в начале, в середине и в конце слова, с картинками",
+                                selected = config.mode == SpeechMode.WORDS,
+                                onClick = { config = config.copy(mode = SpeechMode.WORDS) }
+                            )
+                            ModeRadioButton(
+                                title = "Где живёт звук?",
+                                desc = "12 картинок, ребёнок сам отмечает место звука + ответы",
+                                selected = config.mode == SpeechMode.WHERE_IS_SOUND,
+                                onClick = { config = config.copy(mode = SpeechMode.WHERE_IS_SOUND) }
+                            )
+                            ModeRadioButton(
+                                title = "Фразы и чистоговорки",
+                                desc = "«Ра-ра-ра — начинается игра»",
+                                selected = config.mode == SpeechMode.PHRASES,
+                                onClick = { config = config.copy(mode = SpeechMode.PHRASES) }
+                            )
+                        }
                     }
                 }
             }
