@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
@@ -37,9 +38,10 @@ fun SoundAutomationGeneratorScreen(
 
     var config by remember { mutableStateOf(SoundAutomationConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, refreshTrigger) {
         delay(300)
         previewPages = SoundAutomationPdfDrawer.generatePreview(config, context)
     }
@@ -56,6 +58,9 @@ fun SoundAutomationGeneratorScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { config = config.copy(randomSeed = System.currentTimeMillis()); refreshTrigger++ }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
