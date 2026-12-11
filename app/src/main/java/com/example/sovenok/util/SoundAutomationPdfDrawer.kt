@@ -231,6 +231,8 @@ object SoundAutomationPdfDrawer {
 
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = textColor; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
         val highlightPaint = Paint(textPaint).apply { color = highlightColor }
+        val smallTextPaint = Paint(textPaint).apply { textSize = 16f }
+        val smallHighlightPaint = Paint(highlightPaint).apply { textSize = 16f }
         val circlePaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
 
         for (bIndex in blockTitles.indices) {
@@ -272,8 +274,6 @@ object SoundAutomationPdfDrawer {
                 val cx = cardLeft + (cardRight - cardLeft) / 2f
                 val cy = cardTop + (cardBottom - cardTop) / 2f
 
-                val smallTextPaint = Paint(textPaint).apply { textSize = 16f }
-                val smallHighlightPaint = Paint(highlightPaint).apply { textSize = 16f }
                 val currentTextPaint = if (bIndex == 4) smallTextPaint else textPaint
                 val currentHighlightPaint = if (bIndex == 4) smallHighlightPaint else highlightPaint
 
