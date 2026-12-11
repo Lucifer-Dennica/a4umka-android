@@ -67,6 +67,14 @@ object SoundAutomationPdfDrawer {
             canvas.drawColor(bgColor)
             drawWhereIsSoundPage(canvas, config, data.whereIsSound, isAnswer = false)
             pages.add(bmp)
+
+            if (config.showAnswers) {
+                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val ansCanvas = Canvas(ansBmp)
+                ansCanvas.drawColor(bgColor)
+                drawWhereIsSoundPage(ansCanvas, config, data.whereIsSound, isAnswer = true)
+                pages.add(ansBmp)
+            }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.PHRASES) {
@@ -75,14 +83,6 @@ object SoundAutomationPdfDrawer {
             canvas.drawColor(bgColor)
             drawPhrasesPage(canvas, config, data.phrases)
             pages.add(bmp)
-        }
-
-        if (config.showAnswers && (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WHERE_IS_SOUND)) {
-            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(bgColor)
-            drawWhereIsSoundPage(ansCanvas, config, data.whereIsSound, isAnswer = true)
-            pages.add(ansBmp)
         }
 
         return pages
@@ -128,18 +128,18 @@ object SoundAutomationPdfDrawer {
             val page = startNewPage()
             drawWhereIsSoundPage(page.canvas, config, data.whereIsSound, isAnswer = false)
             document.finishPage(page)
+
+            if (config.showAnswers) {
+                val ansPage = startNewPage()
+                drawWhereIsSoundPage(ansPage.canvas, config, data.whereIsSound, isAnswer = true)
+                document.finishPage(ansPage)
+            }
         }
 
         if (config.mode == SpeechMode.KIT || config.mode == SpeechMode.PHRASES) {
             val page = startNewPage()
             drawPhrasesPage(page.canvas, config, data.phrases)
             document.finishPage(page)
-        }
-
-        if (config.showAnswers && (config.mode == SpeechMode.KIT || config.mode == SpeechMode.WHERE_IS_SOUND)) {
-            val ansPage = startNewPage()
-            drawWhereIsSoundPage(ansPage.canvas, config, data.whereIsSound, isAnswer = true)
-            document.finishPage(ansPage)
         }
     }
 
