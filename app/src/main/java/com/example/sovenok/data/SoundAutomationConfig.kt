@@ -18,5 +18,6 @@ data class SoundAutomationConfig(
     val pair: SoundPair = SoundPair.S_SH,
     val showAnswers: Boolean = true,
     val answerColumns: Int = 1,
-    val randomSeed: Long = System.currentTimeMillis()
+    val randomSeed: Long = System.currentTimeMillis(),
+    val pagesCount: Int = 1
 )
