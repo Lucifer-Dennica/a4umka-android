@@ -58,7 +58,10 @@ fun SoundAutomationGeneratorScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { config = config.copy(randomSeed = System.currentTimeMillis()); refreshTrigger++ }) {
+                    IconButton(onClick = {
+                        config = config.copy(randomSeed = System.currentTimeMillis())
+                        refreshTrigger++
+                    }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Обновить")
                     }
                     IconButton(onClick = { showInfoSheet = true }) {
@@ -119,6 +122,7 @@ fun SoundAutomationGeneratorScreen(
                         }
                     }
                 }
+            }
 
             item {
                 if (config.mode != SpeechMode.PAIRS) {
