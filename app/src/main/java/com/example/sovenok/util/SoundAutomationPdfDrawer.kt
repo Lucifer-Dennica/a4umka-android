@@ -143,7 +143,7 @@ object SoundAutomationPdfDrawer {
         }
     }
 
-    private fun drawHeader(canvas: Canvas, config: SoundAutomationConfig, title: String, sub: String) {
+    private fun drawHeader(canvas: Canvas, config: SoundAutomationConfig, title: String, sub: String, chip: String = "Звук ${config.sound.letter}") {
         val margin = 40f
         val textSize = 10f
         
@@ -171,18 +171,21 @@ object SoundAutomationPdfDrawer {
         linePaint.strokeWidth = 1f
         canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
 
-        val centerRect = RectF(PAGE_WIDTH/2f - 60f, 25f, PAGE_WIDTH/2f + 60f, 45f)
         val centerBgPaint = Paint()
         centerBgPaint.color = Color.parseColor("#C8E6C9")
         centerBgPaint.style = Paint.Style.FILL
-        canvas.drawRoundRect(centerRect, 5f, 5f, centerBgPaint)
         
         val soundTextPaint = Paint()
         soundTextPaint.textSize = textSize
         soundTextPaint.color = Color.DKGRAY
         soundTextPaint.isAntiAlias = true
         soundTextPaint.typeface = safeTypefaceBold
-        canvas.drawText("Звук ${config.sound.letter}", PAGE_WIDTH/2f - 20f, 38f, soundTextPaint)
+        val chipText = "🐯 $chip"
+        val chipW = soundTextPaint.measureText(chipText) + 24f
+        val centerRect = RectF(PAGE_WIDTH/2f - chipW/2f, 25f, PAGE_WIDTH/2f + chipW/2f, 45f)
+        canvas.drawRoundRect(centerRect, 5f, 5f, centerBgPaint)
+        canvas.drawRoundRect(centerRect, 5f, 5f, boxBorder)
+        canvas.drawText(chipText, PAGE_WIDTH/2f, 38f, Paint(soundTextPaint).apply { textAlign = Paint.Align.CENTER })
 
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
