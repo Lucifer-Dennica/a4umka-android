@@ -249,120 +249,98 @@ object SoundAutomationPdfDrawer {
 
     private fun drawSyllablesPage(canvas: Canvas, config: SoundAutomationConfig, syllables: List<Pair<String, Int>>) {
         drawHeader(canvas, config, "Звук ${config.sound.letter}: слоги", "Прочитай или повтори за взрослым каждый слог три раза. После каждого раза закрась кружок", "Звук ${config.sound.letter} · слоги")
-        
+
         val margin = 40f
-        var currentY = 130f
-        
+        val startY = 130f
+        val bottomMargin = 30f
+
         val blockTitles = listOf("Слог в начале", "Слог в конце", "Между гласными", "С другим согласным", "Цепочки")
         val startIndexes = listOf(0, 4, 8, 12, 20)
         val endIndexes = listOf(4, 8, 12, 20, 24)
 
-        val blockBgPaint = Paint()
-        blockBgPaint.color = Color.WHITE
-        blockBgPaint.style = Paint.Style.FILL
+        val rowsPerBlock = IntArray(blockTitles.size)
+        for (bIndex in blockTitles.indices) {
+            val startIdx = startIndexes[bIndex]
+            val endIdx = endIndexes[bIndex]
+            if (startIdx >= syllables.size) { rowsPerBlock[bIndex] = 0; continue }
+            val actualEnd = if (endIdx > syllables.size) syllables.size else endIdx
+            val itemsCount = actualEnd - startIdx
+            rowsPerBlock[bIndex] = if (itemsCount <= 0) 0 else (itemsCount + 3) / 4
+        }
 
-        val blockBorderPaint = Paint()
-        blockBorderPaint.color = borderColor
-        blockBorderPaint.style = Paint.Style.STROKE
-        blockBorderPaint.strokeWidth = 1.5f
-        
-        val circleNumBg = Paint()
-        circleNumBg.color = greenCircleColor
-        circleNumBg.style = Paint.Style.FILL
+        val blockGap = 14f
+        val headerH = 28f
+        val cardBottomPad = 8f
+        val totalRows = rowsPerBlock.sum()
+        val activeBlocks = rowsPerBlock.count { it > 0 }
+        val available = PAGE_HEIGHT - startY - bottomMargin - blockGap * (activeBlocks - 1)
+        val rowStep = ((available - (headerH + cardBottomPad) * activeBlocks) / totalRows).coerceAtLeast(40f)
 
-        val circleNumText = Paint()
-        circleNumText.isAntiAlias = true
-        circleNumText.textSize = 12f
-        circleNumText.color = Color.WHITE
-        circleNumText.typeface = safeTypefaceBold
-        circleNumText.textAlign = Paint.Align.CENTER
+        val blockBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val blockBorderPaint = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val circleNumBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val circleNumText = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val blockTitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = safeTypefaceBold }
+        val cardBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardBorderPaint = Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f }
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; color = textColor; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val highlightPaint = Paint(textPaint).apply { color = highlightColor }
+        val circlePaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
 
-        val blockTitlePaint = Paint()
-        blockTitlePaint.isAntiAlias = true
-        blockTitlePaint.textSize = 12f
-        blockTitlePaint.color = Color.DKGRAY
-        blockTitlePaint.typeface = safeTypefaceBold
-
-        val cardBgPaint = Paint()
-        cardBgPaint.color = Color.WHITE
-        cardBgPaint.style = Paint.Style.FILL
-
-        val cardBorderPaint = Paint()
-        cardBorderPaint.color = Color.parseColor("#E0E0E0")
-        cardBorderPaint.style = Paint.Style.STROKE
-        cardBorderPaint.strokeWidth = 1f
-        
-        val textPaint = Paint()
-        textPaint.isAntiAlias = true
-        textPaint.textSize = 20f 
-        textPaint.color = textColor
-        textPaint.typeface = safeTypefaceBold
-        textPaint.textAlign = Paint.Align.CENTER
-
-        val highlightPaint = Paint(textPaint)
-        highlightPaint.color = highlightColor
-
-        val circlePaint = Paint()
-        circlePaint.color = Color.LTGRAY
-        circlePaint.style = Paint.Style.STROKE
-        circlePaint.strokeWidth = 1.5f
-
+        var currentY = startY
         for (bIndex in blockTitles.indices) {
             val title = blockTitles[bIndex]
             val startIdx = startIndexes[bIndex]
             val endIdx = endIndexes[bIndex]
-            
             if (startIdx >= syllables.size) continue
             val actualEndIdx = if (endIdx > syllables.size) syllables.size else endIdx
             val itemsCount = actualEndIdx - startIdx
             if (itemsCount <= 0) continue
-            
-            val isTwoRows = itemsCount > 4
-            val blockHeight = if (bIndex == 4) 80f else if (isTwoRows) 115f else 80f
-            
+            val rows = rowsPerBlock[bIndex]
+            val blockHeight = headerH + rows * rowStep + cardBottomPad
+
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBgPaint)
             canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + blockHeight), 12f, 12f, blockBorderPaint)
-            
             canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
             canvas.drawText((bIndex + 1).toString(), margin + 15f, currentY + 19f, circleNumText)
             canvas.drawText(title, margin + 35f, currentY + 19f, blockTitlePaint)
 
             val cols = 4
             val itemWidth = (PAGE_WIDTH - margin * 2 - 20f) / cols
-            
+            val cardH = rowStep - 6f
+
             for (iIdx in 0 until itemsCount) {
                 val item = syllables[startIdx + iIdx]
                 val col = iIdx % cols
                 val row = iIdx / cols
-                
                 val cardLeft = margin + 10f + col * itemWidth
-                val cardTop = currentY + 30f + row * 55f
+                val cardTop = currentY + headerH + row * rowStep
                 val cardRight = cardLeft + itemWidth - 5f
-                val cardBottom = cardTop + 45f
+                val cardBottom = cardTop + cardH
 
                 canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, cardBgPaint)
                 canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, cardBorderPaint)
-                
+
                 val cx = cardLeft + (cardRight - cardLeft) / 2f
-                val cy = cardTop + (cardBottom - cardTop) / 2f
+                val cy = cardTop + cardH / 2f
 
                 val currentTextPaint = if (bIndex == 4) Paint(textPaint).apply { textSize = 16f } else textPaint
                 val currentHighlightPaint = if (bIndex == 4) Paint(highlightPaint).apply { textSize = 16f } else highlightPaint
 
                 if (bIndex == 4) {
-                    drawHighlightByLetter(canvas, item.first, config.sound.letter[0], cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                    drawHighlightByLetter(canvas, item.first, config.sound.letter[0], cx, cy + 4f, currentTextPaint, currentHighlightPaint)
                 } else {
-                    drawHighlightedText(canvas, item.first, item.second, cx, cy + 6f, currentTextPaint, currentHighlightPaint)
+                    drawHighlightedText(canvas, item.first, item.second, cx, cy + 4f, currentTextPaint, currentHighlightPaint)
                 }
-                
+
                 val circleRadius = 4f
                 val circleSpacing = 12f
                 val startCircleX = cx - circleSpacing
                 for (i in 0 until 3) {
-                    canvas.drawCircle(startCircleX + i * circleSpacing, cy + 20f, circleRadius, circlePaint)
+                    canvas.drawCircle(startCircleX + i * circleSpacing, cy + 18f, circleRadius, circlePaint)
                 }
             }
-            currentY += blockHeight + 10f
+            currentY += blockHeight + blockGap
         }
     }
 
