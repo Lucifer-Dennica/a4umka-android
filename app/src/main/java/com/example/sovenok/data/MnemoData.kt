@@ -1191,7 +1191,6 @@ object MnemoData {
         DescriptiveScheme(id = "desc_veg_11", title = "Баклажан", category = DescriptiveCategory.VEGETABLES, emoji = "🍆"),
         DescriptiveScheme(id = "desc_veg_12", title = "Кукуруза", category = DescriptiveCategory.VEGETABLES, emoji = "🌽"),
         DescriptiveScheme(id = "desc_veg_13", title = "Оливки", category = DescriptiveCategory.VEGETABLES, emoji = "🫒"),
-        DescriptiveScheme(id = "desc_veg_14", title = "Фасоль", category = DescriptiveCategory.VEGETABLES, emoji = "🫘"),
         DescriptiveScheme(id = "desc_veg_15", title = "Перец чили", category = DescriptiveCategory.VEGETABLES, emoji = "🌶️"),
         DescriptiveScheme(id = "desc_veg_16", title = "Гриб", category = DescriptiveCategory.VEGETABLES, emoji = "🍄"),
 
