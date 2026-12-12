@@ -212,7 +212,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                     }
                                 }
                             } else {
-                                Text("Выберите тексты (до 6)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("Выберите тексты (до 10)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Column(
                                     modifier = Modifier
@@ -318,7 +318,15 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 DescriptiveCategory.values().forEach { category ->
                                     FilterChip(
                                         selected = config.descriptiveCategory == category,
-                                        onClick = { config = config.copy(descriptiveCategory = category, selectedSchemeId = null, selectedSchemeId2 = null) },
+                                        onClick = { 
+                                            config = config.copy(
+                                                descriptiveCategory = category, 
+                                                selectedSchemeId = null, 
+                                                selectedSchemeId2 = null,
+                                                selectedSchemeIds = emptySet(),
+                                                multiSelectSchemes = false
+                                            )
+                                        },
                                         label = { Text("${category.emoji} ${category.title}") }
                                     )
                                 }
@@ -332,81 +340,143 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 MnemoData.getSchemesByCategory(config.descriptiveCategory)
                             }
 
-                            ExposedDropdownMenuBox(
-                                expanded = schemeDropdownExpanded,
-                                onExpandedChange = { schemeDropdownExpanded = it }
-                            ) {
-                                OutlinedTextField(
-                                    value = config.selectedSchemeId?.let { MnemoData.getSchemeById(it)?.title } ?: "Любой из категории",
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = schemeDropdownExpanded) },
-                                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                    label = { Text("Предмет") }
-                                )
-                                ExposedDropdownMenu(
-                                    expanded = schemeDropdownExpanded,
-                                    onDismissRequest = { schemeDropdownExpanded = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Любой из категории (случайный)", fontWeight = FontWeight.Bold) },
-                                        onClick = {
-                                            config = config.copy(selectedSchemeId = null)
-                                            schemeDropdownExpanded = false
-                                        }
-                                    )
-                                    availableSchemes.forEach { scheme ->
-                                        DropdownMenuItem(
-                                            text = { Text("${scheme.emoji} ${scheme.title}") },
-                                            onClick = {
-                                                config = config.copy(selectedSchemeId = scheme.id)
-                                                schemeDropdownExpanded = false
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (config.selectedSchemeId != null) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text("Второй предмет (необязательно)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                Spacer(modifier = Modifier.height(8.dp))
+                            if (!config.multiSelectSchemes) {
                                 ExposedDropdownMenuBox(
-                                    expanded = scheme2DropdownExpanded,
-                                    onExpandedChange = { scheme2DropdownExpanded = it }
+                                    expanded = schemeDropdownExpanded,
+                                    onExpandedChange = { schemeDropdownExpanded = it }
                                 ) {
                                     OutlinedTextField(
-                                        value = config.selectedSchemeId2?.let { MnemoData.getSchemeById(it)?.title } ?: "Не добавлять",
+                                        value = config.selectedSchemeId?.let { MnemoData.getSchemeById(it)?.title } ?: "Любой из категории",
                                         onValueChange = {},
                                         readOnly = true,
-                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = scheme2DropdownExpanded) },
+                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = schemeDropdownExpanded) },
                                         modifier = Modifier.menuAnchor().fillMaxWidth(),
                                         label = { Text("Предмет") }
                                     )
                                     ExposedDropdownMenu(
-                                        expanded = scheme2DropdownExpanded,
-                                        onDismissRequest = { scheme2DropdownExpanded = false }
+                                        expanded = schemeDropdownExpanded,
+                                        onDismissRequest = { schemeDropdownExpanded = false }
                                     ) {
                                         DropdownMenuItem(
-                                            text = { Text("Не добавлять", fontWeight = FontWeight.Bold) },
+                                            text = { Text("Любой из категории (случайный)", fontWeight = FontWeight.Bold) },
                                             onClick = {
-                                                config = config.copy(selectedSchemeId2 = null)
-                                                scheme2DropdownExpanded = false
+                                                config = config.copy(selectedSchemeId = null)
+                                                schemeDropdownExpanded = false
                                             }
                                         )
-                                        availableSchemes.filter { it.id != config.selectedSchemeId }.forEach { scheme ->
+                                        availableSchemes.forEach { scheme ->
                                             DropdownMenuItem(
                                                 text = { Text("${scheme.emoji} ${scheme.title}") },
                                                 onClick = {
-                                                    config = config.copy(selectedSchemeId2 = scheme.id)
-                                                    scheme2DropdownExpanded = false
+                                                    config = config.copy(selectedSchemeId = scheme.id)
+                                                    schemeDropdownExpanded = false
                                                 }
                                             )
                                         }
                                     }
                                 }
+
+                                if (config.selectedSchemeId != null) {
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text("Второй предмет (необязательно)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    ExposedDropdownMenuBox(
+                                        expanded = scheme2DropdownExpanded,
+                                        onExpandedChange = { scheme2DropdownExpanded = it }
+                                    ) {
+                                        OutlinedTextField(
+                                            value = config.selectedSchemeId2?.let { MnemoData.getSchemeById(it)?.title } ?: "Не добавлять",
+                                            onValueChange = {},
+                                            readOnly = true,
+                                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = scheme2DropdownExpanded) },
+                                            modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                            label = { Text("Предмет") }
+                                        )
+                                        ExposedDropdownMenu(
+                                            expanded = scheme2DropdownExpanded,
+                                            onDismissRequest = { scheme2DropdownExpanded = false }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("Не добавлять", fontWeight = FontWeight.Bold) },
+                                                onClick = {
+                                                    config = config.copy(selectedSchemeId2 = null)
+                                                    scheme2DropdownExpanded = false
+                                                }
+                                            )
+                                            availableSchemes.filter { it.id != config.selectedSchemeId }.forEach { scheme ->
+                                                DropdownMenuItem(
+                                                    text = { Text("${scheme.emoji} ${scheme.title}") },
+                                                    onClick = {
+                                                        config = config.copy(selectedSchemeId2 = scheme.id)
+                                                        scheme2DropdownExpanded = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                Text("Выберите предметы (до 10)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 280.dp)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    availableSchemes.forEach { scheme ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                        ) {
+                                            Checkbox(
+                                                checked = scheme.id in config.selectedSchemeIds,
+                                                onCheckedChange = { checked ->
+                                                    val newSet = if (checked) config.selectedSchemeIds + scheme.id else config.selectedSchemeIds - scheme.id
+                                                    if (newSet.size <= 10) {
+                                                        config = config.copy(selectedSchemeIds = newSet)
+                                                    }
+                                                }
+                                            )
+                                            Text("${scheme.emoji} ${scheme.title}", fontSize = 14.sp)
+                                        }
+                                    }
+                                }
+                                if (config.selectedSchemeIds.isEmpty()) {
+                                    Text(
+                                        "Выберите хотя бы один предмет",
+                                        fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
                             }
                             
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FilterChip(
+                                    selected = !config.multiSelectSchemes,
+                                    onClick = { 
+                                        config = config.copy(
+                                            multiSelectSchemes = false, 
+                                            selectedSchemeIds = emptySet(),
+                                            selectedSchemeId = null,
+                                            selectedSchemeId2 = null
+                                        )
+                                    },
+                                    label = { Text("Случайный набор") }
+                                )
+                                FilterChip(
+                                    selected = config.multiSelectSchemes,
+                                    onClick = { 
+                                        config = config.copy(
+                                            multiSelectSchemes = true,
+                                            selectedSchemeId = null,
+                                            selectedSchemeId2 = null
+                                        )
+                                    },
+                                    label = { Text("Выбрать предметы") }
+                                )
+                            }
+
                             Spacer(modifier = Modifier.height(16.dp))
                             Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
@@ -425,6 +495,16 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                     selected = config.descriptiveSheetsCount == 3,
                                     onClick = { config = config.copy(descriptiveSheetsCount = 3) },
                                     label = { Text("3 листа — 6 картинок") }
+                                )
+                                FilterChip(
+                                    selected = config.descriptiveSheetsCount == 4,
+                                    onClick = { config = config.copy(descriptiveSheetsCount = 4) },
+                                    label = { Text("4 листа — 8 картинок") }
+                                )
+                                FilterChip(
+                                    selected = config.descriptiveSheetsCount == 5,
+                                    onClick = { config = config.copy(descriptiveSheetsCount = 5) },
+                                    label = { Text("5 листов — 10 картинок") }
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -502,7 +582,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                     Text(
                         "• Готовая мнемотаблица — картинки-подсказки в клеточках с номерами и текст под ними.\n" +
                         "• Нарисуй сам — пустые пронумерованные клеточки и текст: ребёнок сам рисует подсказку к каждой строчке.\n" +
-                        "• Описательный рассказ — картинка и шесть вопросов по порядку (что это, какого цвета, какой формы, где растёт, что из него готовят). По две схемы на листе, можно выбрать 1–3 листа.",
+                        "• Описательный рассказ — картинка и шесть вопросов по порядку (что это, какого цвета, какой формы, где растёт, что из него готовят). По две схемы на листе, можно выбрать 1–5 листов.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
