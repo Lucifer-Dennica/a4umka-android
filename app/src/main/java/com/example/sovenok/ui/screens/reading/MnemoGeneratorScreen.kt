@@ -38,6 +38,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
     var showInfoSheet by remember { mutableStateOf(false) }
     var textDropdownExpanded by remember { mutableStateOf(false) }
     var schemeDropdownExpanded by remember { mutableStateOf(false) }
+    var scheme2DropdownExpanded by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
@@ -213,7 +214,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 DescriptiveCategory.values().forEach { category ->
                                     FilterChip(
                                         selected = config.descriptiveCategory == category,
-                                        onClick = { config = config.copy(descriptiveCategory = category, selectedSchemeId = null) },
+                                        onClick = { config = config.copy(descriptiveCategory = category, selectedSchemeId = null, selectedSchemeId2 = null) },
                                         label = { Text("${category.emoji} ${category.title}") }
                                     )
                                 }
@@ -261,6 +262,47 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                     }
                                 }
                             }
+
+                            if (config.selectedSchemeId != null) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text("Второй предмет (необязательно)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                ExposedDropdownMenuBox(
+                                    expanded = scheme2DropdownExpanded,
+                                    onExpandedChange = { scheme2DropdownExpanded = it }
+                                ) {
+                                    OutlinedTextField(
+                                        value = config.selectedSchemeId2?.let { MnemoData.getSchemeById(it)?.title } ?: "Не добавлять",
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = scheme2DropdownExpanded) },
+                                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                        label = { Text("Предмет") }
+                                    )
+                                    ExposedDropdownMenu(
+                                        expanded = scheme2DropdownExpanded,
+                                        onDismissRequest = { scheme2DropdownExpanded = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text("Не добавлять", fontWeight = FontWeight.Bold) },
+                                            onClick = {
+                                                config = config.copy(selectedSchemeId2 = null)
+                                                scheme2DropdownExpanded = false
+                                            }
+                                        )
+                                        availableSchemes.filter { it.id != config.selectedSchemeId }.forEach { scheme ->
+                                            DropdownMenuItem(
+                                                text = { Text("${scheme.emoji} ${scheme.title}") },
+                                                onClick = {
+                                                    config = config.copy(selectedSchemeId2 = scheme.id)
+                                                    scheme2DropdownExpanded = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            
                             Spacer(modifier = Modifier.height(16.dp))
                             Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
