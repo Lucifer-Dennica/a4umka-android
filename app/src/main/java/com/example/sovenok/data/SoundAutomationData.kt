@@ -172,8 +172,7 @@ object SoundAutomationData {
             AutoWord("ЛИСА", "🦊", 2, 1), AutoWord("ОСА", "🐝", 1, 1), 
             AutoWord("КОСА", "🌾", 2, 1), AutoWord("ВЕСЫ", "⚖️", 2, 1),
             AutoWord("РОСА", "💧", 2, 1), AutoWord("МЫСОК", "🏔️", 2, 1),
-            AutoWord("ЛОСЬ", "🫎", 2, 1), AutoWord("НОСКИ", "🧦", 2, 1),
-            AutoWord("ПОСОХ", "🦯", 2, 1)
+            AutoWord("ПОСОХ", "🦯", 2, 1), AutoWord("НОСКИ", "🧦", 2, 1)
         ),
         wordsEnd = listOf(
             AutoWord("НОС", "👃", 2, 2), AutoWord("ЛЕС", "🌲", 2, 2), 
@@ -417,11 +416,11 @@ object SoundAutomationData {
                 PairWord("РАК", "🦞", "Р"), PairWord("СЫР", "🧀", "Р"),
                 PairWord("РУКА", "✋", "Р"), PairWord("ЛЫЖИ", "🎿", "Л"), 
                 PairWord("КОРОНА", "👑", "Р"), PairWord("ПИРОЖНОЕ", "🍰", "Р"),
-                PairWord("КРОТ", "🦫", "Р"), PairWord("СТУЛ", "🪑", "Л"),
+                PairWord("ВЫДРА", "🦦", "Р"), PairWord("СТУЛ", "🪑", "Л"),
                 PairWord("КРЫСА", "🐀", "Р"), PairWord("ЗЕРКАЛО", "🪞", "Л"),
                 PairWord("ВОРОТА", "🥅", "Р"), PairWord("ПОМИДОР", "🍅", "Р"),
                 PairWord("РЫБА", "🐟", "Р"), PairWord("БАРАБАН", "🥁", "Р"),
-                PairWord("КОРОВА", "🐄", "Р"), PairWord("ВЫДРА", "🦦", "Р"),  
+                PairWord("КОРОВА", "🐄", "Р"), PairWord("БОБР", "🦫", "Р"),  
                 PairWord("КЕНГУРУ", "🦘", "Р"), PairWord("ГРУЗОВИК", "🚚", "Р"),
                 PairWord("ШАРФ", "🧣", "Р"), PairWord("РАКЕТА", "🚀", "Р"),
                 PairWord("РОЗА", "🌹", "Р"), PairWord("РОБОТ", "🤖", "Р"),
@@ -447,7 +446,8 @@ object SoundAutomationData {
                 PairWord("ФЛАЖОК", "🚩", "Л"), PairWord("КЛУБНИКА", "🍓", "Л"),
                 PairWord("ТЮЛЕНЬ", "🦭", "Л"), PairWord("ЛЕНИВЕЦ", "🦥", "Л"),
                 PairWord("ДЕЛЬФИН", "🐬", "Л"), PairWord("БЕЛКА", "🐿️", "Л"),
-                PairWord("КОАЛА", "🐨", "Л"), PairWord("ОЛЕНЬ", "🦌", "Л")  
+                PairWord("КОАЛА", "🐨", "Л"), PairWord("ОЛЕНЬ", "🦌", "Л"),
+                PairWord("БАРСУК", "🦡", "Р") 
             )
         ),
         SoundPair.Z_ZH to PairData(
@@ -467,14 +467,15 @@ object SoundAutomationData {
                 PairWord("ЗМЕЯ", "🐍", "З"), PairWord("ПОЕЗД", "🚂", "З"),
                 PairWord("ЗУБР", "🐂", "З"), PairWord("ЖЕЛУДЬ", "🌰", "Ж"), 
                 PairWord("АРБУЗ", "🍉", "З"), PairWord("ГРОЗА", "⛈️", "З"),
-                PairWord("ЗЕРКАЛО", "🪞", "З"), PairWord("ЗИМА", "🌨️", "З"),  
+                PairWord("ЗЕРКАЛО", "🪞", "З"), PairWord("ЗИМА", "❄️", "З"),  
                 PairWord("ПИРОЖНОЕ", "🍰", "Ж"), PairWord("ЁЖИК", "🦔", "Ж"),
                 PairWord("СНЕЖИНКА", "❄️", "Ж"), PairWord("МОРОЖЕНОЕ", "🍦", "Ж"),
                 PairWord("ФЛАЖОК", "🚩", "Ж"), PairWord("ЖАБА", "🐸", "Ж"),
                 PairWord("ЛУЖА", "💧", "Ж"), PairWord("ОДЕЖДА", "👗", "Ж"),
                 PairWord("ПИЖАМА", "🩳", "Ж"), PairWord("ЧИЖ", "🐦", "Ж"),
                 PairWord("БАГАЖ", "🧳", "Ж"), PairWord("СТРАЖ", "💂", "Ж"),
-                PairWord("ЖУРНАЛ", "📖", "Ж"), PairWord("ЖЕЛУДЬ", "🌰", "Ж")
+                PairWord("ЖУРНАЛ", "📖", "Ж"), PairWord("ЖЕЛУДЬ", "🌰", "Ж"),
+                PairWord("НОЖ", "🔪", "Ж")
             )
         )
     )
