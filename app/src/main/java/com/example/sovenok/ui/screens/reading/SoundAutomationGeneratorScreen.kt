@@ -222,16 +222,69 @@ fun SoundAutomationGeneratorScreen(
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Как заниматься", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Автоматизация звуков", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Автоматизация звука — это этап, когда ребенок уже умеет говорить звук отдельно, но в словах он еще «теряется». Чтобы звук стал привычным, его нужно много раз повторить.\n\n" +
-                        "Как работать с листом:\n" +
-                        "• Выберите один звук, который ребенок уже уверенно произносит изолированно.\n" +
-                        "• Попросите повторить слог (или слово) 3 раза.\n" +
-                        "• После каждого правильного повтора закрашивайте один кружок.\n" +
-                        "• Не перескакивайте ступеньки: если в словах звук теряется, вернитесь к слогам.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "Автоматизация звука — этап, когда ребёнок уже говорит звук отдельно, но в словах и речи он ещё «теряется». Чтобы звук стал привычным, его много раз проговаривают по лесенке: слоги → слова → фразы.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Как пользоваться", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "1. Выберите звук или пару звуков (С–Ш, Р–Л, З–Ж).\n" +
+                        "2. Выберите вид листа — и нажмите «Сохранить в PDF».\n" +
+                        "3. Кнопка ↻ обновляет набор слов — каждый раз лист будет новым.\n" +
+                        "4. Звук на листе выделен цветом, схема из трёх клеточек показывает его место в слове.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Режимы заданий", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Комплект — вся лесенка: слоги, слова, «где живёт звук», фразы + ответы (4–5 листов).\n" +
+                        "• Слоги — РА-РО-РУ, АР-ОР, АРА, ТРА и цепочки слогов.\n" +
+                        "• Слова — картинки со звуком в начале, середине и конце слова.\n" +
+                        "• Где живёт звук? — 12 картинок, ребёнок отмечает место звука + ответы.\n" +
+                        "• Фразы и чистоговорки — «Ра-ра-ра — начинается игра».\n" +
+                        "• Различаем пару — дифференциация С–Ш, Р–Л, З–Ж: пары слогов и картинки, где нужно обвести услышанный звук.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• 5 лет — слоги и слова с картинками: взрослый читает, ребёнок повторяет и закрашивает кружки.\n" +
+                        "• 6 лет — добавляйте лист «Где живёт звук?»: ребёнок сам решает, где звук — в начале, середине или конце слова.\n" +
+                        "• 7 лет — фразы, чистоговорки и различение пар звуков; читающий ребёнок справится с листом сам.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Советы родителям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Берите только тот звук, который ребёнок уже произносит изолированно.\n" +
+                        "• Занимайтесь коротко и часто: 5–10 минут в день лучше, чем час в выходные.\n" +
+                        "• Не перескакивайте ступеньки: если в словах звук теряется — вернитесь к слогам.\n" +
+                        "• Произносите слова сами чётко и неторопливо — ребёнок повторяет за вами.\n" +
+                        "• Хвалите за каждый закрашенный кружок, а не только за идеальный звук.\n" +
+                        "• Если занимаетесь с логопедом — согласуйте с ним, какой звук и какую ступеньку брать сейчас.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Где использовать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Дома — как домашнее задание после занятия с логопедом.\n" +
+                        "• В детском саду — для индивидуальной работы и в логопедической группе.\n" +
+                        "• В дороге и в очереди — слоги и чистоговорки можно повторять без карандаша.\n" +
+                        "• В начальной школе — для детей, которые путают звуки на письме.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(32.dp))
                 }
