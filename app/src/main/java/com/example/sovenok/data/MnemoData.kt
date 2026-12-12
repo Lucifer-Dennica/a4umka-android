@@ -1037,82 +1037,13 @@ object MnemoData {
                 MnemoLine("Вернулась коза, и они вместе проучили волка.", "💪"),
                 MnemoLine("Козлята выскочили целые и невредимые!", "🎉")
             )
-        ),
- 
-        MnemoText(
-            id = "skazki_14", title = "Лисичка со скалочкой",
-            theme = MnemoTheme.SKAZKI, age = MnemoAge.AGE_5_6, type = MnemoType.TALE,
-            lines = listOf(
-                MnemoLine("Шла лисичка по дорожке и нашла скалочку.", "🦊"),
-                MnemoLine("Постучалась в первый дом — пустили переночевать.", "🚪"),
-                MnemoLine("Скалочку — за петушка.", "🥖"),
-                MnemoLine("Петушка — за гусёночка.", "🐓"),
-                MnemoLine("Гусёночка — за индюшонка.", "🦃"),
-                MnemoLine("Индюшонка — за шубейку — всех обменяла!", "🧥")
-            )
-        ),
-        MnemoText(
-            id = "skazki_15", title = "Зимовье зверей",
-            theme = MnemoTheme.SKAZKI, age = MnemoAge.AGE_6_7, type = MnemoType.TALE,
-            lines = listOf(
-                MnemoLine("Собрались звери в лес зимовать.", "🌲"),
-                MnemoLine("Бык — брёвна таскал.", "🐂"),
-                MnemoLine("Баран — шерстью утеплял.", "🐑"),
-                MnemoLine("Свинья — землю рыла.", "🐷"),
-                MnemoLine("Кот — крышу крыл.", "🐈"),
-                MnemoLine("Петух — на страже стоял.", "🐓"),
-                MnemoLine("Волк и медведь хотели их съесть.", "🐺🐻"),
-                MnemoLine("Звери их испугали пустой башкой.", "💀"),
-                MnemoLine("С тех пор хищники их не трогают.", "🚫")
-            )
         )
     )
 
     private val animalsTexts = listOf(
 
         MnemoText(
-            id = "animals_1", title = "Котик",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это котик.", "🐱"),
-                MnemoLine("У него мягкая шёрстка.", "🧶"),
-                MnemoLine("Котик любит молоко.", "🥛"),
-                MnemoLine("Он ловит мышей.", "🐭")
-            )
-        ),
-        MnemoText(
-            id = "animals_2", title = "Собачка",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это собачка.", "🐶"),
-                MnemoLine("Она лает: «Гав-гав!»", "🔊"),
-                MnemoLine("Собачка охраняет дом.", "🏠"),
-                MnemoLine("Она любит косточку.", "🦴")
-            )
-        ),
-        MnemoText(
-            id = "animals_3", title = "Птичка",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это птичка.", "🐦"),
-                MnemoLine("У неё есть крылышки.", "🪽"),
-                MnemoLine("Птичка летает в небе.", "☁️"),
-                MnemoLine("Она поёт: «Чик-чирик!»", "🎶")
-            )
-        ),
-        MnemoText(
-            id = "animals_4", title = "Рыбка",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это рыбка.", "🐟"),
-                MnemoLine("Она живёт в воде.", "💧"),
-                MnemoLine("У рыбки есть хвостик.", "🐠"),
-                MnemoLine("Она плавает быстро-быстро.", "🏊")
-            )
-        ),
-
-        MnemoText(
-            id = "animals_5", title = "Ёжик",
+            id = "animals_1", title = "Ёжик",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это ёжик.", "🦔"),
@@ -1124,7 +1055,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_6", title = "Кошка",
+            id = "animals_2", title = "Кошка",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это кошка.", "🐱"),
@@ -1136,7 +1067,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_7", title = "Собака",
+            id = "animals_3", title = "Собака",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это собака.", "🐕"),
@@ -1148,7 +1079,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_8", title = "Корова",
+            id = "animals_4", title = "Корова",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это корова.", "🐄"),
@@ -1160,7 +1091,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_9", title = "Лиса",
+            id = "animals_5", title = "Лиса",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это лиса.", "🦊"),
@@ -1172,7 +1103,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_10", title = "Медведь",
+            id = "animals_6", title = "Медведь",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это медведь.", "🐻"),
@@ -1184,7 +1115,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_11", title = "Заяц",
+            id = "animals_7", title = "Заяц",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это заяц.", "🐰"),
@@ -1196,7 +1127,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_12", title = "Белка",
+            id = "animals_8", title = "Белка",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это белка.", "🐿️"),
@@ -1208,7 +1139,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_13", title = "Курица",
+            id = "animals_9", title = "Курица",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это курица.", "🐔"),
@@ -1220,7 +1151,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_14", title = "Воробей",
+            id = "animals_10", title = "Воробей",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это воробей.", "🐦"),
@@ -1232,7 +1163,7 @@ object MnemoData {
             )
         ),
         MnemoText(
-            id = "animals_15", title = "Лошадь",
+            id = "animals_11", title = "Лошадь",
             theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_5_6, type = MnemoType.STORY,
             lines = listOf(
                 MnemoLine("Это лошадь.", "🐎"),
@@ -1241,37 +1172,6 @@ object MnemoData {
                 MnemoLine("Она ест сено и овёс.", "🌾"),
                 MnemoLine("Лошадь возит людей и грузы.", "🛻"),
                 MnemoLine("Детёныш лошади — жеребёнок.", "🐴")
-            )
-        ),
-
-        MnemoText(
-            id = "animals_16", title = "Дельфин",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_6_7, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это дельфин.", "🐬"),
-                MnemoLine("Он живёт в море.", "🌊"),
-                MnemoLine("Дельфин очень умный.", "🧠"),
-                MnemoLine("У него гладкое тело и острый нос.", "🔺"),
-                MnemoLine("Дельфин плавает очень быстро.", "🏊"),
-                MnemoLine("Он дышит воздухом.", "💨"),
-                MnemoLine("Дельфины живут стаями.", "👥"),
-                MnemoLine("Они умеют общаться звуками.", "🎶"),
-                MnemoLine("Люди любят дельфинов за доброту.", "❤️")
-            )
-        ),
-        MnemoText(
-            id = "animals_17", title = "Пчела",
-            theme = MnemoTheme.ANIMALS, age = MnemoAge.AGE_6_7, type = MnemoType.STORY,
-            lines = listOf(
-                MnemoLine("Это пчела.", "🐝"),
-                MnemoLine("Она маленькая и полосатая.", "🟡"),
-                MnemoLine("Пчела живёт в улье.", "🏠"),
-                MnemoLine("Она летает над цветами.", "🌸"),
-                MnemoLine("Пчела собирает нектар.", "🍯"),
-                MnemoLine("Из нектара получается мёд.", "🍯"),
-                MnemoLine("Пчёлы живут большой семьёй.", "👨‍👩‍👧"),
-                MnemoLine("У пчелы есть жало.", "⚠️"),
-                MnemoLine("Пчёлы приносят пользу людям.", "✨")
             )
         )
     )
