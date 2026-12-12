@@ -237,6 +237,20 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                     Text("для взрослого — с номерами строк", fontSize = 12.sp, color = Color.Gray)
                                 }
                             }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FilterChip(
+                                    selected = !config.multiSelectMode,
+                                    onClick = { config = config.copy(multiSelectMode = false, selectedTextIds = emptySet()) },
+                                    label = { Text("Один текст") }
+                                )
+                                FilterChip(
+                                    selected = config.multiSelectMode,
+                                    onClick = { config = config.copy(multiSelectMode = true, selectedText = null) },
+                                    label = { Text("Несколько (до 6)") }
+                                )
+                            }
                         }
                     }
                 } else {
