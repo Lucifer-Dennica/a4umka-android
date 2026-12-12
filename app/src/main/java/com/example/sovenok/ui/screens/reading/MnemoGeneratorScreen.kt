@@ -39,8 +39,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
     var config by remember { mutableStateOf(MnemoConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
     var textDropdownExpanded by remember { mutableStateOf(false) }
-    var schemeDropdownExpanded by remember { mutableStateOf(false) }
-    var scheme2DropdownExpanded by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -321,10 +319,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                         onClick = { 
                                             config = config.copy(
                                                 descriptiveCategory = category, 
-                                                selectedSchemeId = null, 
-                                                selectedSchemeId2 = null,
-                                                selectedSchemeIds = emptySet(),
-                                                multiSelectSchemes = false
+                                                selectedSchemeIds = emptySet()
                                             )
                                         },
                                         label = { Text("${category.emoji} ${category.title}") }
@@ -333,179 +328,68 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                             }
 
                             Spacer(modifier = Modifier.height(16.dp))
-                            Text("Конкретный предмет", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text("Предметы", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "Выберите до ${config.descriptiveSheetsCount * 2} предметов (по 2 на лист)",
+                                fontSize = 12.sp, color = Color.Gray
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
 
                             val availableSchemes = remember(config.descriptiveCategory) {
                                 MnemoData.getSchemesByCategory(config.descriptiveCategory)
                             }
 
-                            if (!config.multiSelectSchemes) {
-                                ExposedDropdownMenuBox(
-                                    expanded = schemeDropdownExpanded,
-                                    onExpandedChange = { schemeDropdownExpanded = it }
-                                ) {
-                                    OutlinedTextField(
-                                        value = config.selectedSchemeId?.let { MnemoData.getSchemeById(it)?.title } ?: "Любой из категории",
-                                        onValueChange = {},
-                                        readOnly = true,
-                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = schemeDropdownExpanded) },
-                                        modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                        label = { Text("Предмет") }
-                                    )
-                                    ExposedDropdownMenu(
-                                        expanded = schemeDropdownExpanded,
-                                        onDismissRequest = { schemeDropdownExpanded = false }
+                            val maxSchemes = config.descriptiveSheetsCount * 2
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 300.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                availableSchemes.forEach { scheme ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                                     ) {
-                                        DropdownMenuItem(
-                                            text = { Text("Любой из категории (случайный)", fontWeight = FontWeight.Bold) },
-                                            onClick = {
-                                                config = config.copy(selectedSchemeId = null)
-                                                schemeDropdownExpanded = false
+                                        Checkbox(
+                                            checked = scheme.id in config.selectedSchemeIds,
+                                            onCheckedChange = { checked ->
+                                                val newSet = if (checked) config.selectedSchemeIds + scheme.id else config.selectedSchemeIds - scheme.id
+                                                if (newSet.size <= maxSchemes) {
+                                                    config = config.copy(selectedSchemeIds = newSet)
+                                                }
                                             }
                                         )
-                                        availableSchemes.forEach { scheme ->
-                                            DropdownMenuItem(
-                                                text = { Text("${scheme.emoji} ${scheme.title}") },
-                                                onClick = {
-                                                    config = config.copy(selectedSchemeId = scheme.id)
-                                                    schemeDropdownExpanded = false
-                                                }
-                                            )
-                                        }
+                                        Text("${scheme.emoji} ${scheme.title}", fontSize = 14.sp)
                                     }
                                 }
-
-                                if (config.selectedSchemeId != null) {
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Text("Второй предмет (необязательно)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    ExposedDropdownMenuBox(
-                                        expanded = scheme2DropdownExpanded,
-                                        onExpandedChange = { scheme2DropdownExpanded = it }
-                                    ) {
-                                        OutlinedTextField(
-                                            value = config.selectedSchemeId2?.let { MnemoData.getSchemeById(it)?.title } ?: "Не добавлять",
-                                            onValueChange = {},
-                                            readOnly = true,
-                                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = scheme2DropdownExpanded) },
-                                            modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                            label = { Text("Предмет") }
-                                        )
-                                        ExposedDropdownMenu(
-                                            expanded = scheme2DropdownExpanded,
-                                            onDismissRequest = { scheme2DropdownExpanded = false }
-                                        ) {
-                                            DropdownMenuItem(
-                                                text = { Text("Не добавлять", fontWeight = FontWeight.Bold) },
-                                                onClick = {
-                                                    config = config.copy(selectedSchemeId2 = null)
-                                                    scheme2DropdownExpanded = false
-                                                }
-                                            )
-                                            availableSchemes.filter { it.id != config.selectedSchemeId }.forEach { scheme ->
-                                                DropdownMenuItem(
-                                                    text = { Text("${scheme.emoji} ${scheme.title}") },
-                                                    onClick = {
-                                                        config = config.copy(selectedSchemeId2 = scheme.id)
-                                                        scheme2DropdownExpanded = false
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                Text("Выберите предметы (до 10)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(max = 280.dp)
-                                        .verticalScroll(rememberScrollState())
-                                ) {
-                                    availableSchemes.forEach { scheme ->
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                                        ) {
-                                            Checkbox(
-                                                checked = scheme.id in config.selectedSchemeIds,
-                                                onCheckedChange = { checked ->
-                                                    val newSet = if (checked) config.selectedSchemeIds + scheme.id else config.selectedSchemeIds - scheme.id
-                                                    if (newSet.size <= 10) {
-                                                        config = config.copy(selectedSchemeIds = newSet)
-                                                    }
-                                                }
-                                            )
-                                            Text("${scheme.emoji} ${scheme.title}", fontSize = 14.sp)
-                                        }
-                                    }
-                                }
-                                if (config.selectedSchemeIds.isEmpty()) {
-                                    Text(
-                                        "Выберите хотя бы один предмет",
-                                        fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
+                            }
+                            if (config.selectedSchemeIds.isEmpty()) {
+                                Text(
+                                    "Выберите хотя бы один предмет",
+                                    fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
+                                )
                             }
                             
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FilterChip(
-                                    selected = !config.multiSelectSchemes,
-                                    onClick = { 
-                                        config = config.copy(
-                                            multiSelectSchemes = false, 
-                                            selectedSchemeIds = emptySet(),
-                                            selectedSchemeId = null,
-                                            selectedSchemeId2 = null
-                                        )
-                                    },
-                                    label = { Text("Случайный набор") }
-                                )
-                                FilterChip(
-                                    selected = config.multiSelectSchemes,
-                                    onClick = { 
-                                        config = config.copy(
-                                            multiSelectSchemes = true,
-                                            selectedSchemeId = null,
-                                            selectedSchemeId2 = null
-                                        )
-                                    },
-                                    label = { Text("Выбрать предметы") }
-                                )
-                            }
-
                             Spacer(modifier = Modifier.height(16.dp))
                             Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = config.descriptiveSheetsCount == 1,
-                                    onClick = { config = config.copy(descriptiveSheetsCount = 1) },
-                                    label = { Text("1 лист — 2 картинки") }
-                                )
-                                FilterChip(
-                                    selected = config.descriptiveSheetsCount == 2,
-                                    onClick = { config = config.copy(descriptiveSheetsCount = 2) },
-                                    label = { Text("2 листа — 4 картинки") }
-                                )
-                                FilterChip(
-                                    selected = config.descriptiveSheetsCount == 3,
-                                    onClick = { config = config.copy(descriptiveSheetsCount = 3) },
-                                    label = { Text("3 листа — 6 картинок") }
-                                )
-                                FilterChip(
-                                    selected = config.descriptiveSheetsCount == 4,
-                                    onClick = { config = config.copy(descriptiveSheetsCount = 4) },
-                                    label = { Text("4 листа — 8 картинок") }
-                                )
-                                FilterChip(
-                                    selected = config.descriptiveSheetsCount == 5,
-                                    onClick = { config = config.copy(descriptiveSheetsCount = 5) },
-                                    label = { Text("5 листов — 10 картинок") }
-                                )
+                                (1..10).forEach { count ->
+                                    FilterChip(
+                                        selected = config.descriptiveSheetsCount == count,
+                                        onClick = { 
+                                            val newMax = count * 2
+                                            val trimmed = config.selectedSchemeIds.take(newMax).toSet()
+                                            config = config.copy(
+                                                descriptiveSheetsCount = count,
+                                                selectedSchemeIds = trimmed
+                                            )
+                                        },
+                                        label = { Text("$count") }
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
@@ -515,7 +399,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-            }
 
             // ====== Превью ======
             item {
