@@ -38,9 +38,10 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
     var showInfoSheet by remember { mutableStateOf(false) }
     var textDropdownExpanded by remember { mutableStateOf(false) }
     var schemeDropdownExpanded by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, refreshTrigger) {
         delay(300)
         previewPages = MnemoPdfDrawer.generatePreview(config, context)
     }
@@ -57,6 +58,12 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        config = config.copy(randomSeed = System.currentTimeMillis())
+                        refreshTrigger++
+                    }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
