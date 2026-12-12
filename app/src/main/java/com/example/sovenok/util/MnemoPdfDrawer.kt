@@ -353,13 +353,32 @@ object MnemoPdfDrawer {
         val titleBgPaint = Paint().apply {
             color = numBgColor; style = Paint.Style.FILL
         }
-        val titleWidth = titlePaint.measureText(scheme.title) + 28f
-        val titleRect = RectF(
-            emojiCx - titleWidth / 2f, y + height - 38f,
-            emojiCx + titleWidth / 2f, y + height - 18f
-        )
+
+        val maxTitleW = emojiColWidth - 10f
+        val words = scheme.title.split(" ")
+        val titleLines = mutableListOf<String>()
+        if (words.size == 1 || titlePaint.measureText(scheme.title) <= maxTitleW - 16f) {
+            titleLines.add(scheme.title)
+        } else {
+            var cur = ""
+            for (w in words) {
+                val test = if (cur.isEmpty()) w else "$cur $w"
+                if (titlePaint.measureText(test) <= maxTitleW - 16f || cur.isEmpty()) cur = test
+                else { titleLines.add(cur); cur = w }
+            }
+            if (cur.isNotEmpty()) titleLines.add(cur)
+        }
+
+        val lineH = 16f
+        val titleW = minOf(titleLines.maxOf { titlePaint.measureText(it) } + 24f, emojiColWidth - 4f)
+        val titleBlockH = if (titleLines.size == 1) 22f else titleLines.size * lineH + 10f
+        val titleTop = y + height - titleBlockH - 12f
+        val titleRect = RectF(emojiCx - titleW / 2f, titleTop, emojiCx + titleW / 2f, titleTop + titleBlockH)
         canvas.drawRoundRect(titleRect, 10f, 10f, titleBgPaint)
-        canvas.drawText(scheme.title, emojiCx, y + height - 23f, titlePaint)
+        titleLines.forEachIndexed { li, l ->
+            val ty = if (titleLines.size == 1) titleTop + titleBlockH / 2f + 5f else titleTop + 14f + li * lineH
+            canvas.drawText(l, emojiCx, ty, titlePaint)
+        }
 
         val textLeft = x + emojiColWidth + 4f
         val textWidth = width - emojiColWidth - 14f
