@@ -1,13 +1,11 @@
 package com.example.sovenok.data
 
-// === Режимы генератора ===
 enum class MnemoMode {
-    READY_TABLE,        // Готовая мнемотаблица: эмодзи + номера + текст под таблицей
-    DRAW_YOURSELF,      // Нарисуй сам: пустые клетки с номерами + текст
-    DESCRIPTIVE_STORY   // Описательный рассказ: картинка + 6 вопросов по плану
+    READY_TABLE,       
+    DRAW_YOURSELF,      
+    DESCRIPTIVE_STORY   
 }
 
-// === Темы (как на сайте) ===
 enum class MnemoTheme(val title: String) {
     AUTUMN("Осень"),
     WINTER("Зима"),
@@ -19,14 +17,12 @@ enum class MnemoTheme(val title: String) {
     ALL("Все темы")
 }
 
-// === Возраст → число клеток ===
 enum class MnemoAge(val title: String, val cellsCount: Int) {
-    AGE_4_5("4–5 лет", 4),    // 2×2
-    AGE_5_6("5–6 лет", 6),    // 2×3
-    AGE_6_7("6–7 лет", 9)     // 3×3
+    AGE_4_5("4–5 лет", 4),   
+    AGE_5_6("5–6 лет", 6),    
+    AGE_6_7("6–7 лет", 9)     
 }
 
-// === Тип текста ===
 enum class MnemoType(val title: String) {
     POEM("Стих"),
     TALE("Сказка"),
@@ -35,7 +31,6 @@ enum class MnemoType(val title: String) {
     DESCRIPTIVE("Описательный рассказ")
 }
 
-// === Категории описательных схем ===
 enum class DescriptiveCategory(val title: String, val emoji: String) {
     VEGETABLES("Овощи", "🥕"),
     FRUITS("Фрукты", "🍎"),
@@ -46,13 +41,11 @@ enum class DescriptiveCategory(val title: String, val emoji: String) {
     CLOTHES("Одежда", "👕")
 }
 
-// === Одна строка текста с эмодзи-подсказкой ===
 data class MnemoLine(
     val text: String,
     val emoji: String
 )
 
-// === Текст мнемотаблицы ===
 data class MnemoText(
     val id: String,
     val title: String,
@@ -64,34 +57,26 @@ data class MnemoText(
     val cellsCount: Int get() = age.cellsCount
 }
 
-// === Описательная схема (одна) ===
 data class DescriptiveScheme(
     val id: String,
-    val title: String,           // "Помидор"
+    val title: String,           
     val category: DescriptiveCategory,
-    val emoji: String            // "🍅"
-    // Вопросы и иконки берутся из MnemoData.getQuestionsForCategory(category)
-    // — они свои для каждой категории (животные, овощи, одежда и т.д.)
+    val emoji: String            
 )
 
-// === План вопросов и иконок для каждой категории ===
 data class QuestionPlan(
     val questions: List<String>,
     val icons: List<String>
 )
 
-// === Конфиг генератора ===
 data class MnemoConfig(
     val mode: MnemoMode = MnemoMode.READY_TABLE,
     val theme: MnemoTheme = MnemoTheme.AUTUMN,
-    val selectedText: MnemoText? = null,           // null = «любой из темы»
-    val showText: Boolean = true,                  // печатать текст под таблицей
-    // Для режима DESCRIPTIVE_STORY:
+    val selectedText: MnemoText? = null,           
+    val showText: Boolean = true,                 
     val descriptiveCategory: DescriptiveCategory = DescriptiveCategory.VEGETABLES,
-    val selectedSchemeId: String? = null,          // null = «любая из категории»
-    // Сколько листов печатать в режиме DESCRIPTIVE_STORY.
-    // На каждом листе 2 описательные схемы. 1 лист = 2 картинки, 2 листа = 4, 3 листа = 6.
+    val selectedSchemeId: String? = null,         
+    val selectedSchemeId2: String? = null,         
     val descriptiveSheetsCount: Int = 1,
-    // НОВОЕ: seed для случайного выбора схем. Меняется кнопкой «Обновить».
     val randomSeed: Long = System.currentTimeMillis()
 )
