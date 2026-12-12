@@ -148,7 +148,12 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 MnemoTheme.values().forEach { theme ->
                                     FilterChip(
                                         selected = config.theme == theme,
-                                        onClick = { config = config.copy(theme = theme, selectedText = null) },
+                                        onClick = { 
+                                            val validIds = config.selectedTextIds.filter { id ->
+                                                MnemoData.getTextById(id)?.theme == theme
+                                            }.toSet()
+                                            config = config.copy(theme = theme, selectedText = null, selectedTextIds = validIds)
+                                        },
                                         label = { Text(theme.title) }
                                     )
                                 }
@@ -224,7 +229,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                                 checked = text.id in config.selectedTextIds,
                                                 onCheckedChange = { checked ->
                                                     val newSet = if (checked) config.selectedTextIds + text.id else config.selectedTextIds - text.id
-                                                    if (newSet.size <= 6) {
+                                                    if (newSet.size <= 10) {
                                                         config = config.copy(selectedTextIds = newSet)
                                                     }
                                                 }
@@ -258,7 +263,14 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                             onCheckedChange = { checked ->
                                                 val newSet = if (checked) config.enabledAges + age else config.enabledAges - age
                                                 if (newSet.isNotEmpty()) {
-                                                    config = config.copy(enabledAges = newSet, selectedText = null)
+                                                    val validIds = config.selectedTextIds.filter { id ->
+                                                        MnemoData.getTextById(id)?.age in newSet
+                                                    }.toSet()
+                                                    config = config.copy(
+                                                        enabledAges = newSet, 
+                                                        selectedText = null,
+                                                        selectedTextIds = validIds
+                                                    )
                                                 }
                                             }
                                         )
