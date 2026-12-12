@@ -299,6 +299,12 @@ object SoundAutomationPdfDrawer {
         for ((key, emoji) in phraseEmojiMap) if (lower.contains(key)) return emoji
         return "🐯"
     }
+
+    private fun pairIcons(pair: SoundPair): Pair<String, String> = when (pair) {
+        SoundPair.S_SH -> "💧" to "🐍"
+        SoundPair.R_L -> "🐯" to "🦁"
+        SoundPair.Z_ZH -> "🔔" to "🐞"
+    }
     
     // НОВОЕ: индикатор позиции звука — скруглённая пилюля из 3 сегментов, один залит (скрины 3-4)
     private fun drawPositionPill(canvas: Canvas, left: Float, top: Float, width: Float, height: Float, active: Int, borderColor: Int) {
@@ -672,312 +678,177 @@ object SoundAutomationPdfDrawer {
 
     private fun drawPairsPage(canvas: Canvas, config: SoundAutomationConfig) {
         val pairData = SoundAutomationData.getPairData(config.pair)
-        drawHeader(canvas, config, "Различаем ${config.pair.title}", "Слушай внимательно: какой звук ты слышишь в слове?")
+        val (i1, i2) = pairIcons(config.pair)
+        val l1 = config.pair.first.letter
+        val l2 = config.pair.second.letter
+        drawHeader(canvas, config, "Различаем $l1 и $l2", "Слушай внимательно: какой звук ты слышишь в слове?", "$i1 $l1 · $i2 $l2")
 
         val margin = 40f
-        var currentY = 130f
+        val startY = 120f
+        val bottomMargin = 30f
+        val blockGap = 14f
 
-        val blockBgPaint = Paint()
-        blockBgPaint.color = Color.WHITE
-        blockBgPaint.style = Paint.Style.FILL
-        
-        val blockBorderPaint = Paint()
-        blockBorderPaint.color = borderColor
-        blockBorderPaint.style = Paint.Style.STROKE
-        blockBorderPaint.strokeWidth = 1.5f
-        
-        val circleNumBg = Paint()
-        circleNumBg.color = greenCircleColor
-        circleNumBg.style = Paint.Style.FILL
-        
-        val circleNumText = Paint()
-        circleNumText.isAntiAlias = true
-        circleNumText.textSize = 12f
-        circleNumText.color = Color.WHITE
-        circleNumText.typeface = safeTypefaceBold
-        circleNumText.textAlign = Paint.Align.CENTER
-        
-        val blockTitlePaint = Paint()
-        blockTitlePaint.isAntiAlias = true
-        blockTitlePaint.textSize = 12f
-        blockTitlePaint.color = Color.DKGRAY
-        blockTitlePaint.typeface = safeTypefaceBold
+        val blockBgPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val blockBorderPaint = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val circleNumBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val circleNumText = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val blockTitlePaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.DKGRAY; typeface = safeTypefaceBold }
+        val sylTextPaint = Paint().apply { isAntiAlias = true; textSize = 18f; color = textColor; typeface = safeTypefaceBold; textAlign = Paint.Align.LEFT }
+        val sylHlPaint = Paint(sylTextPaint).apply { color = highlightColor }
+        val circlePaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        val emojiPaint = Paint().apply { textSize = 44f; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = safeTypeface; textAlign = Paint.Align.CENTER }
+        val btnTextPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val btnIconPaint = Paint().apply { textSize = 12f; textAlign = Paint.Align.CENTER }
+        val whitePaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val borderPaint = Paint().apply { color = Color.LTGRAY; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
 
-        val textPaint = Paint()
-        textPaint.isAntiAlias = true
-        textPaint.textSize = 18f
-        textPaint.color = textColor
-        textPaint.typeface = safeTypefaceBold
-        textPaint.textAlign = Paint.Align.CENTER
-        
-        val circlePaint = Paint()
-        circlePaint.color = Color.LTGRAY
-        circlePaint.style = Paint.Style.STROKE
-        circlePaint.strokeWidth = 1.5f
+        var currentY = startY
 
-        val block1Height = 100f
-        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1Height), 12f, 12f, blockBgPaint)
-        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1Height), 12f, 12f, blockBorderPaint)
+        // Блок 1: 8 пар слогов, 2 ряда по 4
+        val syls = pairData.syllables.take(8)
+        val sylRows = 2
+        val block1H = 26f + sylRows * 52f + 14f
+        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1H), 12f, 12f, blockBgPaint)
+        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1H), 12f, 12f, blockBorderPaint)
         canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
         canvas.drawText("1", margin + 15f, currentY + 19f, circleNumText)
         canvas.drawText("Повтори пары слогов", margin + 35f, currentY + 19f, blockTitlePaint)
 
-        val sylWidth = (PAGE_WIDTH - margin * 2) / 4
-        for (i in 0 until 4) {
-            val syl = pairData.syllables[i]
-            val cx = margin + i * sylWidth + sylWidth / 2
-            val cy = currentY + 45f
-            val parts = syl.split("-").map { it.trim() }
-            val targetPaint = Paint(textPaint)
-            targetPaint.color = highlightColor
-            
+        val sylCols = 4
+        val sylItemW = (PAGE_WIDTH - margin * 2 - 20f) / sylCols
+        for (i in syls.indices) {
+            val col = i % sylCols
+            val row = i / sylCols
+            val cardLeft = margin + 10f + col * sylItemW
+            val cardTop = currentY + 26f + row * 52f
+            val cardRight = cardLeft + sylItemW - 5f
+            val cardBottom = cardTop + 46f
+            canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, whitePaint)
+            canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, Paint().apply { color = Color.parseColor("#E0E0E0"); style = Paint.Style.STROKE; strokeWidth = 1f })
+            val cx = cardLeft + (cardRight - cardLeft) / 2f
+            val cy = cardTop + 20f
+            val parts = syls[i].split("-").map { it.trim() }
             if (parts.size == 2) {
-                val leftTarget = Paint(targetPaint).apply { textAlign = Paint.Align.LEFT }
-                val leftText = Paint(textPaint).apply { textAlign = Paint.Align.LEFT }
-
-                val w1 = leftTarget.measureText(parts[0])
-                val dashW = leftText.measureText("-")
-                val w3 = leftTarget.measureText(parts[1])
-                val totalW = w1 + dashW + w3 + 4f
-                val startX = cx - totalW / 2f
-
-                canvas.drawText(parts[0], startX, cy, leftTarget)
-                canvas.drawText("-", startX + w1 + 2f, cy, leftText)
-                canvas.drawText(parts[1], startX + w1 + dashW + 4f, cy, leftTarget)
+                val dash = " — "
+                val w1 = sylHlPaint.measureText(parts[0])
+                val wd = sylTextPaint.measureText(dash)
+                val w3 = sylHlPaint.measureText(parts[1])
+                val total = w1 + wd + w3
+                var sx = cx - total / 2f
+                canvas.drawText(parts[0], sx, cy, sylHlPaint); sx += w1
+                canvas.drawText(dash, sx, cy, sylTextPaint); sx += wd
+                canvas.drawText(parts[1], sx, cy, sylHlPaint)
             }
-            
-            for (j in 0 until 3) {
-                canvas.drawCircle(cx - 15f + j * 15f, cy + 20f, 4f, circlePaint)
-            }
+            for (j in 0 until 3) canvas.drawCircle(cx - 12f + j * 12f, cardTop + 38f, 4f, circlePaint)
         }
-        currentY += block1Height + 10f
+        currentY += block1H + blockGap
 
-        val block2Height = 450f
-        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block2Height), 12f, 12f, blockBgPaint)
-        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block2Height), 12f, 12f, blockBorderPaint)
+        val rnd = Random(config.randomSeed)
+        val words = pairData.words.shuffled(rnd).take(12)
+        val wordRows = 3
+        val block2H = PAGE_HEIGHT - currentY - bottomMargin
+        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block2H), 12f, 12f, blockBgPaint)
+        canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block2H), 12f, 12f, blockBorderPaint)
         canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
         canvas.drawText("2", margin + 15f, currentY + 19f, circleNumText)
         canvas.drawText("Какой звук в слове? Назови картинку и обведи букву", margin + 35f, currentY + 19f, blockTitlePaint)
 
         val cellW = (PAGE_WIDTH - margin * 2 - 20f) / 4
-        val cellH = 135f
-        
-        val emojiPaint = Paint()
-        emojiPaint.textSize = 36f
-        emojiPaint.textAlign = Paint.Align.CENTER
-        
-        val wordPaint = Paint()
-        wordPaint.isAntiAlias = true
-        wordPaint.textSize = 11f
-        wordPaint.color = Color.DKGRAY
-        wordPaint.typeface = safeTypeface
-        wordPaint.textAlign = Paint.Align.CENTER
-        
-        for (index in pairData.words.indices) {
-            val item = pairData.words[index]
+        val cellH = (block2H - 30f - 14f) / wordRows
+        for (index in words.indices) {
+            val item = words[index]
             val col = index % 4
             val row = index / 4
-            
             val left = margin + 10f + col * cellW
             val top = currentY + 30f + row * cellH
             val right = left + cellW - 5f
-            val bottom = top + cellH - 10f
-
-            val whitePaint = Paint()
-            whitePaint.color = Color.WHITE
-            whitePaint.style = Paint.Style.FILL
-            
-            val borderPaint = Paint()
-            borderPaint.color = Color.LTGRAY
-            borderPaint.style = Paint.Style.STROKE
-            borderPaint.strokeWidth = 1f
+            val bottom = top + cellH - 8f
+            val ch = bottom - top
 
             canvas.drawRoundRect(RectF(left, top, right, bottom), 8f, 8f, whitePaint)
             canvas.drawRoundRect(RectF(left, top, right, bottom), 8f, 8f, borderPaint)
-
-            canvas.drawCircle(left + 12f, top + 12f, 8f, circleNumBg)
-            
-            val numPaint = Paint()
-            numPaint.textSize = 10f
-            numPaint.color = Color.WHITE
-            numPaint.textAlign = Paint.Align.CENTER
-            numPaint.typeface = safeTypefaceBold
-            canvas.drawText("${index + 1}", left + 12f, top + 15f, numPaint)
+            canvas.drawCircle(left + 14f, top + 14f, 9f, circleNumBg)
+            canvas.drawText("${index + 1}", left + 14f, top + 18f, numPaint)
 
             val cx = left + (right - left) / 2f
-            canvas.drawText(item.emoji, cx, top + 55f, emojiPaint)
-            canvas.drawText(item.word.lowercase(), cx, top + 75f, wordPaint)
+            canvas.drawText(item.emoji, cx, top + ch * 0.42f, emojiPaint)
+            canvas.drawText(item.word.lowercase(), cx, top + ch * 0.58f, wordPaint)
 
-            val btnW = 30f
-            val btnH = 16f
-            val btnY = top + 85f
-            
-            val leftBtn = RectF(cx - btnW - 5f, btnY, cx - 5f, btnY + btnH)
-            canvas.drawRoundRect(leftBtn, 4f, 4f, whitePaint)
-            canvas.drawRoundRect(leftBtn, 4f, 4f, borderPaint)
-            
-            val btnTextPaint = Paint()
-            btnTextPaint.textSize = 12f
-            btnTextPaint.color = textColor
-            btnTextPaint.textAlign = Paint.Align.CENTER
-            btnTextPaint.typeface = safeTypefaceBold
-            canvas.drawText(config.pair.first.letter, cx - btnW / 2f - 5f, btnY + 12f, btnTextPaint)
-            
-            val dropPaint = Paint()
-            dropPaint.textSize = 8f
-            dropPaint.textAlign = Paint.Align.CENTER
-            canvas.drawText("💧", cx - btnW + 2f, btnY + 12f, dropPaint)
-
-            val rightBtn = RectF(cx + 5f, btnY, cx + btnW + 5f, btnY + btnH)
-            canvas.drawRoundRect(rightBtn, 4f, 4f, whitePaint)
-            canvas.drawRoundRect(rightBtn, 4f, 4f, borderPaint)
-            
-            canvas.drawText(config.pair.second.letter, cx + btnW / 2f + 5f, btnY + 12f, btnTextPaint)
-            canvas.drawText("💧", cx + 5f, btnY + 12f, dropPaint)
+            val btnW = 44f
+            val btnH = 24f
+            val btnY = top + ch * 0.66f
+            val lBtn = RectF(cx - btnW - 4f, btnY, cx - 4f, btnY + btnH)
+            val rBtn = RectF(cx + 4f, btnY, cx + btnW + 4f, btnY + btnH)
+            canvas.drawRoundRect(lBtn, 6f, 6f, whitePaint)
+            canvas.drawRoundRect(lBtn, 6f, 6f, borderPaint)
+            canvas.drawRoundRect(rBtn, 6f, 6f, whitePaint)
+            canvas.drawRoundRect(rBtn, 6f, 6f, borderPaint)
+            canvas.drawText(i1, lBtn.left + 12f, btnY + 17f, btnIconPaint)
+            canvas.drawText(l1, lBtn.centerX() + 6f, btnY + 17f, btnTextPaint)
+            canvas.drawText(i2, rBtn.left + 12f, btnY + 17f, btnIconPaint)
+            canvas.drawText(l2, rBtn.centerX() + 6f, btnY + 17f, btnTextPaint)
         }
     }
 
     private fun drawPairsAnswers(canvas: Canvas, config: SoundAutomationConfig) {
         val pairData = SoundAutomationData.getPairData(config.pair)
-        
+        val (i1, i2) = pairIcons(config.pair)
+        val l1 = config.pair.first.letter
+        val l2 = config.pair.second.letter
+        drawHeader(canvas, config, "Ответы", "для взрослого", "$i1 $l1 · $i2 $l2 · ответы")
+
         val margin = 40f
-        
-        val titlePaint = Paint()
-        titlePaint.isAntiAlias = true
-        titlePaint.textSize = 28f
-        titlePaint.color = greenCircleColor
-        titlePaint.typeface = cursiveTypeface
-        titlePaint.textAlign = Paint.Align.CENTER
-        canvas.drawText("Ответы", PAGE_WIDTH / 2f, 60f, titlePaint)
-        
-        val subPaint = Paint()
-        subPaint.isAntiAlias = true
-        subPaint.textSize = 11f
-        subPaint.color = Color.GRAY
-        subPaint.textAlign = Paint.Align.CENTER
-        subPaint.typeface = Typeface.create(safeTypeface, Typeface.ITALIC)
-        canvas.drawText("Для взрослого", PAGE_WIDTH / 2f, 80f, subPaint)
+        val headerTextPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.DKGRAY; typeface = safeTypefaceBold }
+        canvas.drawText("Различаем $l1 и $l2", margin, 120f, headerTextPaint)
 
-        val headerTextPaint = Paint()
-        headerTextPaint.isAntiAlias = true
-        headerTextPaint.textSize = 14f
-        headerTextPaint.color = Color.DKGRAY
-        headerTextPaint.typeface = safeTypefaceBold
-        canvas.drawText("Различаем ${config.pair.title}", margin, 120f, headerTextPaint)
+        val rnd = Random(config.randomSeed)
+        val words = pairData.words.shuffled(rnd).take(12)
 
-        val columns = if (config.answerColumns >= 2) 2 else 1
-        val gap = 10f
+        val columns = 2
+        val gap = 12f
         val usableWidth = PAGE_WIDTH - margin * 2
-        val colWidth = if (columns == 2) (usableWidth - gap) / 2 else usableWidth
-        val itemsCount = pairData.words.size
-        val rowsInCol = if (columns == 2) (itemsCount + 1) / 2 else itemsCount
-        val rowHeight = if (columns == 2) 55f else 42f
-        
-        val textPaint = Paint()
-        textPaint.isAntiAlias = true
-        textPaint.textSize = if (columns == 2) 12f else 13f
-        textPaint.color = textColor
-        textPaint.typeface = safeTypeface
-        
-        val emojiPaint = Paint()
-        emojiPaint.textSize = if (columns == 2) 20f else 22f
-        emojiPaint.textAlign = Paint.Align.CENTER
+        val colWidth = (usableWidth - gap) / 2
+        val rowsInCol = (words.size + 1) / 2
+        val rowHeight = 55f
 
-        val numBg = Paint()
-        numBg.color = greenCircleColor
-        numBg.style = Paint.Style.FILL
-
-        val numTextPaint = Paint()
-        numTextPaint.isAntiAlias = true
-        numTextPaint.textSize = 11f
-        numTextPaint.color = Color.WHITE
-        numTextPaint.typeface = safeTypefaceBold
-        numTextPaint.textAlign = Paint.Align.CENTER
-        
-        val pillBg = Paint()
-        pillBg.color = Color.WHITE
-        pillBg.style = Paint.Style.FILL
-
-        val pillBorder = Paint()
-        pillBorder.color = borderColor
-        pillBorder.style = Paint.Style.STROKE
-        pillBorder.strokeWidth = 1f
-        
-        val greenBoxBg = Paint()
-        greenBoxBg.color = greenCircleColor
-        greenBoxBg.style = Paint.Style.FILL
-        
-        val greenBoxText = Paint()
-        greenBoxText.isAntiAlias = true
-        greenBoxText.textSize = if (columns == 2) 13f else 15f
-        greenBoxText.color = Color.WHITE
-        greenBoxText.typeface = safeTypefaceBold
-        greenBoxText.textAlign = Paint.Align.CENTER
-
-        val grayLabelPaint = Paint(textPaint)
-        grayLabelPaint.color = Color.GRAY
-        grayLabelPaint.textSize = if (columns == 2) 10f else 11f
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = safeTypeface }
+        val emojiPaint = Paint().apply { textSize = 20f; textAlign = Paint.Align.CENTER }
+        val numBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val numTextPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
+        val pillBg = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val pillBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val greenBoxBg = Paint().apply { color = greenCircleColor; style = Paint.Style.FILL }
+        val greenBoxText = Paint().apply { isAntiAlias = true; textSize = 15f; color = Color.WHITE; typeface = safeTypefaceBold; textAlign = Paint.Align.CENTER }
 
         val startY = 145f
 
-        for (index in pairData.words.indices) {
-            val word = pairData.words[index]
-            val col: Int
-            val row: Int
-            if (columns == 2) {
-                col = index / rowsInCol
-                row = index % rowsInCol
-            } else {
-                col = 0
-                row = index
-            }
-            
+        for (index in words.indices) {
+            val word = words[index]
+            val col = index / rowsInCol
+            val row = index % rowsInCol
+
             val left = margin + col * (colWidth + gap)
             val top = startY + row * rowHeight
-            val pillHeight = rowHeight - 6f
-
+            val pillHeight = rowHeight - 8f
             val pillRect = RectF(left, top, left + colWidth, top + pillHeight)
             canvas.drawRoundRect(pillRect, 10f, 10f, pillBg)
             canvas.drawRoundRect(pillRect, 10f, 10f, pillBorder)
 
-            if (columns == 1) {
-                val cy = top + pillHeight / 2f
-                val numCx = left + 18f
+            val cy = top + pillHeight / 2f
+            val numCx = left + 18f
+            canvas.drawCircle(numCx, cy, 11f, numBg)
+            canvas.drawText("${index + 1}", numCx, cy + 4f, numTextPaint)
+            canvas.drawText(word.emoji, left + 50f, cy + emojiPaint.textSize / 3f, emojiPaint)
+            canvas.drawText(word.word.lowercase(), left + 72f, cy + 4f, textPaint)
 
-                canvas.drawCircle(numCx, cy, 11f, numBg)
-                canvas.drawText("${index + 1}", numCx, cy + 4f, numTextPaint)
-
-                canvas.drawText(word.emoji, left + 50f, cy + emojiPaint.textSize / 3f, emojiPaint)
-                canvas.drawText(word.word.lowercase(), left + 72f, cy + 4f, textPaint)
-
-                val boxW = 36f
-                val boxH = 26f
-                val boxX = left + colWidth - boxW - 14f
-                val boxY = cy - boxH / 2f
-                canvas.drawText("звук:", boxX - 35f, cy + 4f, grayLabelPaint)
-                val boxRect = RectF(boxX, boxY, boxX + boxW, boxY + boxH)
-                canvas.drawRoundRect(boxRect, 6f, 6f, greenBoxBg)
-                canvas.drawText(word.correctSound, boxX + boxW / 2f, cy + 5f, greenBoxText)
-            } else {
-                val line1Y = top + 19f
-                val line2Y = top + 41f
-                val numCx = left + 14f
-
-                canvas.drawCircle(numCx, line1Y, 9f, numBg)
-                canvas.drawText("${index + 1}", numCx, line1Y + 3f, numTextPaint)
-
-                canvas.drawText(word.emoji, left + 38f, line1Y + 7f, emojiPaint)
-                canvas.drawText(word.word.lowercase(), left + 58f, line1Y + 4f, textPaint)
-
-                val boxW = 30f
-                val boxH = 22f
-                val boxX = left + colWidth - boxW - 10f
-                val boxY = line2Y - boxH / 2f
-                canvas.drawText("звук:", boxX - 32f, line2Y + 4f, grayLabelPaint)
-                val boxRect = RectF(boxX, boxY, boxX + boxW, boxY + boxH)
-                canvas.drawRoundRect(boxRect, 5f, 5f, greenBoxBg)
-                canvas.drawText(word.correctSound, boxX + boxW / 2f, line2Y + 5f, greenBoxText)
-            }
+            val boxW = 34f
+            val boxH = 26f
+            val boxX = left + colWidth - boxW - 12f
+            val boxY = cy - boxH / 2f
+            canvas.drawRoundRect(RectF(boxX, boxY, boxX + boxW, boxY + boxH), 6f, 6f, greenBoxBg)
+            canvas.drawText(word.correctSound, boxX + boxW / 2f, cy + 5f, greenBoxText)
         }
     }
 }
