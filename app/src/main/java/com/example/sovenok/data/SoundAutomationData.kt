@@ -207,8 +207,7 @@ object SoundAutomationData {
             AutoWord("ПЫЛЕСОС", "🧹", 7, 2), AutoWord("СЫР", "🧀", 0, 0),
             AutoWord("КОСА", "🌾", 2, 1), AutoWord("СОВА", "🦉", 0, 0), 
             AutoWord("НОС", "👃", 2, 2), AutoWord("БУСЫ", "📿", 2, 1),
-            AutoWord("СТУЛ", "🪑", 0, 0), AutoWord("ПАЗЛ", "🧩", 2, 1),
-            AutoWord("СКОРПИОН", "🦂", 0, 0), AutoWord("АНТЕННА", "📡", 4, 1)
+            AutoWord("СТУЛ", "🪑", 0, 0), AutoWord("СКОРПИОН", "🦂", 0, 0)
         )
     )
 
@@ -235,8 +234,7 @@ object SoundAutomationData {
         wordsEnd = listOf(
             AutoWord("ТАЗ", "🥣", 2, 2), AutoWord("ГЛАЗ", "👁️", 3, 2), 
             AutoWord("АРБУЗ", "🍉", 4, 2), AutoWord("ПАРОВОЗ", "🚂", 6, 2),
-            AutoWord("ВЫВОЗ", "🚛", 4, 2), AutoWord("ПОЕЗД", "🚂", 4, 2),
-            AutoWord("КЛЮЗ", "🗝️", 3, 2)
+            AutoWord("ВЫВОЗ", "🚛", 4, 2), AutoWord("ПОЕЗД", "🚂", 4, 2)
         ),
         phrases = listOf(
             Pair("Зу-зу-зу — мы помоем козу.", 0),
@@ -339,12 +337,12 @@ object SoundAutomationData {
         wordsMiddle = listOf(
             AutoWord("ЛУЖА", "💧", 2, 1), AutoWord("НОЖИ", "🔪", 2, 1), 
             AutoWord("ЕЖИ", "🦔", 1, 1), AutoWord("ОДЕЖДА", "👗", 2, 1),
-            AutoWord("ПИЖАМА", "🩳", 2, 1), AutoWord("ОБЕЗЬЯНА", "🐵", 4, 1)
+            AutoWord("ПИЖАМА", "🩳", 2, 1)
         ),
         wordsEnd = listOf(
             AutoWord("НОЖ", "🔪", 2, 2), AutoWord("ЁЖ", "🦔", 1, 2), 
             AutoWord("ЧИЖ", "🐦", 2, 2), AutoWord("БАГАЖ", "🧳", 4, 2),
-            AutoWord("СТРАЖ", "💂", 4, 2), AutoWord("ВРАЧ", "👨‍⚕️", 3, 2)
+            AutoWord("СТРАЖ", "💂", 4, 2)
         ),
         phrases = listOf(
             Pair("Жи-жи-жи — в лесу бегают ежи.", 0),
@@ -368,8 +366,7 @@ object SoundAutomationData {
             AutoWord("ЁЖ", "🦔", 1, 2), AutoWord("ЖИРАФ", "🦒", 0, 0),
             AutoWord("ОДЕЖДА", "👗", 2, 1), AutoWord("ЖУРНАЛ", "📖", 0, 0), 
             AutoWord("БАГАЖ", "🧳", 4, 2), AutoWord("ПИЖАМА", "🩳", 2, 1),
-            AutoWord("ЖЁЛУДЬ", "🌰", 0, 0), AutoWord("ОБЕЗЬЯНА", "🐵", 4, 1),
-            AutoWord("СТРАЖ", "💂", 4, 2), AutoWord("ВРАЧ", "👨‍⚕️", 3, 2)
+            AutoWord("ЖЁЛУДЬ", "🌰", 0, 0), AutoWord("СТРАЖ", "💂", 4, 2)
         )
     )
 
