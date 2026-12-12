@@ -396,9 +396,10 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 "На каждом листе 2 описательные схемы с 6 вопросами по плану",
                                 fontSize = 12.sp, color = Color.Gray
                             )
-                        }
-                    }
-                }
+                        }  
+                    }  
+                }  
+            }  
 
             // ====== Превью ======
             item {
