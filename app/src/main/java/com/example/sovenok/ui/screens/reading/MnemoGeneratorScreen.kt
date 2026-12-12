@@ -301,7 +301,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 FilterChip(
                                     selected = config.multiSelectMode,
                                     onClick = { config = config.copy(multiSelectMode = true, selectedText = null) },
-                                    label = { Text("Несколько (до 6)") }
+                                    label = { Text("Несколько (до 10)") }
                                 )
                             }
                         }
