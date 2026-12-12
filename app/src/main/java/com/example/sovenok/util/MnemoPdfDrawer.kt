@@ -141,7 +141,7 @@ object MnemoPdfDrawer {
         val bottomMargin = 30f
 
         val textRows = (text.lines.size + 1) / 2
-        val textCardH = if (showText) (14f + textRows * 24f + 12f) else 0f
+        val textCardH = if (showText) textCardHeight(text, usableWidth) else 0f
         val textGap = if (showText) 14f else 0f
 
         val availableHeight = PAGE_HEIGHT - gridTop - bottomMargin - textCardH - textGap
@@ -200,7 +200,7 @@ object MnemoPdfDrawer {
         val bottomMargin = 30f
 
         val textRows = (text.lines.size + 1) / 2
-        val textCardH = if (showText) (14f + textRows * 24f + 12f) else 0f
+        val textCardH = if (showText) textCardHeight(text, usableWidth) else 0f
         val textGap = if (showText) 14f else 0f
 
         val availableHeight = PAGE_HEIGHT - gridTop - bottomMargin - textCardH - textGap
@@ -244,6 +244,31 @@ object MnemoPdfDrawer {
         }
     }
 
+        private fun wrapText(s: String, paint: Paint, maxWidth: Float): List<String> {
+        val words = s.split(" ")
+        val res = mutableListOf<String>()
+        var cur = ""
+        for (w in words) {
+            val test = if (cur.isEmpty()) w else "$cur $w"
+            if (paint.measureText(test) <= maxWidth || cur.isEmpty()) cur = test
+            else { res.add(cur); cur = w }
+        }
+        if (cur.isNotEmpty()) res.add(cur)
+        return res
+    }
+
+    private fun textCardHeight(text: MnemoText, width: Float): Float {
+        val colW = (width - 20f - 12f) / 2f
+        val paint = Paint().apply { isAntiAlias = true; textSize = 12.5f; typeface = sans }
+        val rowsInCol = (text.lines.size + 1) / 2
+        var c0 = 0; var c1 = 0
+        for (i in text.lines.indices) {
+            val n = wrapText(text.lines[i].text, paint, colW - 22f).size
+            if (i < rowsInCol) c0 += n else c1 += n
+        }
+        return 14f + maxOf(c0, c1) * 22f + 12f
+    }
+
     private fun drawTextCard(canvas: android.graphics.Canvas, text: MnemoText, left: Float, top: Float, width: Float, height: Float) {
         val bg = Paint().apply { color = cardColor; style = Paint.Style.FILL }
         val border = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
@@ -253,19 +278,22 @@ object MnemoPdfDrawer {
         val lines = text.lines
         val rowsInCol = (lines.size + 1) / 2
         val colW = (width - 20f - 12f) / 2f
-        val lineH = 24f
+        val lineH = 22f
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numText = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val lineText = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sans }
+        val lineText = Paint().apply { isAntiAlias = true; textSize = 12.5f; color = textColor; typeface = sans }
 
+        var y0 = top + 28f
+        var y1 = top + 28f
         for (i in lines.indices) {
             val col = if (i < rowsInCol) 0 else 1
-            val row = if (i < rowsInCol) i else i - rowsInCol
             val x = left + 10f + col * (colW + 12f)
-            val y = top + 14f + row * lineH + 14f
+            val y = if (col == 0) y0 else y1
+            val wrapped = wrapText(lines[i].text, lineText, colW - 22f)
             canvas.drawCircle(x + 8f, y - 4f, 8f, numBg)
             canvas.drawText("${i + 1}", x + 8f, y - 1f, numText)
-            canvas.drawText(lines[i].text, x + 22f, y, lineText)
+            wrapped.forEachIndexed { wi, w -> canvas.drawText(w, x + 22f, y + wi * lineH, lineText) }
+            if (col == 0) y0 += wrapped.size * lineH else y1 += wrapped.size * lineH
         }
     }
 
@@ -279,7 +307,7 @@ object MnemoPdfDrawer {
             isAntiAlias = true; textSize = 24f; color = titleColor; typeface = cursive
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Описательный рассказ", PAGE_WIDTH / 2f, 40f, titlePaint)
+        canvas.drawText("Расскажи по схеме", PAGE_WIDTH / 2f, 40f, titlePaint)
         val subPaint = Paint().apply {
             isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans
             textAlign = Paint.Align.CENTER
