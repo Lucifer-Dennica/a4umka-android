@@ -139,13 +139,18 @@ object MnemoPdfDrawer {
     }
 
     private fun resolveSchemes(config: MnemoConfig): List<DescriptiveScheme> {
+        if (config.multiSelectSchemes && config.selectedSchemeIds.isNotEmpty()) {
+            return config.selectedSchemeIds.mapNotNull { id -> MnemoData.getSchemeById(id) }
+        }
+        
         val chosen = mutableListOf<DescriptiveScheme>()
         config.selectedSchemeId?.let { id -> MnemoData.getSchemeById(id)?.let { chosen.add(it) } }
         config.selectedSchemeId2?.let { id ->
             if (id != config.selectedSchemeId) MnemoData.getSchemeById(id)?.let { chosen.add(it) }
         }
         if (chosen.isNotEmpty()) return chosen
-        val needed = (config.descriptiveSheetsCount.coerceIn(1, 3)) * 2
+        
+        val needed = (config.descriptiveSheetsCount.coerceIn(1, 10)) * 2
         val fromCategory = MnemoData.getSchemesByCategory(config.descriptiveCategory)
         val random = kotlin.random.Random(config.randomSeed)
         return if (fromCategory.size >= needed) {
