@@ -1176,6 +1176,142 @@ object MnemoData {
         )
     )
 
+    private val professionsTexts = listOf(
+        MnemoText(
+            id = "prof_1", title = "Врач",
+            theme = MnemoTheme.PROFESSIONS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это врач.", "🩺"),
+                MnemoLine("Он лечит людей.", "💊"),
+                MnemoLine("Врач работает в больнице.", "🏥"),
+                MnemoLine("Он носит белый халат.", "🥼")
+            )
+        ),
+        MnemoText(
+            id = "prof_2", title = "Повар",
+            theme = MnemoTheme.PROFESSIONS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это повар.", "🍳"),
+                MnemoLine("Он готовит вкусную еду.", "🍲"),
+                MnemoLine("Повар работает на кухне.", "👨‍🍳"),
+                MnemoLine("Он носит колпак.", "🎩")
+            )
+        ),
+        MnemoText(
+            id = "prof_3", title = "Учитель",
+            theme = MnemoTheme.PROFESSIONS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это учитель.", "📚"),
+                MnemoLine("Он учит детей.", "👨‍🏫"),
+                MnemoLine("Учитель работает в школе.", "🏫"),
+                MnemoLine("Он пишет на доске.", "📝")
+            )
+        ),
+        MnemoText(
+            id = "prof_4", title = "Полицейский",
+            theme = MnemoTheme.PROFESSIONS, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это полицейский.", "👮"),
+                MnemoLine("Он охраняет порядок.", "🚔"),
+                MnemoLine("Полицейский носит форму.", "👔"),
+                MnemoLine("Он помогает людям.", "🤝")
+            )
+        )
+    )
+
+    private val miscTexts = listOf(
+        MnemoText(
+            id = "misc_1", title = "Мама",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это моя мама.", "👩"),
+                MnemoLine("Мама очень добрая.", "❤️"),
+                MnemoLine("Она готовит вкусный обед.", "🍽️"),
+                MnemoLine("Я люблю свою маму.", "💕")
+            )
+        ),
+        MnemoText(
+            id = "misc_2", title = "Папа",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это мой папа.", "👨"),
+                MnemoLine("Папа сильный и умный.", "💪"),
+                MnemoLine("Он читает мне книги.", "📖"),
+                MnemoLine("Я люблю своего папу.", "❤️")
+            )
+        ),
+        MnemoText(
+            id = "misc_3", title = "Бабушка",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это моя бабушка.", "👵"),
+                MnemoLine("Бабушка печёт пироги.", "🥧"),
+                MnemoLine("Она рассказывает сказки.", "📚"),
+                MnemoLine("Я люблю свою бабушку.", "💕")
+            )
+        ),
+        MnemoText(
+            id = "misc_4", title = "Дедушка",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это мой дедушка.", "👴"),
+                MnemoLine("Дедушка мастерит игрушки.", "🔨"),
+                MnemoLine("Он ходит на рыбалку.", "🎣"),
+                MnemoLine("Я люблю своего дедушку.", "❤️")
+            )
+        ),
+        MnemoText(
+            id = "misc_5", title = "Новый год",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Наступил Новый год.", "🎄"),
+                MnemoLine("Мы нарядили ёлку.", "🎄"),
+                MnemoLine("Дед Мороз принёс подарки.", "🎁"),
+                MnemoLine("Мы весело встретили праздник.", "🎉")
+            )
+        ),
+        MnemoText(
+            id = "misc_6", title = "8 марта",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это праздник мам.", "💐"),
+                MnemoLine("Мы дарим им цветы.", "🌷"),
+                MnemoLine("Поздравляем бабушек.", "👵"),
+                MnemoLine("Желаем счастья и здоровья.", "❤️")
+            )
+        ),
+        MnemoText(
+            id = "misc_7", title = "23 февраля",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это праздник пап.", "🎖️"),
+                MnemoLine("Поздравляем дедушек.", "👴"),
+                MnemoLine("Желаем им силы и здоровья.", "💪"),
+                MnemoLine("Спасибо за защиту.", "🛡️")
+            )
+        ),
+        MnemoText(
+            id = "misc_8", title = "День Победы",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это День Победы.", "🎆"),
+                MnemoLine("Мы помним героев.", "🎖️"),
+                MnemoLine("Салют в небе.", "🎇"),
+                MnemoLine("Спасибо за мир.", "🕊️")
+            )
+        ),
+        MnemoText(
+            id = "misc_9", title = "День матери",
+            theme = MnemoTheme.MISC, age = MnemoAge.AGE_4_5, type = MnemoType.STORY,
+            lines = listOf(
+                MnemoLine("Это день всех мам.", "💝"),
+                MnemoLine("Мы дарим подарки.", "🎁"),
+                MnemoLine("Говорим спасибо.", "🙏"),
+                MnemoLine("Обнимаем крепко.", "🤗")
+            )
+        )
+    )
+    
     val descriptiveSchemes = listOf(
 
         DescriptiveScheme(id = "desc_veg_1", title = "Помидор", category = DescriptiveCategory.VEGETABLES, emoji = "🍅"),
@@ -1373,7 +1509,7 @@ object MnemoData {
     )
 
     val allTexts: List<MnemoText> = autumnTexts + winterTexts + springTexts + summerTexts +
-        poteshkiTexts + skazkiTexts + animalsTexts
+        poteshkiTexts + skazkiTexts + animalsTexts + professionsTexts + miscTexts
 
     fun getTextsByTheme(theme: MnemoTheme): List<MnemoText> {
         return if (theme == MnemoTheme.ALL) allTexts else allTexts.filter { it.theme == theme }
