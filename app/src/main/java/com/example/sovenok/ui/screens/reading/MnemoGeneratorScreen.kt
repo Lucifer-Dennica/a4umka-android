@@ -344,72 +344,71 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
             }
         }
 
-        // ====== Инфо-лист ======
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Мнемотаблицы для дошкольников", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Мнемотаблицы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Мнемотаблица — это стихотворение, сказка или короткий рассказ, разложенный по клеточкам. " +
-                        "В каждой клетке — картинка-подсказка к одной строке: листья кружатся, дождинка стучит в окно, " +
-                        "ёжик спит под кустом. Ребёнок смотрит на картинки по порядку и сам пересказывает текст, " +
-                        "не заучивая его «с голоса».\n\n" +
-                        "Генератор собирает лист A4 под принтер — про осень, зиму, весну и лето, по народным потешкам " +
-                        "и сказкам («Репка», «Колобок», «Теремок» и другим), про животных. Сразу бесплатно, без регистрации.\n\n" +
-                        "Помимо готовых таблиц есть лист «Нарисуй сам» с пустыми клеточками и схемы описательного " +
-                        "рассказа — по ним ребёнок учится рассказывать об овоще, животном или игрушке по плану.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "Мнемотаблица — это стих, сказка или рассказ, разложенный по клеточкам. В каждой клеточке — картинка-подсказка к одной строчке. Ребёнок смотрит на картинки по порядку и рассказывает текст сам, без заучивания «с голоса».",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text("В чём польза", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Как пользоваться", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "Дошкольнику тяжело держать длинный текст в голове на слух, а картинку он схватывает легко. " +
-                        "Мнемотаблица превращает слова в ряд образов — у рассказа появляется видимый глазом «план». " +
-                        "Поэтому мнемотаблицы так любят в детском саду на занятиях по развитию речи.\n\n" +
-                        "• связная речь — пересказ и рассказ по порядку, без пропусков;\n" +
+                        "1. Выберите вид листа и тему (или «Все темы»).\n" +
+                        "2. Укажите текст — или оставьте «любой из темы», и генератор подберёт сам.\n" +
+                        "3. Кнопка ↻ меняет случайный текст или набор схем.\n" +
+                        "4. Нажмите «Сохранить в PDF» — лист готов к печати на A4.\n" +
+                        "5. Текст с номерами строк печатается под таблицей (для взрослого). Чтобы ребёнок рассказывал только по картинкам — снимите галочку.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Режимы заданий", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Готовая мнемотаблица — картинки-подсказки в клеточках с номерами и текст под ними.\n" +
+                        "• Нарисуй сам — пустые пронумерованные клеточки и текст: ребёнок сам рисует подсказку к каждой строчке.\n" +
+                        "• Описательный рассказ — картинка и шесть вопросов по порядку (что это, какого цвета, какой формы, где растёт, что из него готовят). По две схемы на листе, можно выбрать 1–3 листа.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Какой возраст — столько клеток", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• 4–5 лет — 4 клетки: короткие потешки.\n" +
+                        "• 5–6 лет — 6 клеток: рассказы о временах года, сказки, схемы описательного рассказа.\n" +
+                        "• 6–7 лет — 9 клеток и лист «Нарисуй сам», где подсказки рисует сам ребёнок.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("В чём польза", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• связная речь — пересказ по порядку, без пропусков;\n" +
                         "• память — стихи учатся быстрее и держатся дольше;\n" +
                         "• словарь — новые слова закрепляются вместе с картинкой;\n" +
                         "• образное мышление — на листе «Нарисуй сам» ребёнок придумывает свои подсказки;\n" +
                         "• умение рассказывать по плану — основа школьных пересказов.",
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text("Какой возраст — столько клеток", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "• 4–5 лет — 4 клетки: короткие потешки «Как у нашего кота», «Солнышко-вёдрышко»;\n" +
-                        "• 5–6 лет — 6 клеток: рассказы о временах года, сказки «Репка» и «Теремок», схемы описательного рассказа;\n" +
-                        "• 6–7 лет — 9 клеток («Ладушки», «Колобок») и лист «Нарисуй сам», где подсказки рисует сам ребёнок.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text("Три режима заданий", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "1. Готовая мнемотаблица — картинки-подсказки в клеточках с номерами и текст под ними.\n" +
-                        "2. Нарисуй сам — пустые пронумерованные клеточки и текст: ребёнок сам рисует подсказку к каждой строке.\n" +
-                        "3. Описательный рассказ — картинка и шесть вопросов по порядку: что это, какого цвета, какой формы, " +
-                        "где растёт, что из него готовят. По две схемы на лист.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
                     Text("Советы взрослому", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         "• Сначала прочитайте текст сами, показывая пальцем на клеточки по порядку.\n" +
                         "• Потом попросите ребёнка рассказать вместе с вами, затем самостоятельно.\n" +
                         "• Начинайте с таблиц на 4 клетки, к 9 переходите, когда станет легко.\n" +
-                        "• Не требуйте дословного пересказа — свои слова тут только приветствуются.\n" +
-                        "• Одна таблица за раз, 5–10 минут. К знакомой таблице полезно вернуться через пару дней.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "• Не требуйте дословного пересказа — свои слова только приветствуются.\n" +
+                        "• Одна таблица за раз, 5–10 минут; к знакомой полезно вернуться через пару дней.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
-
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
