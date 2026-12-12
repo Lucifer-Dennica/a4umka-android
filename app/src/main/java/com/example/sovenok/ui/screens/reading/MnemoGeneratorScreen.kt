@@ -162,47 +162,88 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 MnemoData.getTextsByTheme(config.theme).filter { it.age in config.enabledAges }
                             }
 
-                            ExposedDropdownMenuBox(
-                                expanded = textDropdownExpanded,
-                                onExpandedChange = { textDropdownExpanded = it }
-                            ) {
-                                OutlinedTextField(
-                                    value = config.selectedText?.title ?: "Любой из темы",
-                                    onValueChange = {},
-                                    readOnly = true,
-                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = textDropdownExpanded) },
-                                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                    label = { Text("Текст") }
-                                )
-                                ExposedDropdownMenu(
+                            if (!config.multiSelectMode) {
+                                ExposedDropdownMenuBox(
                                     expanded = textDropdownExpanded,
-                                    onDismissRequest = { textDropdownExpanded = false },
-                                    modifier = Modifier.heightIn(max = 350.dp)
+                                    onExpandedChange = { textDropdownExpanded = it }
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Любой из темы (случайный)", fontWeight = FontWeight.Bold) },
-                                        onClick = {
-                                            config = config.copy(selectedText = null)
-                                            textDropdownExpanded = false
-                                        }
+                                    OutlinedTextField(
+                                        value = config.selectedText?.title ?: "Любой из темы",
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = textDropdownExpanded) },
+                                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                        label = { Text("Текст") }
                                     )
-                                    availableTexts.forEach { text ->
+                                    ExposedDropdownMenu(
+                                        expanded = textDropdownExpanded,
+                                        onDismissRequest = { textDropdownExpanded = false },
+                                        modifier = Modifier.heightIn(max = 350.dp)
+                                    ) {
                                         DropdownMenuItem(
-                                            text = {
-                                                Column {
-                                                    Text(text.title, fontWeight = FontWeight.Bold)
-                                                    Text(
-                                                        "${text.age.title} · ${text.cellsCount} клеток · ${text.type.title}",
-                                                        fontSize = 12.sp, color = Color.Gray
-                                                    )
-                                                }
-                                            },
+                                            text = { Text("Любой из темы (случайный)", fontWeight = FontWeight.Bold) },
                                             onClick = {
-                                                config = config.copy(selectedText = text)
+                                                config = config.copy(selectedText = null)
                                                 textDropdownExpanded = false
                                             }
                                         )
+                                        availableTexts.forEach { text ->
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Column {
+                                                        Text(text.title, fontWeight = FontWeight.Bold)
+                                                        Text(
+                                                            "${text.age.title} · ${text.cellsCount} клеток · ${text.type.title}",
+                                                            fontSize = 12.sp, color = Color.Gray
+                                                        )
+                                                    }
+                                                },
+                                                onClick = {
+                                                    config = config.copy(selectedText = text)
+                                                    textDropdownExpanded = false
+                                                }
+                                            )
+                                        }
                                     }
+                                }
+                            } else {
+                                Text("Выберите тексты (до 6)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 280.dp)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    availableTexts.forEach { text ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                        ) {
+                                            Checkbox(
+                                                checked = text.id in config.selectedTextIds,
+                                                onCheckedChange = { checked ->
+                                                    val newSet = if (checked) config.selectedTextIds + text.id else config.selectedTextIds - text.id
+                                                    if (newSet.size <= 6) {
+                                                        config = config.copy(selectedTextIds = newSet)
+                                                    }
+                                                }
+                                            )
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(text.title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                                Text(
+                                                    "${text.age.title} · ${text.cellsCount} клеток · ${text.type.title}",
+                                                    fontSize = 11.sp, color = Color.Gray
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (config.selectedTextIds.isEmpty()) {
+                                    Text(
+                                        "Выберите хотя бы один текст",
+                                        fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
+                                    )
                                 }
                             }
 
