@@ -31,6 +31,22 @@ import kotlinx.coroutines.launch
 @Composable
 fun MnemoGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+        val prefs = remember { context.getSharedPreferences("mnemo_prefs", Context.MODE_PRIVATE) }
+
+    LaunchedEffect(Unit) {
+        val savedAges = prefs.getStringSet("enabled_ages", null)
+        if (savedAges != null) {
+            val ages = savedAges.mapNotNull { ageStr -> MnemoAge.values().find { it.name == ageStr } }.toSet()
+            if (ages.isNotEmpty()) {
+                config = config.copy(enabledAges = ages)
+            }
+        }
+    }
+    
+    LaunchedEffect(config.enabledAges) {
+        prefs.edit().putStringSet("enabled_ages", config.enabledAges.map { it.name }.toSet()).apply()
+    }
+    
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
