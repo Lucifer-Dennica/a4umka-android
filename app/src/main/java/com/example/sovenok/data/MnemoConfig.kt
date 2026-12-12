@@ -7,16 +7,16 @@ enum class MnemoMode {
 }
 
 enum class MnemoTheme(val title: String) {
-    ALL("Все темы")
+    ALL("Все темы"),
     AUTUMN("Осень"),
     WINTER("Зима"),
     SPRING("Весна"),
     SUMMER("Лето"),
     POTESHKI("Потешки"),
     SKAZKI("Сказки"),
-    ANIMALS("Про животных")
+    ANIMALS("Про животных"),
     PROFESSIONS("Профессии"),  
-    MISC("Разное"), 
+    MISC("Разное")
 }
 
 enum class MnemoAge(val title: String, val cellsCount: Int) {
