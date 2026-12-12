@@ -83,5 +83,7 @@ data class MnemoConfig(
     val randomSeed: Long = System.currentTimeMillis(),
     val enabledAges: Set<MnemoAge> = MnemoAge.values().toSet(),  
     val multiSelectMode: Boolean = false,  
-    val selectedTextIds: Set<String> = emptySet()  
+    val selectedTextIds: Set<String> = emptySet(),
+    val multiSelectSchemes: Boolean = false,
+    val selectedSchemeIds: Set<String> = emptySet()
 )
