@@ -7,14 +7,14 @@ enum class MnemoMode {
 }
 
 enum class MnemoTheme(val title: String) {
+    ALL("Все темы")
     AUTUMN("Осень"),
     WINTER("Зима"),
     SPRING("Весна"),
     SUMMER("Лето"),
     POTESHKI("Потешки"),
     SKAZKI("Сказки"),
-    ANIMALS("Про животных"),
-    ALL("Все темы")
+    ANIMALS("Про животных")
 }
 
 enum class MnemoAge(val title: String, val cellsCount: Int) {
@@ -72,11 +72,14 @@ data class QuestionPlan(
 data class MnemoConfig(
     val mode: MnemoMode = MnemoMode.READY_TABLE,
     val theme: MnemoTheme = MnemoTheme.AUTUMN,
-    val selectedText: MnemoText? = null,           
-    val showText: Boolean = true,                 
+    val selectedText: MnemoText? = null,
+    val showText: Boolean = true,
     val descriptiveCategory: DescriptiveCategory = DescriptiveCategory.VEGETABLES,
-    val selectedSchemeId: String? = null,         
-    val selectedSchemeId2: String? = null,         
+    val selectedSchemeId: String? = null,
+    val selectedSchemeId2: String? = null,
     val descriptiveSheetsCount: Int = 1,
-    val randomSeed: Long = System.currentTimeMillis()
+    val randomSeed: Long = System.currentTimeMillis(),
+    val enabledAges: Set<MnemoAge> = MnemoAge.values().toSet(),  
+    val multiSelectMode: Boolean = false,  
+    val selectedTextIds: Set<String> = emptySet()  
 )
