@@ -276,6 +276,22 @@ object SoundAutomationPdfDrawer {
         }
     }
 
+    private fun measureLetterHighlight(text: String, letter: Char, base: Paint, hl: Paint): Float {
+        var w = 0f
+        for (ch in text) w += (if (ch.equals(letter, ignoreCase = true)) hl else base).measureText(ch.toString())
+        return w
+    }
+
+    private fun drawLetterHighlight(canvas: Canvas, text: String, letter: Char, x: Float, y: Float, base: Paint, hl: Paint): Float {
+        var sx = x
+        for (ch in text) {
+            val p = if (ch.equals(letter, ignoreCase = true)) hl else base
+            canvas.drawText(ch.toString(), sx, y, p)
+            sx += p.measureText(ch.toString())
+        }
+        return sx
+    }
+
     private val phraseEmojiMap = mapOf(
         "торт" to "🎂", "ракет" to "🚀", "морков" to "🥕", "жираф" to "🦒", "тигр" to "🐯",
         "шар" to "🎈", "паровоз" to "🚂", "комар" to "🦟", "рыба" to "🐟", "корова" to "🐄",
@@ -681,6 +697,8 @@ object SoundAutomationPdfDrawer {
         val (i1, i2) = pairIcons(config.pair)
         val l1 = config.pair.first.letter
         val l2 = config.pair.second.letter
+        val l1c = config.pair.first.letter[0]
+        val l2c = config.pair.second.letter[0]
         drawHeader(canvas, config, "Различаем $l1 и $l2", "Слушай внимательно: какой звук ты слышишь в слове?", "$i1 $l1 · $i2 $l2")
 
         val margin = 40f
@@ -706,10 +724,9 @@ object SoundAutomationPdfDrawer {
 
         var currentY = startY
 
-        // Блок 1: 8 пар слогов, 2 ряда по 4
         val syls = pairData.syllables.take(8)
         val sylRows = 2
-        val block1H = 26f + sylRows * 52f + 14f
+        val block1H = 40f + sylRows * 52f + 14f
         canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1H), 12f, 12f, blockBgPaint)
         canvas.drawRoundRect(RectF(margin, currentY, PAGE_WIDTH - margin, currentY + block1H), 12f, 12f, blockBorderPaint)
         canvas.drawCircle(margin + 15f, currentY + 15f, 10f, circleNumBg)
@@ -722,7 +739,7 @@ object SoundAutomationPdfDrawer {
             val col = i % sylCols
             val row = i / sylCols
             val cardLeft = margin + 10f + col * sylItemW
-            val cardTop = currentY + 26f + row * 52f
+            val cardTop = currentY + 40f + row * 52f
             val cardRight = cardLeft + sylItemW - 5f
             val cardBottom = cardTop + 46f
             canvas.drawRoundRect(RectF(cardLeft, cardTop, cardRight, cardBottom), 8f, 8f, whitePaint)
@@ -732,14 +749,14 @@ object SoundAutomationPdfDrawer {
             val parts = syls[i].split("-").map { it.trim() }
             if (parts.size == 2) {
                 val dash = " — "
-                val w1 = sylHlPaint.measureText(parts[0])
+                val w1 = measureLetterHighlight(parts[0], l1c, sylTextPaint, sylHlPaint)
                 val wd = sylTextPaint.measureText(dash)
-                val w3 = sylHlPaint.measureText(parts[1])
+                val w3 = measureLetterHighlight(parts[1], l2c, sylTextPaint, sylHlPaint)
                 val total = w1 + wd + w3
                 var sx = cx - total / 2f
-                canvas.drawText(parts[0], sx, cy, sylHlPaint); sx += w1
+                sx = drawLetterHighlight(canvas, parts[0], l1c, sx, cy, sylTextPaint, sylHlPaint)
                 canvas.drawText(dash, sx, cy, sylTextPaint); sx += wd
-                canvas.drawText(parts[1], sx, cy, sylHlPaint)
+                drawLetterHighlight(canvas, parts[1], l2c, sx, cy, sylTextPaint, sylHlPaint)
             }
             for (j in 0 until 3) canvas.drawCircle(cx - 12f + j * 12f, cardTop + 38f, 4f, circlePaint)
         }
