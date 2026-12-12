@@ -39,12 +39,24 @@ object MnemoPdfDrawer {
 
         when (config.mode) {
             MnemoMode.READY_TABLE -> {
-                resolver?.let { text ->
-                    val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                    val page = document.startPage(pageInfo)
-                    page.canvas.drawColor(Color.WHITE)
-                    drawReadyTable(page.canvas, text, config.showText)
-                    document.finishPage(page)
+                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
+                    config.selectedTextIds.forEach { id ->
+                        MnemoData.getTextById(id)?.let { text ->
+                            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                            val page = document.startPage(pageInfo)
+                            page.canvas.drawColor(Color.WHITE)
+                            drawReadyTable(page.canvas, text, config.showText)
+                            document.finishPage(page)
+                        }
+                    }
+                } else {
+                    resolver?.let { text ->
+                        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                        val page = document.startPage(pageInfo)
+                        page.canvas.drawColor(Color.WHITE)
+                        drawReadyTable(page.canvas, text, config.showText)
+                        document.finishPage(page)
+                    }
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
@@ -75,11 +87,14 @@ object MnemoPdfDrawer {
 
         when (config.mode) {
             MnemoMode.READY_TABLE -> {
-                resolver?.let { text ->
-                    val bmp = newBitmap()
-                    val canvas = android.graphics.Canvas(bmp)
-                    drawReadyTable(canvas, text, config.showText)
-                    pages.add(bmp)
+                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
+                    config.selectedTextIds.forEach { id ->
+                        MnemoData.getTextById(id)?.let { text ->
+                            addPage { drawReadyTable(it, text, config.showText) }
+                        }
+                    }
+                } else {
+                    resolver?.let { t -> addPage { drawReadyTable(it, t, config.showText) } }
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
