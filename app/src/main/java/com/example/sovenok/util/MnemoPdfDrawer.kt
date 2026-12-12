@@ -90,11 +90,19 @@ object MnemoPdfDrawer {
                 if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
                     config.selectedTextIds.forEach { id ->
                         MnemoData.getTextById(id)?.let { text ->
-                            addPage { drawReadyTable(it, text, config.showText) }
+                            val bmp = newBitmap()
+                            val canvas = android.graphics.Canvas(bmp)
+                            drawReadyTable(canvas, text, config.showText)
+                            pages.add(bmp)
                         }
                     }
                 } else {
-                    resolver?.let { t -> addPage { drawReadyTable(it, t, config.showText) } }
+                    resolver?.let { t ->
+                        val bmp = newBitmap()
+                        val canvas = android.graphics.Canvas(bmp)
+                        drawReadyTable(canvas, t, config.showText)
+                        pages.add(bmp)
+                    }
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
