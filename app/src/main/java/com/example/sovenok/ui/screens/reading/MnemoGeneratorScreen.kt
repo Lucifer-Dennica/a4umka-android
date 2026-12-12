@@ -262,7 +262,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                             Spacer(modifier = Modifier.height(16.dp))
-                            // НОВОЕ: выбор количества листов (как на сайте-эталоне)
                             Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -287,21 +286,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 "На каждом листе 2 описательные схемы с 6 вопросами по плану",
                                 fontSize = 12.sp, color = Color.Gray
                             )
-
-                            Spacer(modifier = Modifier.height(16.dp))
-                            // НОВОЕ: кнопка «Обновить» — меняет randomSeed, превью пересчитается автоматически
-                            OutlinedButton(
-                                onClick = { config = config.copy(randomSeed = System.currentTimeMillis()) },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = config.selectedSchemeId == null  // активна только в режиме «любая из категории»
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = null
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Обновить — другой случайный набор")
-                            }
                         }
                     }
                 }
