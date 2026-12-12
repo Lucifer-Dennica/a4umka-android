@@ -142,7 +142,9 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                             Text("Стих или рассказ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            val availableTexts = remember(config.theme) { MnemoData.getTextsByTheme(config.theme) }
+                            val availableTexts = remember(config.theme, config.enabledAges) { 
+                                MnemoData.getTextsByTheme(config.theme).filter { it.age in config.enabledAges }
+                            }
 
                             ExposedDropdownMenuBox(
                                 expanded = textDropdownExpanded,
@@ -188,6 +190,26 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
 
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Фильтр карточек", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                MnemoAge.values().forEach { age ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = age in config.enabledAges,
+                                            onCheckedChange = { checked ->
+                                                val newSet = if (checked) config.enabledAges + age else config.enabledAges - age
+                                                if (newSet.isNotEmpty()) {
+                                                    config = config.copy(enabledAges = newSet, selectedText = null)
+                                                }
+                                            }
+                                        )
+                                        Text(age.title, fontSize = 14.sp)
+                                    }
+                                }
+                            }
+                            
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
@@ -202,7 +224,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                         }
                     }
                 } else {
-                    // Режим описательного рассказа
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
