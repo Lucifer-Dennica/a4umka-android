@@ -339,7 +339,7 @@ object MnemoPdfDrawer {
         val emojiCy = y + height / 2f - 18f
 
         val emojiPaint = Paint().apply {
-            textSize = 72f; textAlign = Paint.Align.CENTER
+            textSize = 80f; textAlign = Paint.Align.CENTER
         }
         canvas.drawText(scheme.emoji, emojiCx, emojiCy + emojiPaint.textSize / 3f, emojiPaint)
 
@@ -378,7 +378,7 @@ object MnemoPdfDrawer {
             color = Color.parseColor("#D0D0C8"); style = Paint.Style.STROKE; strokeWidth = 1f
         }
         val iconPaint = Paint().apply {
-            textSize = 66f; textAlign = Paint.Align.CENTER
+            textSize = 56f; textAlign = Paint.Align.CENTER
         }
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numText = Paint().apply {
@@ -386,7 +386,7 @@ object MnemoPdfDrawer {
             typeface = sansBold; textAlign = Paint.Align.CENTER
         }
         val questionPaint = Paint().apply {
-            isAntiAlias = true; textSize = 9f; color = textColor; typeface = sansBold
+            isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold
             textAlign = Paint.Align.CENTER
         }
         val answerLine = Paint().apply {
