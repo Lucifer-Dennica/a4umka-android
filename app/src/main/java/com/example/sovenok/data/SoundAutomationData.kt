@@ -84,8 +84,8 @@ object SoundAutomationData {
             AutoWord("РОЗА", "🌹", 0, 0), AutoWord("РАК", "🦞", 0, 0),
             AutoWord("РУЧКА", "🖊️", 0, 0), AutoWord("СВЕТОФОР", "🚦", 7, 2), 
             AutoWord("КРАБ", "🦀", 1, 1), AutoWord("КОРОНА", "👑", 2, 1),
-            AutoWord("ТИГР", "🐯", 3, 2), AutoWord("ПАНДА", "🐼", 4, 1),
-            AutoWord("КРОТ", "🦫", 1, 1), AutoWord("КРЫСА", "🐀", 2, 1)
+            AutoWord("ТИГР", "🐯", 3, 2), AutoWord("КРЫСА", "🐀", 2, 1),
+            AutoWord("КРОТ", "🦫", 1, 1)
         )
     )
 
