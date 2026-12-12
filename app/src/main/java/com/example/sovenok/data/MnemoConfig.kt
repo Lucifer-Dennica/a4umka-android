@@ -15,6 +15,8 @@ enum class MnemoTheme(val title: String) {
     POTESHKI("Потешки"),
     SKAZKI("Сказки"),
     ANIMALS("Про животных")
+    PROFESSIONS("Профессии"),  
+    MISC("Разное"), 
 }
 
 enum class MnemoAge(val title: String, val cellsCount: Int) {
