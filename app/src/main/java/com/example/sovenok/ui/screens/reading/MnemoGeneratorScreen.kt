@@ -32,7 +32,9 @@ import kotlinx.coroutines.launch
 fun MnemoGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("mnemo_prefs", Context.MODE_PRIVATE) }
-
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    
     var config by remember { mutableStateOf(MnemoConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
     var textDropdownExpanded by remember { mutableStateOf(false) }
