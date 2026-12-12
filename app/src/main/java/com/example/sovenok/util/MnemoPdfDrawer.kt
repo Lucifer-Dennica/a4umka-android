@@ -134,69 +134,57 @@ object MnemoPdfDrawer {
         drawHeader(canvas, margin, text)
 
         val usableWidth = PAGE_WIDTH - margin * 2
-        val cols = when (text.cellsCount) {
-            4 -> 2
-            6 -> 3
-            9 -> 3
-            else -> 3
-        }
-        val rows = text.cellsCount / cols
+        val cols = when (text.cellsCount) { 4 -> 2; 6 -> 3; 9 -> 3; else -> 3 }
+        val rows = (text.cellsCount + cols - 1) / cols
         val gap = 12f
         val gridTop = 145f
-        val textBlockReserve = if (showText) (text.lines.size * 19f + 35f) else 0f
-        val availableHeight = PAGE_HEIGHT - gridTop - 30f - textBlockReserve - 20f
-        val cellByWidth = (usableWidth - gap * (cols - 1)) / cols
-        val cellByHeight = (availableHeight - gap * (rows - 1)) / rows
-        val cellSize = minOf(cellByWidth, cellByHeight)
-        val gridHeight = rows * cellSize + (rows - 1) * gap
-        val gridLeft = margin + (usableWidth - (cols * cellSize + (cols - 1) * gap)) / 2f
+        val bottomMargin = 30f
+
+        val textRows = (text.lines.size + 1) / 2
+        val textCardH = if (showText) (14f + textRows * 24f + 12f) else 0f
+        val textGap = if (showText) 14f else 0f
+
+        val availableHeight = PAGE_HEIGHT - gridTop - bottomMargin - textCardH - textGap
+        val cellW = (usableWidth - gap * (cols - 1)) / cols
+        val cellH = (availableHeight - gap * (rows - 1)) / rows
+        val gridHeight = rows * cellH + (rows - 1) * gap
 
         val instrPaint = Paint().apply {
-            isAntiAlias = true; textSize = 11f; color = grayColor; typeface = sans
-            textAlign = Paint.Align.CENTER
+            isAntiAlias = true; textSize = 11f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER
         }
         canvas.drawText(
-            "Рассматривай картинки по порядку и рассказывай ${typeToWord(text.type).lowercase()}",
+            "Посмотри на картинки по порядку и расскажи ${typeToWord(text.type).lowercase()}",
             PAGE_WIDTH / 2f, gridTop - 10f, instrPaint
         )
 
         val cardBg = Paint().apply { color = cardColor; style = Paint.Style.FILL }
-        val cardBorder = Paint().apply {
-            color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f
-        }
+        val cardBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
-        val numText = Paint().apply {
-            isAntiAlias = true; textSize = 13f; color = Color.WHITE
-            typeface = sansBold; textAlign = Paint.Align.CENTER
-        }
-        val emojiPaint = Paint().apply {
-            textSize = cellSize * 0.5f; textAlign = Paint.Align.CENTER
-        }
+        val numText = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { textSize = minOf(cellW, cellH) * 0.45f; textAlign = Paint.Align.CENTER }
 
         for (i in text.lines.indices) {
             val line = text.lines[i]
             val col = i % cols
             val row = i / cols
-            val left = gridLeft + col * (cellSize + gap)
-            val top = gridTop + row * (cellSize + gap)
-            val rect = RectF(left, top, left + cellSize, top + cellSize)
+            val left = margin + col * (cellW + gap)
+            val top = gridTop + row * (cellH + gap)
+            val rect = RectF(left, top, left + cellW, top + cellH)
 
             canvas.drawRoundRect(rect, 14f, 14f, cardBg)
             canvas.drawRoundRect(rect, 14f, 14f, cardBorder)
 
-            val numCx = left + 18f
-            val numCy = top + 18f
-            canvas.drawCircle(numCx, numCy, 12f, numBg)
-            canvas.drawText("${i + 1}", numCx, numCy + 5f, numText)
+            canvas.drawCircle(left + 18f, top + 18f, 12f, numBg)
+            canvas.drawText("${i + 1}", left + 18f, top + 23f, numText)
 
-            val cx = left + cellSize / 2f
-            val cy = top + cellSize / 2f + emojiPaint.textSize / 3f
+            val cx = left + cellW / 2f
+            val cy = top + cellH / 2f + emojiPaint.textSize / 3f
             canvas.drawText(line.emoji, cx, cy, emojiPaint)
         }
 
         if (showText) {
-            val textTop = gridTop + gridHeight + 30f
-            drawTextBlock(canvas, text, margin, textTop, usableWidth)
+            val textTop = gridTop + gridHeight + textGap
+            drawTextCard(canvas, text, margin, textTop, usableWidth, textCardH)
         }
     }
 
@@ -205,24 +193,23 @@ object MnemoPdfDrawer {
         drawHeader(canvas, margin, text)
 
         val usableWidth = PAGE_WIDTH - margin * 2
-
-        val cols = when (text.cellsCount) {
-            4 -> 2; 6 -> 3; 9 -> 3; else -> 3
-        }
-        val rows = text.cellsCount / cols
-        val gap = 8f
+        val cols = when (text.cellsCount) { 4 -> 2; 6 -> 3; 9 -> 3; else -> 3 }
+        val rows = (text.cellsCount + cols - 1) / cols
+        val gap = 12f
         val gridTop = 145f
-        val textBlockReserve = if (showText) (text.lines.size * 17f + 35f) else 0f
-        val availableHeight = PAGE_HEIGHT - gridTop - 30f - textBlockReserve - 20f
-        val cellByWidth = (usableWidth - gap * (cols - 1)) / cols
-        val cellByHeight = (availableHeight - gap * (rows - 1)) / rows
-        val cellSize = minOf(cellByWidth, cellByHeight)
-        val gridHeight = rows * cellSize + (rows - 1) * gap
-        val gridLeft = margin + (usableWidth - (cols * cellSize + (cols - 1) * gap)) / 2f
+        val bottomMargin = 30f
+
+        val textRows = (text.lines.size + 1) / 2
+        val textCardH = if (showText) (14f + textRows * 24f + 12f) else 0f
+        val textGap = if (showText) 14f else 0f
+
+        val availableHeight = PAGE_HEIGHT - gridTop - bottomMargin - textCardH - textGap
+        val cellW = (usableWidth - gap * (cols - 1)) / cols
+        val cellH = (availableHeight - gap * (rows - 1)) / rows
+        val gridHeight = rows * cellH + (rows - 1) * gap
 
         val instrPaint = Paint().apply {
-            isAntiAlias = true; textSize = 11f; color = grayColor; typeface = sans
-            textAlign = Paint.Align.CENTER
+            isAntiAlias = true; textSize = 11f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER
         }
         canvas.drawText(
             "Нарисуй в каждой клеточке свою картинку-подсказку к строчке",
@@ -235,30 +222,50 @@ object MnemoPdfDrawer {
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 4f), 0f)
         }
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
-        val numText = Paint().apply {
-            isAntiAlias = true; textSize = 13f; color = Color.WHITE
-            typeface = sansBold; textAlign = Paint.Align.CENTER
-        }
+        val numText = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
 
         for (i in text.lines.indices) {
             val col = i % cols
             val row = i / cols
-            val left = gridLeft + col * (cellSize + gap)
-            val top = gridTop + row * (cellSize + gap)
-            val rect = RectF(left, top, left + cellSize, top + cellSize)
+            val left = margin + col * (cellW + gap)
+            val top = gridTop + row * (cellH + gap)
+            val rect = RectF(left, top, left + cellW, top + cellH)
 
-            canvas.drawRoundRect(rect, 10f, 10f, cardBg)
-            canvas.drawRoundRect(rect, 10f, 10f, dashedBorder)
+            canvas.drawRoundRect(rect, 12f, 12f, cardBg)
+            canvas.drawRoundRect(rect, 12f, 12f, dashedBorder)
 
-            val numCx = left + 18f
-            val numCy = top + 18f
-            canvas.drawCircle(numCx, numCy, 12f, numBg)
-            canvas.drawText("${i + 1}", numCx, numCy + 5f, numText)
+            canvas.drawCircle(left + 18f, top + 18f, 12f, numBg)
+            canvas.drawText("${i + 1}", left + 18f, top + 23f, numText)
         }
 
         if (showText) {
-            val textTop = gridTop + gridHeight + 30f
-            drawTextBlock(canvas, text, margin, textTop, usableWidth)
+            val textTop = gridTop + gridHeight + textGap
+            drawTextCard(canvas, text, margin, textTop, usableWidth, textCardH)
+        }
+    }
+
+    private fun drawTextCard(canvas: android.graphics.Canvas, text: MnemoText, left: Float, top: Float, width: Float, height: Float) {
+        val bg = Paint().apply { color = cardColor; style = Paint.Style.FILL }
+        val border = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
+        canvas.drawRoundRect(RectF(left, top, left + width, top + height), 12f, 12f, bg)
+        canvas.drawRoundRect(RectF(left, top, left + width, top + height), 12f, 12f, border)
+
+        val lines = text.lines
+        val rowsInCol = (lines.size + 1) / 2
+        val colW = (width - 20f - 12f) / 2f
+        val lineH = 24f
+        val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
+        val numText = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val lineText = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sans }
+
+        for (i in lines.indices) {
+            val col = if (i < rowsInCol) 0 else 1
+            val row = if (i < rowsInCol) i else i - rowsInCol
+            val x = left + 10f + col * (colW + 12f)
+            val y = top + 14f + row * lineH + 14f
+            canvas.drawCircle(x + 8f, y - 4f, 8f, numBg)
+            canvas.drawText("${i + 1}", x + 8f, y - 1f, numText)
+            canvas.drawText(lines[i].text, x + 22f, y, lineText)
         }
     }
 
