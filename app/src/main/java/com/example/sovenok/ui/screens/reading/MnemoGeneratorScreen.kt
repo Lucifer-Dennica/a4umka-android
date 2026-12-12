@@ -31,7 +31,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun MnemoGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-        val prefs = remember { context.getSharedPreferences("mnemo_prefs", Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("mnemo_prefs", Context.MODE_PRIVATE) }
+
+    var config by remember { mutableStateOf(MnemoConfig()) }
+    var showInfoSheet by remember { mutableStateOf(false) }
+    var textDropdownExpanded by remember { mutableStateOf(false) }
+    var schemeDropdownExpanded by remember { mutableStateOf(false) }
+    var scheme2DropdownExpanded by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         val savedAges = prefs.getStringSet("enabled_ages", null)
@@ -46,16 +53,6 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
     LaunchedEffect(config.enabledAges) {
         prefs.edit().putStringSet("enabled_ages", config.enabledAges.map { it.name }.toSet()).apply()
     }
-    
-    val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    var config by remember { mutableStateOf(MnemoConfig()) }
-    var showInfoSheet by remember { mutableStateOf(false) }
-    var textDropdownExpanded by remember { mutableStateOf(false) }
-    var schemeDropdownExpanded by remember { mutableStateOf(false) }
-    var scheme2DropdownExpanded by remember { mutableStateOf(false) }
-    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(config, refreshTrigger) {
