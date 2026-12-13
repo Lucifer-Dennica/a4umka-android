@@ -23,6 +23,7 @@ object StressSyllablesPdfDrawer {
     private val stressColor = Color.parseColor("#D84315")
     private val circleColor = Color.parseColor("#999999")
     private val letterBorder = Color.parseColor("#C9C9BE")
+    private val lightGreen = Color.parseColor("#C8E6C9")
 
     private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
     private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
@@ -34,14 +35,13 @@ object StressSyllablesPdfDrawer {
         val total = config.wordsCount * config.sheetsCount
         val words = StressSyllablesData.getRandomWords(total, config.randomSeed)
         val pages = mutableListOf<Bitmap>()
-
         val chunks = words.chunked(config.wordsCount)
+
         chunks.forEach { chunk ->
             val bmp = newBitmap()
             drawWorksheet(Canvas(bmp), chunk, isAnswer = false, compact = false)
             pages.add(bmp)
         }
-
         if (config.showAnswers) {
             if (config.compactAnswers) {
                 words.chunked(config.wordsCount * 2).forEach { chunk ->
@@ -77,7 +77,6 @@ object StressSyllablesPdfDrawer {
             drawWorksheet(page.canvas, chunk, isAnswer = false, compact = false)
             document.finishPage(page)
         }
-
         if (config.showAnswers) {
             if (config.compactAnswers) {
                 words.chunked(config.wordsCount * 2).forEach { chunk ->
@@ -107,23 +106,23 @@ object StressSyllablesPdfDrawer {
         drawHeader(canvas, margin, isAnswer, compact)
 
         val usableWidth = PAGE_WIDTH - margin * 2
-        val startY = if (compact) 130f else 140f
-        val rowH = if (compact) 34f else 58f
-        val gap = if (compact) 3f else 8f
-        val cell = if (compact) 24f else 32f
+        val startY = if (compact) 112f else 140f
+        val rowH = if (compact) 32f else 58f
+        val gap = if (compact) 2f else 8f
+        val cell = if (compact) 22f else 30f
+        val letterSize = if (compact) 13f else 19f
+        val rightZone = 92f
 
         val cardBg = Paint().apply { color = cardColor; style = Paint.Style.FILL }
         val cardBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
-        val numBgPaint = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
-        val numCircleText = Paint().apply { isAntiAlias = true; textSize = if (compact) 9f else 11f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val emojiPaint = Paint().apply { textSize = if (compact) 22f else 30f; textAlign = Paint.Align.CENTER }
-        val letterPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 14f else 20f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { textSize = if (compact) 20f else 30f; textAlign = Paint.Align.CENTER }
+        val letterPaint = Paint().apply { isAntiAlias = true; textSize = letterSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val cellBorder = Paint().apply { color = letterBorder; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val dividerPaint = Paint().apply { color = numBgColor; style = Paint.Style.STROKE; strokeWidth = 2f }
-        val stressPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 14f else 20f; color = stressColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val dividerPaint = Paint().apply { color = titleColor; style = Paint.Style.STROKE; strokeWidth = 2f }
+        val stressPaint = Paint().apply { isAntiAlias = true; textSize = letterSize; color = stressColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val circlePaint = Paint().apply { color = circleColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
-        val numTextPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 13f else 16f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val labelPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 10f else 12f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.LEFT }
+        val numTextPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 12f else 16f; color = numBgColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val labelPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 9f else 11f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.CENTER }
 
         words.forEachIndexed { index, word ->
             val left = margin
@@ -134,16 +133,12 @@ object StressSyllablesPdfDrawer {
 
             val centerY = top + rowH / 2f
 
-            val numR = if (compact) 9f else 11f
-            val numCx = left + 18f
-            canvas.drawCircle(numCx, centerY, numR, numBgPaint)
-            canvas.drawText("${index + 1}", numCx, centerY + numR * 0.36f, numCircleText)
-
-            val emojiCx = left + 50f
+            val emojiCx = left + 36f
             canvas.drawText(word.emoji, emojiCx, centerY + emojiPaint.textSize / 3f, emojiPaint)
 
-            var x = left + 78f
+            var x = left + 64f
             val cellY = centerY - cell / 2f
+            val interSyllableGap = if (compact) 8f else 12f
             word.syllables.forEachIndexed { sIdx, syllable ->
                 syllable.forEach { ch ->
                     val cr = RectF(x, cellY, x + cell, cellY + cell)
@@ -155,20 +150,26 @@ object StressSyllablesPdfDrawer {
                     x += cell + 1f
                 }
                 if (sIdx < word.syllables.lastIndex) {
-                    canvas.drawLine(x + 1f, cellY - 2f, x + 1f, cellY + cell + 2f, dividerPaint)
-                    x += 6f
+                    if (isAnswer) {
+                        canvas.drawLine(x + 1f, cellY - 3f, x + 1f, cellY + cell + 3f, dividerPaint)
+                        x += 4f
+                    }
+                    x += interSyllableGap
                 }
             }
 
-            val circleR = if (compact) 13f else 16f
-            val circleCx = left + usableWidth - 95f
+            // правая колонка: "слогов" над кружком
+            val circleCx = left + usableWidth - rightZone / 2f
+            val circleR = if (compact) 12f else 16f
+            canvas.drawText("слогов", circleCx, top + 12f, labelPaint)
+            val circleCy = top + rowH / 2f + 6f
             if (isAnswer) {
-                canvas.drawCircle(circleCx, centerY, circleR, numBgPaint)
-                canvas.drawText("${word.syllablesCount}", circleCx, centerY + circleR * 0.36f, numTextPaint)
+                canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = lightGreen; style = Paint.Style.FILL })
+                canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = numBgColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+                canvas.drawText("${word.syllablesCount}", circleCx, circleCy + circleR * 0.36f, numTextPaint)
             } else {
-                canvas.drawCircle(circleCx, centerY, circleR, circlePaint)
+                canvas.drawCircle(circleCx, circleCy, circleR, circlePaint)
             }
-            canvas.drawText("слогов", circleCx + circleR + 6f, centerY + 4f, labelPaint)
         }
     }
 
@@ -183,7 +184,7 @@ object StressSyllablesPdfDrawer {
         canvas.drawText("Имя:", margin + 5f, 38f, labelPaint)
         canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
 
-        val centerBg = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val centerBg = Paint().apply { color = lightGreen; style = Paint.Style.FILL }
         val chipText = if (isAnswer) "Ударение и слоги · ответ" else "Ударение и слоги"
         val chipPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = sansBold }
         val chipW = chipPaint.measureText(chipText) + 24f
