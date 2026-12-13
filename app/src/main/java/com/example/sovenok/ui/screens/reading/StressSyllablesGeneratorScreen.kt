@@ -172,59 +172,92 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
                     Text("Ударение и слоги", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Умение разделить слово на слоги и услышать ударный — основа грамотного чтения и письма. " +
-                        "Генератор собирает лист A4: под картинкой дано слово в клеточках, ребёнок делит его на слоги, " +
-                        "считает их и ставит знак ударения над нужной гласной. Нажал ↻ — получил новый вариант.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "Умение разделить слово на слоги и услышать ударный — фундамент грамотного чтения и письма. " +
+                        "Генератор собирает листы A4: под картинкой дано слово в клеточках, ребёнок делит его на слоги, считает их и ставит знак ударения над нужной гласной. " +
+                        "Кнопка ↻ вверху выдаёт новый набор слов.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text("Что развивают эти листы", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "• Фонематический слух — умение слышать, из каких частей состоит слово и где падает голос.\n" +
-                        "• Слоговой анализ — навык делить слово на слоги, без которого трудно научиться плавному чтению.\n" +
-                        "• Чувство ударения — основу правильного произношения и будущей орфографии (безударные гласные).\n" +
-                        "• Внимание и счёт — ребёнок считает слоги и вписывает число в кружок.\n" +
-                        "• Мелкую моторику — проведение чёрточек и постановка значка готовят руку к письму.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "Задания рассчитаны на детей 5–7 лет — старшая и подготовительная группы детского сада и первый класс.\n\n" +
-                        "• 5 лет — короткие слова из одного-двух слогов. Делите вслух вместе, хлопая в ладоши.\n" +
-                        "• 6 лет — трёхсложные слова, просите самостоятельно ставить ударение.\n" +
-                        "• 7 лет — давайте лист целиком и просите объяснять, почему ударение именно здесь.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
                     Text("Как пользоваться", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "Выберите количество слов на листе (6, 8 или 10) и число листов (1–6). " +
-                        "Кнопка ↻ вверху выдаёт новый набор слов. Включите «Ответы» — вторым листом пойдёт ключ. " +
-                        "Галочка «Экономия места» сжимает ответы: два листа заданий помещаются на одном листе ответов.",
-                        style = MaterialTheme.typography.bodyLarge
+                        "1. Выберите количество слов на листе (6, 8 или 10) и число листов (1–6).\n" +
+                        "2. Кнопка ↻ вверху генерирует новый случайный набор слов.\n" +
+                        "3. Нажмите «Сохранить в PDF» — листы готовы к печати на A4 (цветной или ч/б принтер).\n" +
+                        "4. Включите «Ответы» — после каждого листа задания пойдёт лист-ключ со слогами, ударением и числом слогов.\n" +
+                        "5. Галочка «Экономия места» сжимает ответы: два листа заданий помещаются на одном листе ответов.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Что на листе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Раздели на слоги — ребёнок проводит чёрточки между слогами (МА|ШИ|НА) и вписывает их число в кружок.\n" +
+                        "• Поставь ударение — произнеси слово и поставь значок над ударной гласной.\n" +
+                        "• Чередуйте задания: так занятие не надоедает, а звуковой анализ закрепляется с разных сторон.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Задания рассчитаны на детей 5–7 лет — старшая и подготовительная группы и первый класс.\n\n" +
+                        "• 5 лет — короткие слова из одного-двух слогов. Делите вслух вместе, хлопая в ладоши на каждый слог.\n" +
+                        "• 6 лет — трёхсложные слова, просите самостоятельно ставить ударение, проговаривая слово с «вопросом» (маши́на или ма́шина?).\n" +
+                        "• 7 лет — давайте лист целиком и просите объяснять, почему ударение именно здесь.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Что развивают эти листы", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Фонематический слух — слышать, из каких частей состоит слово и где падает голос.\n" +
+                        "• Слоговой анализ — делить слово на слоги, без чего трудно научиться плавному чтению.\n" +
+                        "• Чувство ударения — основу правильного произношения и будущей орфографии (безударные гласные).\n" +
+                        "• Внимание и счёт — ребёнок считает слоги и вписывает число, соединяя речь и математику.\n" +
+                        "• Мелкую моторику — проведение чёрточек и постановка значка готовят руку к письму.\n" +
+                        "• Самоконтроль — пробуя разные варианты, ребёнок учится проверять себя на слух.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Подготовка к школе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Деление на слоги и постановка ударения входят в программу обучения грамоте с первого класса. " +
+                        "На собеседовании ребёнка часто просят разделить слово на слоги и назвать ударный — регулярная работа с листами снимает этот вопрос. " +
+                        "Плюс формируются учебные привычки: понять инструкцию, выполнить её и проверить себя по листу-ответу.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Text("Советы родителям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "• Хлопайте по слогам. Произнесите слово, хлопая в ладоши на каждую часть. Сколько хлопков — столько слогов.\n" +
-                        "• «Позовите» слово. Чтобы найти ударение, протяжно позовите слово, будто оно далеко.\n" +
-                        "• Не торопите. Пусть ребёнок сам поделит и поставит значок — подсказывайте только наводящими вопросами.\n" +
-                        "• Хвалите за попытку. Даже если ударение не там, отметьте, что ребёнок рассуждал и проговаривал.\n" +
+                        "• Хлопайте по слогам. Сколько хлопков — столько слогов.\n" +
+                        "• «Позовите» слово. Протяжно позовите его, будто оно далеко — голос сам выделит ударный слог.\n" +
+                        "• Не торопите. Пусть ребёнок сам поделит и поставит значок — подсказывайте наводящими вопросами.\n" +
+                        "• Хвалите за попытку. Даже если ударение не там, отметьте, что ребёнок рассуждал.\n" +
                         "• Оптимально — 2–3 коротких занятия в неделю по 10–15 минут, один лист за раз.",
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
 
+                    Text("Где использовать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "• Дома — для регулярных занятий по обучению грамоте.\n" +
+                        "• В детском саду — распечатать разные варианты на всю группу за минуту.\n" +
+                        "• У логопеда и на развивающих занятиях — готовый материал на слоговой анализ.\n" +
+                        "• В дороге и на даче — листы не требуют интернета и экрана.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
