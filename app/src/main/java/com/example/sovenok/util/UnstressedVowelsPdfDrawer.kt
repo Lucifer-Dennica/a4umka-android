@@ -10,27 +10,19 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.*
 
-/**
- * Генератор листов «Безударные гласные в корне».
- *
- * Лист 1 (задание): правило + слова с пропуском + линия для проверочного слова.
- * Лист 2 (ответы, опционально): то же, но вставленная буква выделена красным + проверочное слово.
- *
- * Layout: 2 колонки, как на сайте-эталоне.
- */
 object UnstressedVowelsPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
-    private val bgColor = Color.WHITE  // белый фон — экономия краски
+    private val bgColor = Color.WHITE  
     private val cardColor = Color.WHITE
     private val borderColor = Color.parseColor("#CCCCCC")
     private val textColor = Color.parseColor("#333333")
     private val numBgColor = Color.parseColor("#4A7A40")
     private val titleColor = Color.parseColor("#2E5C8A")
-    private val answerColor = Color.parseColor("#D32F2F")  // красный для вставленной буквы
-    private val checkWordColor = Color.parseColor("#1976D2")  // синий для проверочного слова
-    private val ruleBgColor = Color.parseColor("#FFF8E1")  // светло-жёлтый для правила
+    private val answerColor = Color.parseColor("#D32F2F")  
+    private val checkWordColor = Color.parseColor("#1976D2")  
+    private val ruleBgColor = Color.parseColor("#FFF8E1") 
 
     private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
     private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
@@ -57,7 +49,6 @@ object UnstressedVowelsPdfDrawer {
     fun drawDocument(document: PdfDocument, config: UnstressedVowelsConfig, context: Context) {
         var pageNum = 1
         val pages = generatePreview(config, context)
-        // ИСПРАВЛЕНО: рендерим в 3× разрешении для высокого качества PDF
         val scale = 6
         pages.forEach { bmp ->
             val scaledBmp = Bitmap.createScaledBitmap(
@@ -70,7 +61,6 @@ object UnstressedVowelsPdfDrawer {
                 PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++
             ).create()
             val page = document.startPage(pageInfo)
-            // Рисуем масштабированный bitmap на canvas страницы, масштабируя обратно
             val srcRect = android.graphics.Rect(0, 0, scaledBmp.width, scaledBmp.height)
             val dstRect = android.graphics.RectF(0f, 0f, PAGE_WIDTH, PAGE_HEIGHT)
             page.canvas.drawBitmap(scaledBmp, srcRect, dstRect, null)
@@ -90,12 +80,10 @@ object UnstressedVowelsPdfDrawer {
 
         drawHeader(canvas, margin, isAnswer)
 
-        // === Блок с правилом (только на листе задания) ===
         if (!isAnswer) {
             drawRuleBox(canvas, margin, 120f, PAGE_WIDTH - margin * 2, config)
         }
 
-        // === Слова ===
         val usableWidth = PAGE_WIDTH - margin * 2
         val startY = if (!isAnswer) 205f else 130f
         val cols = 2
@@ -142,18 +130,15 @@ object UnstressedVowelsPdfDrawer {
             canvas.drawRoundRect(rect, 6f, 6f, cardBg)
             canvas.drawRoundRect(rect, 6f, 6f, cardBorder)
 
-            // Номер
             val nCx = left + 14f
             val nCy = top + 16f
             canvas.drawCircle(nCx, nCy, 9f, numBgPaint)
             canvas.drawText("${index + 1}", nCx, nCy + 3f, numCircleText)
 
-            // Слово с пропуском
             val wordX = left + 30f
             val wordY = top + 22f
             drawWordWithGap(canvas, word, wordX, wordY, wordPaint, answerLetterPaint, isAnswer)
 
-            // Линия для проверочного слова
             val lineY = top + cellH - 14f
             canvas.drawLine(wordX, lineY, left + cellW - 10f, lineY, linePaint)
             if (isAnswer && config.taskType == VowelTaskType.INSERT_AND_CHECK) {
@@ -174,20 +159,16 @@ object UnstressedVowelsPdfDrawer {
     ) {
         val fullWord = word.word
         var currentX = x
-        // Размер клетки для пропущенной буквы
-        // ИСПРАВЛЕНО: увеличена высота (+2pt) и добавлен отступ слева от буквы (gap=2f)
         val cellW = 13f
         val cellH = 17f
-        val cellGap = 2f  // отступ от буквы слева
-        val letterGap = 2f // небольшой отступ между обычными буквами для пропорциональности
+        val cellGap = 2f 
+        val letterGap = 2f
 
         for (i in fullWord.indices) {
             val ch = fullWord[i]
-            if (i == word.missingIndex) {
-                // Отступ слева от буквы, чтобы клетка не ложилась на неё
+            if (i == word.missingIndex) {               
                 currentX += cellGap
-                if (isAnswer) {
-                    // В ответах: рисуем правильную букву красным в клетке
+                if (isAnswer) {                   
                     val cellRect = RectF(currentX, y - cellH + 4f, currentX + cellW, y + 4f)
                     val cellPaint = Paint().apply {
                         color = Color.parseColor("#FFF3E0"); style = Paint.Style.FILL
@@ -197,12 +178,10 @@ object UnstressedVowelsPdfDrawer {
                     }
                     canvas.drawRect(cellRect, cellPaint)
                     canvas.drawRect(cellRect, cellBorder)
-                    // Буква по центру клетки
                     val letterPaint = Paint(answerPaint).apply { textAlign = Paint.Align.CENTER }
                     canvas.drawText(ch.toString(), currentX + cellW / 2f, y, letterPaint)
                     currentX += cellW + cellGap
                 } else {
-                    // В задании: рисуем красивый прямоугольник-клетку
                     val cellRect = RectF(currentX, y - cellH + 4f, currentX + cellW, y + 4f)
                     val cellPaint = Paint().apply {
                         color = Color.parseColor("#FAFAF5"); style = Paint.Style.FILL
