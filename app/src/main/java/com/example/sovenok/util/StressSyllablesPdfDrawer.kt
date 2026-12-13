@@ -31,66 +31,43 @@ object StressSyllablesPdfDrawer {
 
     private val vowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯ"
 
-    fun generatePreview(config: StressSyllablesConfig, context: Context): List<Bitmap> {
+    // Порядок листов: задание → ответ, а при экономии 2 задания → 1 ответ
+    private fun buildPlan(config: StressSyllablesConfig): List<Pair<List<StressWord>, Boolean>> {
         val total = config.wordsCount * config.sheetsCount
         val words = StressSyllablesData.getRandomWords(total, config.randomSeed)
-        val pages = mutableListOf<Bitmap>()
         val chunks = words.chunked(config.wordsCount)
-
-        chunks.forEach { chunk ->
-            val bmp = newBitmap()
-            drawWorksheet(Canvas(bmp), chunk, isAnswer = false, compact = false)
-            pages.add(bmp)
-        }
-        if (config.showAnswers) {
-            if (config.compactAnswers) {
-                words.chunked(config.wordsCount * 2).forEach { chunk ->
-                    val bmp = newBitmap()
-                    drawWorksheet(Canvas(bmp), chunk, isAnswer = true, compact = true)
-                    pages.add(bmp)
-                }
-            } else {
-                chunks.forEach { chunk ->
-                    val bmp = newBitmap()
-                    drawWorksheet(Canvas(bmp), chunk, isAnswer = true, compact = false)
-                    pages.add(bmp)
-                }
+        val plan = mutableListOf<Pair<List<StressWord>, Boolean>>()
+        if (!config.showAnswers) {
+            chunks.forEach { plan.add(it to false) }
+        } else if (config.compactAnswers) {
+            chunks.chunked(2).forEach { group ->
+                group.forEach { plan.add(it to false) }
+                plan.add(group.flatten() to true)
             }
+        } else {
+            chunks.forEach { chunk -> plan.add(chunk to false); plan.add(chunk to true) }
+        }
+        return plan
+    }
+
+    fun generatePreview(config: StressSyllablesConfig, context: Context): List<Bitmap> {
+        val pages = mutableListOf<Bitmap>()
+        buildPlan(config).forEach { (chunk, isAns) ->
+            val bmp = newBitmap()
+            drawWorksheet(Canvas(bmp), chunk, isAnswer = isAns, compact = isAns && config.compactAnswers)
+            pages.add(bmp)
         }
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: StressSyllablesConfig, context: Context) {
         var pageNum = 1
-        fun startNewPage(): PdfDocument.Page {
+        buildPlan(config).forEach { (chunk, isAns) ->
             val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(info)
             page.canvas.drawColor(Color.WHITE)
-            return page
-        }
-        val total = config.wordsCount * config.sheetsCount
-        val words = StressSyllablesData.getRandomWords(total, config.randomSeed)
-        val chunks = words.chunked(config.wordsCount)
-
-        chunks.forEach { chunk ->
-            val page = startNewPage()
-            drawWorksheet(page.canvas, chunk, isAnswer = false, compact = false)
+            drawWorksheet(page.canvas, chunk, isAnswer = isAns, compact = isAns && config.compactAnswers)
             document.finishPage(page)
-        }
-        if (config.showAnswers) {
-            if (config.compactAnswers) {
-                words.chunked(config.wordsCount * 2).forEach { chunk ->
-                    val page = startNewPage()
-                    drawWorksheet(page.canvas, chunk, isAnswer = true, compact = true)
-                    document.finishPage(page)
-                }
-            } else {
-                chunks.forEach { chunk ->
-                    val page = startNewPage()
-                    drawWorksheet(page.canvas, chunk, isAnswer = true, compact = false)
-                    document.finishPage(page)
-                }
-            }
         }
     }
 
@@ -112,6 +89,7 @@ object StressSyllablesPdfDrawer {
         val cell = if (compact) 22f else 30f
         val letterSize = if (compact) 13f else 19f
         val rightZone = 92f
+        val interSyllableGap = if (compact) 11f else 16f
 
         val cardBg = Paint().apply { color = cardColor; style = Paint.Style.FILL }
         val cardBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
@@ -122,7 +100,8 @@ object StressSyllablesPdfDrawer {
         val stressPaint = Paint().apply { isAntiAlias = true; textSize = letterSize; color = stressColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val circlePaint = Paint().apply { color = circleColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val numTextPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 12f else 16f; color = numBgColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val labelPaint = Paint().apply { isAntiAlias = true; textSize = if (compact) 9f else 11f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.CENTER }
+        val labelTop = Paint().apply { isAntiAlias = true; textSize = if (compact) 9f else 11f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.CENTER }
+        val labelSide = Paint().apply { isAntiAlias = true; textSize = if (compact) 9f else 11f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.RIGHT }
 
         words.forEachIndexed { index, word ->
             val left = margin
@@ -138,37 +117,48 @@ object StressSyllablesPdfDrawer {
 
             var x = left + 64f
             val cellY = centerY - cell / 2f
-            val interSyllableGap = if (compact) 8f else 12f
+            val letterBaseline = if (isAnswer) centerY + letterSize / 3f + 3f else centerY + letterSize / 3f
             word.syllables.forEachIndexed { sIdx, syllable ->
                 syllable.forEach { ch ->
                     val cr = RectF(x, cellY, x + cell, cellY + cell)
                     canvas.drawRoundRect(cr, 4f, 4f, cellBorder)
-                    canvas.drawText(ch.toString(), x + cell / 2f, centerY + letterPaint.textSize / 3f, letterPaint)
+                    canvas.drawText(ch.toString(), x + cell / 2f, letterBaseline, letterPaint)
                     if (isAnswer && sIdx == word.stressedSyllable && ch in vowels) {
-                        canvas.drawText("´", x + cell / 2f, cellY - 1f, stressPaint)
+                        canvas.drawText("´", x + cell / 2f, cellY + 11f, stressPaint)
                     }
                     x += cell + 1f
                 }
                 if (sIdx < word.syllables.lastIndex) {
                     if (isAnswer) {
-                        canvas.drawLine(x + 1f, cellY - 3f, x + 1f, cellY + cell + 3f, dividerPaint)
-                        x += 4f
+                        val midX = x + interSyllableGap / 2f
+                        canvas.drawLine(midX, cellY + 3f, midX, cellY + cell - 3f, dividerPaint)
                     }
                     x += interSyllableGap
                 }
             }
 
-            // правая колонка: "слогов" над кружком
             val circleCx = left + usableWidth - rightZone / 2f
             val circleR = if (compact) 12f else 16f
-            canvas.drawText("слогов", circleCx, top + 12f, labelPaint)
-            val circleCy = top + rowH / 2f + 6f
-            if (isAnswer) {
-                canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = lightGreen; style = Paint.Style.FILL })
-                canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = numBgColor; style = Paint.Style.STROKE; strokeWidth = 1f })
-                canvas.drawText("${word.syllablesCount}", circleCx, circleCy + circleR * 0.36f, numTextPaint)
+            if (compact) {
+                canvas.drawText("слогов", circleCx - circleR - 5f, centerY + labelSide.textSize / 3f, labelSide)
+                val circleCy = centerY
+                if (isAnswer) {
+                    canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = lightGreen; style = Paint.Style.FILL })
+                    canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = numBgColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+                    canvas.drawText("${word.syllablesCount}", circleCx, circleCy + circleR * 0.36f, numTextPaint)
+                } else {
+                    canvas.drawCircle(circleCx, circleCy, circleR, circlePaint)
+                }
             } else {
-                canvas.drawCircle(circleCx, circleCy, circleR, circlePaint)
+                canvas.drawText("слогов", circleCx, top + 12f, labelTop)
+                val circleCy = top + rowH / 2f + 6f
+                if (isAnswer) {
+                    canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = lightGreen; style = Paint.Style.FILL })
+                    canvas.drawCircle(circleCx, circleCy, circleR, Paint().apply { color = numBgColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+                    canvas.drawText("${word.syllablesCount}", circleCx, circleCy + circleR * 0.36f, numTextPaint)
+                } else {
+                    canvas.drawCircle(circleCx, circleCy, circleR, circlePaint)
+                }
             }
         }
     }
