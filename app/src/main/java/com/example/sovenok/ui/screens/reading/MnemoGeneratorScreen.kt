@@ -340,36 +340,71 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                 MnemoData.getSchemesByCategory(config.descriptiveCategory)
                             }
 
-                            val maxSchemes = config.descriptiveSheetsCount * 2
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 300.dp)
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                availableSchemes.forEach { scheme ->
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                                    ) {
-                                        Checkbox(
-                                            checked = scheme.id in config.selectedSchemeIds,
-                                            onCheckedChange = { checked ->
-                                                val newSet = if (checked) config.selectedSchemeIds + scheme.id else config.selectedSchemeIds - scheme.id
-                                                if (newSet.size <= maxSchemes) {
-                                                    config = config.copy(selectedSchemeIds = newSet)
-                                                }
-                                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FilterChip(
+                                    selected = !config.multiSelectSchemes,
+                                    onClick = { 
+                                        config = config.copy(
+                                            multiSelectSchemes = false, 
+                                            selectedSchemeIds = emptySet()
                                         )
-                                        Text("${scheme.emoji} ${scheme.title}", fontSize = 14.sp)
+                                    },
+                                    label = { Text("Случайный набор") }
+                                )
+                                FilterChip(
+                                    selected = config.multiSelectSchemes,
+                                    onClick = { 
+                                        config = config.copy(multiSelectSchemes = true)
+                                    },
+                                    label = { Text("Выбрать предметы") }
+                                )
+                            }
+
+                            if (!config.multiSelectSchemes) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    "На каждом листе 2 описательные схемы с 6 вопросами по плану",
+                                    fontSize = 12.sp, color = Color.Gray
+                                )
+                            } else {
+                                val maxSchemes = config.descriptiveSheetsCount * 2
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    "Выберите до $maxSchemes предметов (по 2 на лист)",
+                                    fontSize = 12.sp, color = Color.Gray
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 300.dp)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    availableSchemes.forEach { scheme ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                        ) {
+                                            Checkbox(
+                                                checked = scheme.id in config.selectedSchemeIds,
+                                                onCheckedChange = { checked ->
+                                                    val newSet = if (checked) config.selectedSchemeIds + scheme.id else config.selectedSchemeIds - scheme.id
+                                                    if (newSet.size <= maxSchemes) {
+                                                        config = config.copy(selectedSchemeIds = newSet)
+                                                    }
+                                                }
+                                            )
+                                            Text("${scheme.emoji} ${scheme.title}", fontSize = 14.sp)
+                                        }
                                     }
                                 }
-                            }
-                            if (config.selectedSchemeIds.isEmpty()) {
-                                Text(
-                                    "Выберите хотя бы один предмет",
-                                    fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
-                                )
+                                if (config.selectedSchemeIds.isEmpty()) {
+                                    Text(
+                                        "Выберите хотя бы один предмет",
+                                        fontSize = 12.sp, color = Color.Red, modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
                             }
                             
                             Spacer(modifier = Modifier.height(16.dp))
