@@ -117,14 +117,14 @@ object StressSyllablesPdfDrawer {
 
             var x = left + 64f
             val cellY = centerY - cell / 2f
-            val letterBaseline = if (isAnswer) centerY + letterSize / 3f + 3f else centerY + letterSize / 3f
+            val letterBaseline = centerY + letterSize / 3f
             word.syllables.forEachIndexed { sIdx, syllable ->
                 syllable.forEach { ch ->
                     val cr = RectF(x, cellY, x + cell, cellY + cell)
                     canvas.drawRoundRect(cr, 4f, 4f, cellBorder)
                     canvas.drawText(ch.toString(), x + cell / 2f, letterBaseline, letterPaint)
                     if (isAnswer && sIdx == word.stressedSyllable && ch in vowels) {
-                        canvas.drawText("´", x + cell / 2f, cellY + 11f, stressPaint)
+                        canvas.drawText("´", x + cell / 2f, cellY + 16f, stressPaint)
                     }
                     x += cell + 1f
                 }
