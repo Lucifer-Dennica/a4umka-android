@@ -17,7 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.*
@@ -36,9 +40,10 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
 
     var config by remember { mutableStateOf(UnstressedVowelsConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, refreshTrigger) {
         delay(300)
         previewPages = UnstressedVowelsPdfDrawer.generatePreview(config, context)
     }
@@ -55,6 +60,12 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        config = config.copy(randomSeed = System.currentTimeMillis())
+                        refreshTrigger++
+                    }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
@@ -77,19 +88,13 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // === Настройки ===
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            "Какие гласные",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Text("Какие гласные", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             VowelGroup.values().forEach { group ->
@@ -97,23 +102,16 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                                 FilterChip(
                                     selected = selected,
                                     onClick = {
-                                        config = config.copy(
-                                            groups = if (selected) config.groups - group
-                                            else config.groups + group
-                                        )
+                                        val newGroups = if (selected) config.groups - group else config.groups + group
+                                        if (newGroups.isNotEmpty()) config = config.copy(groups = newGroups)
                                     },
-                                    label = { Text(group.title) }
+                                    label = { Text(groupChipLabel(group)) }
                                 )
                             }
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            "Задание",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Text("Задание", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(
@@ -131,15 +129,10 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            "Сколько слов",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Text("Сколько слов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(12, 16, 20, 24).forEach { count ->
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(12, 16, 20, 24, 30, 36, 40).forEach { count ->
                                 FilterChip(
                                     selected = config.wordsCount == count,
                                     onClick = { config = config.copy(wordsCount = count) },
@@ -156,21 +149,10 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                             )
                             Text("Добавить страницу с ответами")
                         }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = { config = config.copy(randomSeed = System.currentTimeMillis()) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Обновить — другие слова")
-                        }
                     }
                 }
             }
 
-            // === Превью ===
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
@@ -218,7 +200,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                         "• Более 100 провераемых слов — существительные, прилагательные и глаголы.\n" +
                         "• Группы гласных — О/А, Е/И и Я, можно выбрать одну или несколько.\n" +
                         "• Два задания: «вставь букву и запиши проверочное слово» или «только вставь букву».\n" +
-                        "• 12, 16, 20 или 24 слова на лист.\n" +
+                        "• От 12 до 40 слов на лист.\n" +
                         "• Ответы: вставленная буква выделена красным, рядом — проверочное слово.\n" +
                         "• Словарных слов, которые проверить нельзя (корова, воробей), здесь нет.",
                         style = MaterialTheme.typography.bodyLarge
@@ -229,7 +211,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "Нужно изменить слово или подобрать однокоренное так, чтобы гласная оказалась под ударением: " +
-                        "вода — во́ды, леса — ле́с, кричать — кри́к. Ударная гласная пишется так же, как слышится — " +
+                        "вода — вОды, леса — лЕс, кричать — кри́к. Ударная гласная пишется так же, как слышится — " +
                         "значит, и в проверяемом слове будет та же буква.",
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -239,7 +221,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "• Сначала найдите ударение — пусть ребёнок произнесёт слово и покажет ударный слог.\n" +
-                        "• Проговаривайте проверку вслух: «Вода — во́ды, значит, о».\n" +
+                        "• Проговаривайте проверку вслух: «Вода — вОды, значит, о».\n" +
                         "• Начните с одной группы (сначала О/А, потом Е/И, потом вперемешку).\n" +
                         "• Понемногу и часто: 12 слов в день полезнее, чем 50 в выходные.",
                         style = MaterialTheme.typography.bodyLarge
@@ -249,5 +231,17 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+private fun groupChipLabel(group: VowelGroup): AnnotatedString = when (group) {
+    VowelGroup.O_A -> buildAnnotatedString {
+        append("О/А — в"); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("О") }; append("да")
+    }
+    VowelGroup.E_I -> buildAnnotatedString {
+        append("Е/И — л"); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Е") }; append("са")
+    }
+    VowelGroup.YA -> buildAnnotatedString {
+        append("Я — м"); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Я") }; append("чи")
     }
 }
