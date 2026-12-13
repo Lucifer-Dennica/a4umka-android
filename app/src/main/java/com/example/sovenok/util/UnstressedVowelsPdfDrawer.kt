@@ -143,23 +143,29 @@ object UnstressedVowelsPdfDrawer {
     ) {
         val fullWord = word.word
         var currentX = x
-        val cellTop = baseline - cellSize * 0.78f
+        val cellW = cellSize * 0.92f
+        val cellH = cellSize * 1.5f
+        val letterCenter = baseline - cellSize * 0.36f
+        val cellTop = letterCenter - cellH / 2f
+        val gap = 5f
+
         val cellPaint = Paint().apply { color = cellFill; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply {
             color = if (isAnswer) answerColor else cellBorder
-            style = Paint.Style.STROKE; strokeWidth = 1.1f
+            style = Paint.Style.STROKE; strokeWidth = 1.2f
         }
 
         for (i in fullWord.indices) {
             val ch = fullWord[i]
             if (i == word.missingIndex) {
-                val cr = RectF(currentX, cellTop, currentX + cellSize, cellTop + cellSize)
-                canvas.drawRect(cr, cellPaint)
-                canvas.drawRect(cr, cellBorderPaint)
+                currentX += gap
+                val cr = RectF(currentX, cellTop, currentX + cellW, cellTop + cellH)
+                canvas.drawRoundRect(cr, 4f, 4f, cellPaint)
+                canvas.drawRoundRect(cr, 4f, 4f, cellBorderPaint)
                 if (isAnswer) {
-                    canvas.drawText(ch.toString(), currentX + cellSize / 2f, cellTop + cellSize * 0.78f, answerPaint)
+                    canvas.drawText(ch.toString(), currentX + cellW / 2f, baseline, answerPaint)
                 }
-                currentX += cellSize + 3f
+                currentX += cellW + gap
             } else {
                 canvas.drawText(ch.toString(), currentX, baseline, wordPaint)
                 currentX += wordPaint.measureText(ch.toString())
