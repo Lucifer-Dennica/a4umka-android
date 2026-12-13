@@ -124,7 +124,7 @@ object StressSyllablesPdfDrawer {
                     canvas.drawRoundRect(cr, 4f, 4f, cellBorder)
                     canvas.drawText(ch.toString(), x + cell / 2f, letterBaseline, letterPaint)
                     if (isAnswer && sIdx == word.stressedSyllable && ch in vowels) {
-                        canvas.drawText("´", x + cell / 2f, cellY + 16f, stressPaint)
+                        canvas.drawText("´", x + cell / 2f, cellY + cell * 0.53f, stressPaint)
                     }
                     x += cell + 1f
                 }
