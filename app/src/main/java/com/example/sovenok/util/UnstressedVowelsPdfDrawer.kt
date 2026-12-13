@@ -24,8 +24,8 @@ object UnstressedVowelsPdfDrawer {
     private val checkWordColor = Color.parseColor("#1976D2")
     private val ruleBorderColor = Color.parseColor("#B5B5A8")
     private val lineColor = Color.parseColor("#CCCCCC")
-    private val cellFill = Color.parseColor("#FAFAF5")
-    private val cellBorder = Color.parseColor("#888888")
+    private val cellFill = Color.parseColor("#FBF7EE")
+    private val cellBorder = Color.parseColor("#C9B896")
 
     private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
     private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
@@ -77,7 +77,7 @@ object UnstressedVowelsPdfDrawer {
 
         if (!isAnswer) {
             drawRuleBox(canvas, margin, 108f, usableWidth)
-            cardTop = 188f
+            cardTop = 170f
         }
 
         val cardBottom = PAGE_HEIGHT - bottomMargin
@@ -109,8 +109,8 @@ object UnstressedVowelsPdfDrawer {
             canvas.drawText("${index + 1}", left + 10f, centerY + 3.3f, numCircleText)
 
             val wordX = left + 26f
-            val cellSize = (rowH * 0.52f).coerceIn(12f, 18f)
             val wordSize = if (rowH < 32f) 14f else 16f
+            val cellSize = wordSize
             val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
             val answerPaint = Paint(wordPaint).apply { color = answerColor; textAlign = Paint.Align.CENTER }
             drawWordWithGap(canvas, word, wordX, centerY + wordSize / 3f, wordPaint, answerPaint, cellSize, isAnswer)
@@ -143,9 +143,12 @@ object UnstressedVowelsPdfDrawer {
     ) {
         val fullWord = word.word
         var currentX = x
-        val cellTop = baseline - cellSize + 2f
+        val cellTop = baseline - cellSize * 0.78f
         val cellPaint = Paint().apply { color = cellFill; style = Paint.Style.FILL }
-        val cellBorderPaint = Paint().apply { color = if (isAnswer) answerColor else cellBorder; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val cellBorderPaint = Paint().apply {
+            color = if (isAnswer) answerColor else cellBorder
+            style = Paint.Style.STROKE; strokeWidth = 1.1f
+        }
 
         for (i in fullWord.indices) {
             val ch = fullWord[i]
@@ -154,9 +157,9 @@ object UnstressedVowelsPdfDrawer {
                 canvas.drawRect(cr, cellPaint)
                 canvas.drawRect(cr, cellBorderPaint)
                 if (isAnswer) {
-                    canvas.drawText(ch.toString(), currentX + cellSize / 2f, baseline, answerPaint)
+                    canvas.drawText(ch.toString(), currentX + cellSize / 2f, cellTop + cellSize * 0.78f, answerPaint)
                 }
-                currentX += cellSize + 2f
+                currentX += cellSize + 3f
             } else {
                 canvas.drawText(ch.toString(), currentX, baseline, wordPaint)
                 currentX += wordPaint.measureText(ch.toString())
@@ -169,15 +172,38 @@ object UnstressedVowelsPdfDrawer {
             color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 4f), 0f)
         }
-        val rect = RectF(x, y, x + width, y + 68f)
+        val rect = RectF(x, y, x + width, y + 50f)
         canvas.drawRoundRect(rect, 8f, 8f, border)
 
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 10.5f; color = textColor; typeface = sans }
-        canvas.drawText("Чтобы проверить безударную гласную в корне, измени слово", x + 12f, y + 20f, textPaint)
-        canvas.drawText("или подбери однокоренное, чтобы эта гласная стала ударной:", x + 12f, y + 36f, textPaint)
+        val normal = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
+        val bold = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
 
-        val exPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = checkWordColor; typeface = sansBold }
-        canvas.drawText("вода — вОды    леса — лЕс    кричать — кри́к", x + 12f, y + 56f, exPaint)
+        drawRichLine(canvas, x + 12f, y + 20f, listOf(
+            "Чтобы проверить безударную гласную в корне, " to false,
+            "измени слово" to true,
+            " или " to false,
+            "подбери однокоренное" to true,
+            ", чтобы" to false
+        ), normal, bold)
+
+        drawRichLine(canvas, x + 12f, y + 38f, listOf(
+            "эта гласная стала " to false,
+            "ударной" to true,
+            ": вода — вОды, леса — лЕс." to false
+        ), normal, bold)
+    }
+
+    private fun drawRichLine(
+        canvas: Canvas, x: Float, y: Float,
+        parts: List<Pair<String, Boolean>>,
+        normal: Paint, bold: Paint
+    ) {
+        var cx = x
+        for ((text, isBold) in parts) {
+            val p = if (isBold) bold else normal
+            canvas.drawText(text, cx, y, p)
+            cx += p.measureText(text)
+        }
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
