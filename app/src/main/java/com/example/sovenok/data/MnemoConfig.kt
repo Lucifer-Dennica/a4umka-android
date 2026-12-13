@@ -73,7 +73,7 @@ data class QuestionPlan(
 
 data class MnemoConfig(
     val mode: MnemoMode = MnemoMode.READY_TABLE,
-    val theme: MnemoTheme = MnemoTheme.AUTUMN,
+    val theme: MnemoTheme = MnemoTheme.ALL,
     val selectedText: MnemoText? = null,
     val showText: Boolean = true,
     val descriptiveCategory: DescriptiveCategory = DescriptiveCategory.VEGETABLES,
