@@ -22,7 +22,7 @@ object StressSyllablesData {
         StressWord("ПАЗЛ", "🧩", listOf("ПАЗЛ"), 0),
         StressWord("КРАБ", "🦀", listOf("КРАБ"), 0),
         StressWord("ЖУК", "🪲", listOf("ЖУК"), 0),
-        StressWord("Гусь", "🪿", listOf("ГУСЬ"), 0),
+        StressWord("ГУСЬ", "🦢", listOf("ГУСЬ"), 0),
 
         StressWord("ЛУЖА", "💧", listOf("ЛУ", "ЖА"), 0),
         StressWord("ЗАЯЦ", "🐰", listOf("ЗА", "ЯЦ"), 0),
@@ -90,20 +90,18 @@ object StressSyllablesData {
         StressWord("САПОГИ", "🥾", listOf("СА", "ПО", "ГИ"), 2),
         StressWord("ВАРЕЖКИ", "🧤", listOf("ВА", "РЕЖ", "КИ"), 1),
         StressWord("ЧЕРЕПАХА", "🐢", listOf("ЧЕ", "РЕ", "ПА", "ХА"), 2),
-        StressWord("БАБОЧКА", "🦋", listOf("БА", "БОЧ", "КА"), 0),
         StressWord("МУРАВЕЙ", "🐜", listOf("МУ", "РА", "ВЕЙ"), 2),
         StressWord("БРОККОЛИ", "🥦", listOf("БРОК", "КО", "ЛИ"), 0),
 
         StressWord("РАДУГА", "🌈", listOf("РА", "ДУ", "ГА"), 0),
         StressWord("ПОМИДОР", "🍅", listOf("ПО", "МИ", "ДОР"), 2),
-        StressWord("ЧЕРЕПАХА", "🐢", listOf("ЧЕ", "РЕ", "ПА", "ХА"), 2),
         StressWord("КУКУРУЗА", "🌽", listOf("КУ", "КУ", "РУ", "ЗА"), 3),
         StressWord("ПАЛЬТО", "🧥", listOf("ПАЛЬ", "ТО"), 1),
         StressWord("САМОЛЁТ", "✈️", listOf("СА", "МО", "ЛЁТ"), 2),
         StressWord("ПАРОВОЗ", "🚂", listOf("ПА", "РО", "ВОЗ"), 0),
         StressWord("ЯБЛОКО", "🍎", listOf("Я", "БЛО", "КО"), 0),
         StressWord("КОРОВА", "🐄", listOf("КО", "РО", "ВА"), 0),
-        StressWord("ВОРОНА", "🐦‍⬛", listOf("ВО", "РО", "НА"), 0),
+        StressWord("ВОРОНА", "🐦", listOf("ВО", "РО", "НА"), 0),
         StressWord("СОРОКА", "🐦", listOf("СО", "РО", "КА"), 0),
         StressWord("ДОРОГА", "🛣️", listOf("ДО", "РО", "ГА"), 0),
         StressWord("МОРОЗ", "🥶", listOf("МО", "РОЗ"), 0),
@@ -114,16 +112,13 @@ object StressSyllablesData {
         StressWord("КРОКОДИЛ", "🐊", listOf("КРО", "КО", "ДИЛ"), 1),
         StressWord("ДЕЛЬФИН", "🐬", listOf("ДЕЛЬ", "ФИН"), 0),
         StressWord("ПИНГВИН", "🐧", listOf("ПИН", "ГВИН"), 0),
-        StressWord("БАБОЧКА", "🦋", listOf("БА", "БОЧ", "КА"), 0),
         StressWord("АПЕЛЬСИН", "🍊", listOf("А", "ПЕЛЬ", "СИН"), 1),
         StressWord("ВИНОГРАД", "🍇", listOf("ВИ", "НО", "ГРАД"), 2),
         StressWord("КЛУБНИКА", "🍓", listOf("КЛУБ", "НИ", "КА"), 1),
         StressWord("МОРОЖЕНОЕ", "🍦", listOf("МО", "РО", "ЖЕ", "НО", "Е"), 1),
         StressWord("ШОКОЛАД", "🍫", listOf("ШО", "КО", "ЛАД"), 2),
         StressWord("КАРТОФЕЛЬ", "🥔", listOf("КАР", "ТО", "ФЕЛЬ"), 1),
-        StressWord("ПОМИДОР", "🍅", listOf("ПО", "МИ", "ДОР"), 2),
-        StressWord("ОГУРЕЦ", "🥒", listOf("О", "ГУ", "РЕЦ"), 2),
-        StressWord("КАПУСТА", "🥬", listOf("КА", "ПУС", "ТА"), 1)
+        StressWord("ОГУРЕЦ", "🥒", listOf("О", "ГУ", "РЕЦ"), 2)
     )
 
     fun getRandomWords(count: Int, seed: Long): List<StressWord> {
