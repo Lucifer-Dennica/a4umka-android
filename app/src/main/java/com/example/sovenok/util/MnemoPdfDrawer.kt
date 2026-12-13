@@ -60,12 +60,24 @@ object MnemoPdfDrawer {
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
-                resolver?.let { text ->
-                    val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                    val page = document.startPage(pageInfo)
-                    page.canvas.drawColor(Color.WHITE)
-                    drawDrawYourself(page.canvas, text, config.showText)
-                    document.finishPage(page)
+                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
+                    config.selectedTextIds.forEach { id ->
+                        MnemoData.getTextById(id)?.let { text ->
+                            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                            val page = document.startPage(pageInfo)
+                            page.canvas.drawColor(Color.WHITE)
+                            drawDrawYourself(page.canvas, text, config.showText)
+                            document.finishPage(page)
+                        }
+                    }
+                } else {
+                    resolver?.let { text ->
+                        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                        val page = document.startPage(pageInfo)
+                        page.canvas.drawColor(Color.WHITE)
+                        drawDrawYourself(page.canvas, text, config.showText)
+                        document.finishPage(page)
+                    }
                 }
             }
             MnemoMode.DESCRIPTIVE_STORY -> {
@@ -106,11 +118,22 @@ object MnemoPdfDrawer {
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
-                resolver?.let { text ->
-                    val bmp = newBitmap()
-                    val canvas = android.graphics.Canvas(bmp)
-                    drawDrawYourself(canvas, text, config.showText)
-                    pages.add(bmp)
+                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
+                    config.selectedTextIds.forEach { id ->
+                        MnemoData.getTextById(id)?.let { text ->
+                            val bmp = newBitmap()
+                            val canvas = android.graphics.Canvas(bmp)
+                            drawDrawYourself(canvas, text, config.showText)
+                            pages.add(bmp)
+                        }
+                    }
+                } else {
+                    resolver?.let { text ->
+                        val bmp = newBitmap()
+                        val canvas = android.graphics.Canvas(bmp)
+                        drawDrawYourself(canvas, text, config.showText)
+                        pages.add(bmp)
+                    }
                 }
             }
             MnemoMode.DESCRIPTIVE_STORY -> {
