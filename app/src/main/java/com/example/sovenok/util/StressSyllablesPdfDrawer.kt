@@ -10,14 +10,6 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.*
 
-/**
- * Генератор листов «Ударение и слоги».
- *
- * Лист 1 (задание): эмодзи + слово с дефисами между слогами + пустой кружок + «слогов».
- * Лист 2 (ответы, опционально): то же, но ударение отмечено и кружок заполнен.
- *
- * Layout: 1 слово на строку, полная ширина листа — как на сайте-эталоне.
- */
 object StressSyllablesPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
@@ -84,7 +76,6 @@ object StressSyllablesPdfDrawer {
 
         val usableWidth = PAGE_WIDTH - margin * 2
         val startY = 140f
-        // 1 слово на строку — полная ширина, как на сайте-эталоне
         val rowH = 58f
         val gap = 8f
 
@@ -131,20 +122,16 @@ object StressSyllablesPdfDrawer {
 
             val centerY = top + rowH / 2f
 
-            // === Номер слова в кружке слева ===
             val numCx = left + 18f
             canvas.drawCircle(numCx, centerY, 11f, numBgPaint)
             canvas.drawText("${index + 1}", numCx, centerY + 4f, numCircleText)
 
-            // === Эмодзи ===
             val emojiCx = left + 55f
             canvas.drawText(word.emoji, emojiCx, centerY + emojiPaint.textSize / 3f, emojiPaint)
 
-            // === Слово с дефисами — по центру карточки ===
             val syllableText = word.syllables.joinToString("-")
             val wordWidth = wordPaint.measureText(syllableText)
             val wordAreaStart = left + 80f
-            // ИСПРАВЛЕНО: сдвинули кружок и «слогов» левее (с 90 до 130 отступ от правого края)
             val wordAreaEnd = left + usableWidth - 130f
             val wordAreaWidth = wordAreaEnd - wordAreaStart
             val wordX = wordAreaStart + (wordAreaWidth - wordWidth) / 2f
@@ -156,8 +143,6 @@ object StressSyllablesPdfDrawer {
                 canvas.drawText(syllableText, wordX, wordY, wordPaint)
             }
 
-            // === Справа: кружок для количества слогов + "слогов" ===
-            // ИСПРАВЛЕНО: сдвинули левее (было usableWidth-55, стало usableWidth-95)
             val circleCx = left + usableWidth - 95f
             val circleR = 16f
 
@@ -172,9 +157,6 @@ object StressSyllablesPdfDrawer {
         }
     }
 
-    /**
-     * Рисует слово по слогам с дефисами, над ударным слогом ставит знак ударения ´.
-     */
     private fun drawWordWithStress(
         canvas: Canvas,
         word: StressWord,
@@ -194,7 +176,6 @@ object StressSyllablesPdfDrawer {
             if (i == word.stressedSyllable) {
                 val syllableWidth = wordPaint.measureText(syllable)
                 val markX = currentX + syllableWidth / 2f - 4f
-                // ИСПРАВЛЕНО: знак ударения опущен ниже (было y-18f, стало y-10f) — ближе к букве
                 val markY = y - 10f
                 canvas.drawText("´", markX, markY, stressPaint)
             }
