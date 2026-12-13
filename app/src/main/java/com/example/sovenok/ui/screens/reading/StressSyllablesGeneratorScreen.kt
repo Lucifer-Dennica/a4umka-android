@@ -36,9 +36,10 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
 
     var config by remember { mutableStateOf(StressSyllablesConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
-    LaunchedEffect(config) {
+    LaunchedEffect(config, refreshTrigger) {
         delay(300)
         previewPages = StressSyllablesPdfDrawer.generatePreview(config, context)
     }
@@ -55,6 +56,12 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        config = config.copy(randomSeed = System.currentTimeMillis())
+                        refreshTrigger++
+                    }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
@@ -77,19 +84,13 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // === Настройки ===
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            "Сколько слов",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Text("Сколько слов на листе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(6, 8, 10).forEach { count ->
@@ -102,6 +103,19 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
+                        Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..6).forEach { count ->
+                                FilterChip(
+                                    selected = config.sheetsCount == count,
+                                    onClick = { config = config.copy(sheetsCount = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = config.showAnswers,
@@ -109,21 +123,22 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
                             )
                             Text("Добавить страницу с ответами")
                         }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = { config = config.copy(randomSeed = System.currentTimeMillis()) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Обновить — другие слова")
+                        if (config.showAnswers) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = config.compactAnswers,
+                                    onCheckedChange = { config = config.copy(compactAnswers = it) }
+                                )
+                                Column {
+                                    Text("Экономия места на листах с ответами")
+                                    Text("2 листа заданий = 1 лист ответов", fontSize = 12.sp, color = Color.Gray)
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            // === Превью ===
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
@@ -159,8 +174,8 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         "Умение разделить слово на слоги и услышать ударный — основа грамотного чтения и письма. " +
-                        "Генератор собирает лист A4: под картинкой дано слово, ребёнок делит его на слоги, " +
-                        "считает их и ставит знак ударения над нужной гласной. Нажал кнопку — получил новый вариант.",
+                        "Генератор собирает лист A4: под картинкой дано слово в клеточках, ребёнок делит его на слоги, " +
+                        "считает их и ставит знак ударения над нужной гласной. Нажал ↻ — получил новый вариант.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
@@ -191,9 +206,9 @@ fun StressSyllablesGeneratorScreen(onBack: () -> Unit) {
                     Text("Как пользоваться", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "Выберите количество слов (6, 8 или 10) и нажмите «Обновить» для нового набора. " +
-                        "Лист рассчитан на A4 — подойдёт любой принтер. Вторым листом добавляются ответы: " +
-                        "ударение и число слогов уже проставлены — удобно для быстрой проверки.",
+                        "Выберите количество слов на листе (6, 8 или 10) и число листов (1–6). " +
+                        "Кнопка ↻ вверху выдаёт новый набор слов. Включите «Ответы» — вторым листом пойдёт ключ. " +
+                        "Галочка «Экономия места» сжимает ответы: два листа заданий помещаются на одном листе ответов.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
