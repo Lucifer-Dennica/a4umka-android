@@ -197,6 +197,12 @@ object PdfExporter {
         return saveDocument(context, document, "consonant_pairs_${System.currentTimeMillis()}.pdf")
     }
 
+    fun exportWordStructure(context: Context, config: WordStructureConfig): String? {
+        val document = PdfDocument()
+        WordStructurePdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "word_structure_${System.currentTimeMillis()}.pdf")
+    }
+
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
             val outputStream: OutputStream? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
