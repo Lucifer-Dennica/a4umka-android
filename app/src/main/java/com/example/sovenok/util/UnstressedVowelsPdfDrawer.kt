@@ -147,7 +147,7 @@ object UnstressedVowelsPdfDrawer {
     ): Float {
         val fullWord = word.word
         var currentX = x
-        val cellW = cellSize * 1.6f
+        val cellW = cellSize * 1.35f
         val cellH = cellSize * 1.5f
         val letterCenter = baseline - cellSize * 0.36f
         val cellTop = letterCenter - cellH / 2f
