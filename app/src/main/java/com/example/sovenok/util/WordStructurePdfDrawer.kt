@@ -144,14 +144,14 @@ object WordStructurePdfDrawer {
         if (word.hasEnding) list.add(M(word.ending, "ending", wordPaint.measureText(word.ending)))
         else list.add(M("", "null", 0f))
 
-        val gap = 12f
+        val gap = 11f
         var total = 0f
         list.forEach { total += it.w }
         total += gap * (list.size - 1)
         if (!word.hasEnding) total += 14f + gap 
         val startX = x + (width - total) / 2f
 
-        val markTop = y - 20f  
+        val markTop = y - 17f  
         val markBase = y - 8f  
         val baseY = y + 10f     
 
