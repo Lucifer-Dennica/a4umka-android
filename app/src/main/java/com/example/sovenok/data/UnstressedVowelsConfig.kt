@@ -27,5 +27,6 @@ data class UnstressedVowelsConfig(
     val taskType: VowelTaskType = VowelTaskType.INSERT_AND_CHECK,
     val wordsCount: Int = 12,
     val sheetsCount: Int = 1,
+    val showAnswers: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
 )
