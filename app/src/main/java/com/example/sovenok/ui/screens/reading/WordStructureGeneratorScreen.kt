@@ -100,13 +100,13 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { config = config.copy(taskTypes = setOf(type)) }
-                                    .padding(vertical = 4.dp)
+                                    .padding(vertical = 0.dp)
                             ) {
                                 RadioButton(
                                     selected = type in config.taskTypes,
                                     onClick = { config = config.copy(taskTypes = setOf(type)) }
                                 )
-                                Column(modifier = Modifier.padding(top = 10.dp)) {
+                                Column(modifier = Modifier.padding(top = 2.dp)) {
                                     Text(type.title, fontWeight = FontWeight.Bold)
                                     Text(type.desc, fontSize = 12.sp, color = Color.Gray)
                                 }
@@ -125,13 +125,13 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { config = config.copy(difficulty = diff) }
-                                        .padding(vertical = 4.dp)
+                                    .padding(vertical = 0.dp)
                                 ) {
                                     RadioButton(
                                         selected = config.difficulty == diff,
                                         onClick = { config = config.copy(difficulty = diff) }
                                     )
-                                    Column(modifier = Modifier.padding(top = 10.dp)) {
+                                Column(modifier = Modifier.padding(top = 2.dp)) {
                                         Text(diff.title, fontWeight = FontWeight.Bold)
                                         Text(diff.desc, fontSize = 12.sp, color = Color.Gray)
                                     }
@@ -148,6 +148,18 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                                 FilterChip(
                                     selected = config.tasksCount == count,
                                     onClick = { config = config.copy(tasksCount = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..6).forEach { count ->
+                                FilterChip(
+                                    selected = config.sheetsCount == count,
+                                    onClick = { config = config.copy(sheetsCount = count) },
                                     label = { Text("$count") }
                                 )
                             }
