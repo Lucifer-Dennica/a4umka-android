@@ -31,19 +31,21 @@ object UnstressedVowelsPdfDrawer {
     private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
     private val cursive = Typeface.create("cursive", Typeface.BOLD)
 
-    private fun buildPages(config: UnstressedVowelsConfig): List<Pair<List<UnstressedWord>, Boolean>> {
-        val words = UnstressedVowelsData.getRandomWords(config.wordsCount, config.groups, config.randomSeed)
-        val list = mutableListOf<Pair<List<UnstressedWord>, Boolean>>()
-        list.add(words to false)
-        if (config.showAnswers) list.add(words to true)
+    private fun buildPages(config: UnstressedVowelsConfig): List<Triple<List<UnstressedWord>, Boolean, Int>> {
+        val list = mutableListOf<Triple<List<UnstressedWord>, Boolean, Int>>()
+        for (i in 0 until config.sheetsCount) {
+            val words = UnstressedVowelsData.getRandomWords(config.wordsCount, config.groups, config.randomSeed + i)
+            list.add(words to false to (i + 1))
+            list.add(words to true to (i + 1))
+        }
         return list
     }
 
     fun generatePreview(config: UnstressedVowelsConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        buildPages(config).forEach { (words, isAns) ->
+        buildPages(config).forEach { (words, isAns, sheetNum) ->
             val bmp = newBitmap()
-            drawWorksheet(Canvas(bmp), words, config, isAns)
+            drawWorksheet(Canvas(bmp), words, config, isAns, sheetNum)
             pages.add(bmp)
         }
         return pages
@@ -51,11 +53,11 @@ object UnstressedVowelsPdfDrawer {
 
     fun drawDocument(document: PdfDocument, config: UnstressedVowelsConfig, context: Context) {
         var pageNum = 1
-        buildPages(config).forEach { (words, isAns) ->
+        buildPages(config).forEach { (words, isAns, sheetNum) ->
             val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(info)
             page.canvas.drawColor(Color.WHITE)
-            drawWorksheet(page.canvas, words, config, isAns)
+            drawWorksheet(page.canvas, words, config, isAns, sheetNum)
             document.finishPage(page)
         }
     }
@@ -67,9 +69,9 @@ object UnstressedVowelsPdfDrawer {
         return bmp
     }
 
-    private fun drawWorksheet(canvas: Canvas, words: List<UnstressedWord>, config: UnstressedVowelsConfig, isAnswer: Boolean) {
+    private fun drawWorksheet(canvas: Canvas, words: List<UnstressedWord>, config: UnstressedVowelsConfig, isAnswer: Boolean, sheetNumber: Int) {
         val margin = 40f
-        drawHeader(canvas, margin, isAnswer)
+        drawHeader(canvas, margin, isAnswer, sheetNumber)
 
         val usableWidth = PAGE_WIDTH - margin * 2
         val bottomMargin = 30f
@@ -80,7 +82,7 @@ object UnstressedVowelsPdfDrawer {
             cardTop = 170f
         }
 
-        val cardBottom = PAGE_HEIGHT - bottomMargin
+        val cardBottom = PAGE_HEIGHT - bottomMargin - 20f
         drawOuterCard(canvas, margin, cardTop, usableWidth, cardBottom - cardTop)
 
         val cols = 2
@@ -127,6 +129,16 @@ object UnstressedVowelsPdfDrawer {
                 canvas.drawText(word.checkWord, endX + 2f + dashPaint.measureText(dash), baselineY, checkPaint)
             }
         }
+
+        drawSheetLabel(canvas, sheetNumber, isAnswer)
+    }
+
+    private fun drawSheetLabel(canvas: Canvas, sheetNumber: Int, isAnswer: Boolean) {
+        val labelPaint = Paint().apply {
+            isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.CENTER
+        }
+        val text = "Лист $sheetNumber${if (isAnswer) " · Ответы" else ""}"
+        canvas.drawText(text, PAGE_WIDTH / 2f, PAGE_HEIGHT - 15f, labelPaint)
     }
 
     private fun drawOuterCard(canvas: Canvas, x: Float, y: Float, width: Float, height: Float) {
@@ -207,7 +219,7 @@ object UnstressedVowelsPdfDrawer {
         drawRichLine(canvas, x + 12f, y + 38f, listOf(
             "эта гласная стала " to false,
             "ударной" to true,
-            ": вода — вОды, леса — лЕс." to false
+            ": вода — воды, леса — лес." to false
         ), normal, bold)
     }
 
@@ -224,7 +236,7 @@ object UnstressedVowelsPdfDrawer {
         }
     }
 
-    private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
+    private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean, sheetNumber: Int) {
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val boxBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
         val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = sans }
