@@ -53,7 +53,7 @@ object WordStructureData {
     fun countFor(taskTypes: Set<WordStructureTaskType>, difficulty: WordStructureDifficulty): Int {
         var count = 0
         if (WordStructureTaskType.PARSE in taskTypes || WordStructureTaskType.MIXED in taskTypes) {
-            count += parseWords.count { it.difficulty == difficulty || (taskTypes.contains(WordStructureTaskType.MIXED) && it.difficulty.ordinal <= difficulty.ordinal) }
+            count += parseWords.count { it.difficulty == difficulty || (WordStructureTaskType.MIXED in taskTypes && it.difficulty.ordinal <= difficulty.ordinal) }
         }
         if (WordStructureTaskType.ODD_ONE in taskTypes || WordStructureTaskType.MIXED in taskTypes) {
             count += oddOnes.count { it.difficulty == difficulty }
@@ -66,16 +66,28 @@ object WordStructureData {
         val tasks = mutableListOf<Any>()
         val needed = config.tasksCount
 
-        if (WordStructureTaskType.PARSE in config.taskTypes || WordStructureTaskType.MIXED in config.taskTypes) {
-            val filtered = parseWords.filter { it.difficulty == config.difficulty || (WordStructureTaskType.MIXED in config.taskTypes && it.difficulty.ordinal <= config.difficulty.ordinal) }
-            tasks.addAll(filtered.shuffled(random).take(needed / 2))
-        }
+        val parseFiltered = parseWords.filter { it.difficulty == config.difficulty || (WordStructureTaskType.MIXED in config.taskTypes && it.difficulty.ordinal <= config.difficulty.ordinal) }
+        val oddFiltered = oddOnes.filter { it.difficulty == config.difficulty }
 
-        if (WordStructureTaskType.ODD_ONE in config.taskTypes || WordStructureTaskType.MIXED in config.taskTypes) {
-            val filtered = oddOnes.filter { it.difficulty == config.difficulty }
-            tasks.addAll(filtered.shuffled(random).take(needed - tasks.size))
-        }
+        if (WordStructureTaskType.MIXED in config.taskTypes) {
 
-        return tasks.shuffled(random).take(needed)
+            val allTasks = mutableListOf<Any>()
+            allTasks.addAll(parseFiltered.shuffled(random))
+            allTasks.addAll(oddFiltered.shuffled(random))
+            return allTasks.shuffled(random).take(needed)
+        } else {
+
+            if (WordStructureTaskType.PARSE in config.taskTypes) {
+                tasks.addAll(parseFiltered.shuffled(random))
+            }
+            if (WordStructureTaskType.ODD_ONE in config.taskTypes) {
+                tasks.addAll(oddFiltered.shuffled(random))
+            }
+            if (WordStructureTaskType.RELATED in config.taskTypes) {
+
+                tasks.addAll(parseFiltered.shuffled(random))
+            }
+            return tasks.shuffled(random).take(needed)
+        }
     }
 }
