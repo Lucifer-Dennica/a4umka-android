@@ -115,41 +115,35 @@ object WordStructurePdfDrawer {
                     }
                 }
                 is RelatedSet -> {
-                    val avail = colW - 32f
+                    val avail = colW - 44f
                     val size = fitSize(task.words.joinToString(" · "), 14f, avail)
                     val p = Paint().apply { isAntiAlias = true; textSize = size; color = textColor; typeface = sansBold }
-                    canvas.drawText(task.words.joinToString(" · "), left + 16f, top + 30f, p)
+                    val parts = task.words.map { it to p }
+                    val titleY = drawWrappedRich(canvas, left + 28f, top + 30f, avail, parts, " · ", 16f)
                     if (isAnswer) {
-                        drawRichWrapped(canvas, left + 16f, top + 48f, avail,
+                        drawRichWrapped(canvas, left + 28f, titleY + 16f, avail,
                             listOf(
                                 "Общий корень: " to false,
                                 task.root to true,
                                 ". " + task.explanation to false
                             ), 9.5f)
                     } else {
-                        canvas.drawText("Выдели общий корень. Запиши ещё одно родственное слово.", left + 16f, top + 48f, smallGray())
-                        canvas.drawLine(left + 16f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
+                        val gray = smallGray()
+                        val lastY = drawWrapped(canvas, left + 28f, titleY + 16f, avail,
+                            "Выдели общий корень. Запиши ещё одно родственное слово.", gray, 12f)
+                        canvas.drawLine(left + 28f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
                     }
                 }
                 is OddSet -> {
-                    val avail = colW - 32f
+                    val avail = colW - 44f
                     val upper = task.words.map { it.uppercase() }
                     val size = fitSize(upper.joinToString(" · "), 14f, avail)
                     val p = Paint().apply { isAntiAlias = true; textSize = size; color = textColor; typeface = sansBold }
                     val rp = Paint(p).apply { color = answerColor }
-                    var cx = left + 16f
-                    for (i in upper.indices) {
-                        val w = upper[i]
-                        val useP = if (isAnswer && i == task.oddIndex) rp else p
-                        canvas.drawText(w, cx, top + 30f, useP)
-                        cx += useP.measureText(w)
-                        if (i < upper.lastIndex) {
-                            canvas.drawText(" · ", cx, top + 30f, p)
-                            cx += p.measureText(" · ")
-                        }
-                    }
+                    val parts = upper.mapIndexed { i, w -> w to (if (isAnswer && i == task.oddIndex) rp else p) }
+                    val titleY = drawWrappedRich(canvas, left + 28f, top + 30f, avail, parts, " · ", 16f)
                     if (isAnswer) {
-                        drawRichWrapped(canvas, left + 16f, top + 48f, avail,
+                        drawRichWrapped(canvas, left + 28f, titleY + 16f, avail,
                             listOf(
                                 "Лишнее: " to false,
                                 task.words[task.oddIndex] to "odd",
@@ -158,8 +152,10 @@ object WordStructurePdfDrawer {
                                 ". " + task.explanation to false
                             ), 9.5f)
                     } else {
-                        canvas.drawText("Зачеркни неродственное слово. Выдели корень остальных.", left + 16f, top + 48f, smallGray())
-                        canvas.drawLine(left + 16f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
+                        val gray = smallGray()
+                        drawWrapped(canvas, left + 28f, titleY + 16f, avail,
+                            "Зачеркни неродственное слово. Выдели корень остальных.", gray, 12f)
+                        canvas.drawLine(left + 28f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
                     }
                 }
             }
@@ -179,6 +175,47 @@ object WordStructurePdfDrawer {
         return size
     }
 
+    private fun drawWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float): Float {
+        var lineX = x
+        var lineY = y
+        val spaceW = paint.measureText(" ")
+        for (word in text.split(" ")) {
+            if (word.isEmpty()) continue
+            val w = paint.measureText(word)
+            if (lineX > x && (lineX - x) + spaceW + w > maxWidth) {
+                lineX = x; lineY += lineH
+            } else if (lineX > x) {
+                lineX += spaceW
+            }
+            canvas.drawText(word, lineX, lineY, paint)
+            lineX += w
+        }
+        return lineY
+    }
+
+    private fun drawWrappedRich(canvas: Canvas, x: Float, y: Float, maxWidth: Float, parts: List<Pair<String, Paint>>, sep: String, lineH: Float): Float {
+        var lineX = x
+        var lineY = y
+        val sepPaint = parts.firstOrNull()?.second ?: Paint()
+        val sepW = sepPaint.measureText(sep)
+        for (i in parts.indices) {
+            val word = parts[i].first
+            val paint = parts[i].second
+            val w = paint.measureText(word)
+            val addSep = i < parts.lastIndex
+            val needed = if (lineX > x) sepW else 0f
+            if (lineX > x && (lineX - x) + needed + w > maxWidth) {
+                lineX = x; lineY += lineH
+            } else if (lineX > x) {
+                canvas.drawText(sep, lineX, lineY, sepPaint)
+                lineX += sepW
+            }
+            canvas.drawText(word, lineX, lineY, paint)
+            lineX += w
+        }
+        return lineY
+    }
+    
     private fun drawRichWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, parts: List<Pair<String, Any>>, fontSize: Float) {
         val normal = Paint().apply { isAntiAlias = true; textSize = fontSize; color = textColor; typeface = sans }
         val bold = Paint().apply { isAntiAlias = true; textSize = fontSize; color = textColor; typeface = sansBold }
