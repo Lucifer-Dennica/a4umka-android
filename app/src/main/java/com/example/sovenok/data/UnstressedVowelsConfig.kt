@@ -12,15 +12,24 @@ enum class VowelTaskType {
 }
 
 data class UnstressedWord(
-    val word: String,             
-    val missingIndex: Int,         
-    val correctLetter: Char,      
-    val checkWord: String,       
-    val group: VowelGroup         
+    val word: String,
+    val missingIndex: Int,
+    val correctLetter: Char,
+    val checkWord: String,
+    val group: VowelGroup
 ) {
-
     val displayWord: String
         get() = word.substring(0, missingIndex) + "_" + word.substring(missingIndex + 1)
+
+    init {
+        require(missingIndex in word.indices) { "missingIndex out of bounds: $word" }
+        require(word[missingIndex].lowercaseChar() == correctLetter.lowercaseChar()) {
+            "correctLetter mismatch in $word at $missingIndex"
+        }
+        require(correctLetter.lowercaseChar() in "аеёиоуыэюя") {
+            "missing letter must be a vowel in $word"
+        }
+    }
 }
 
 data class UnstressedVowelsConfig(
