@@ -115,10 +115,13 @@ object UnstressedVowelsPdfDrawer {
             val answerPaint = Paint(wordPaint).apply { color = answerColor; textAlign = Paint.Align.CENTER }
             drawWordWithGap(canvas, word, wordX, centerY + wordSize / 3f, wordPaint, answerPaint, cellSize, isAnswer)
 
-            val lineY = top + rowH - 4f
-            canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
-
+            if (!isAnswer) {
+                val lineY = top + rowH - 4f
+                canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
+            }
             if (isAnswer && config.taskType == VowelTaskType.INSERT_AND_CHECK) {
+                val lineY = top + rowH - 4f
+                canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
                 val checkPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = checkWordColor; typeface = sans; textAlign = Paint.Align.LEFT }
                 canvas.drawText(word.checkWord, wordX, lineY - 3f, checkPaint)
             }
@@ -143,7 +146,7 @@ object UnstressedVowelsPdfDrawer {
     ) {
         val fullWord = word.word
         var currentX = x
-        val cellW = cellSize * 0.92f
+        val cellW = cellSize * 1.35f
         val cellH = cellSize * 1.5f
         val letterCenter = baseline - cellSize * 0.36f
         val cellTop = letterCenter - cellH / 2f
@@ -151,21 +154,28 @@ object UnstressedVowelsPdfDrawer {
 
         val cellPaint = Paint().apply { color = cellFill; style = Paint.Style.FILL }
         val cellBorderPaint = Paint().apply {
-            color = if (isAnswer) answerColor else cellBorder
-            style = Paint.Style.STROKE; strokeWidth = 1.2f
+            color = cellBorder; style = Paint.Style.STROKE; strokeWidth = 1.2f
+        }
+        val answerLetterPaint = Paint(answerPaint).apply { textAlign = Paint.Align.LEFT }
+        val underlinePaint = Paint().apply {
+            isAntiAlias = true; color = answerColor; style = Paint.Style.STROKE; strokeWidth = 1.3f
         }
 
         for (i in fullWord.indices) {
             val ch = fullWord[i]
             if (i == word.missingIndex) {
-                currentX += gap
-                val cr = RectF(currentX, cellTop, currentX + cellW, cellTop + cellH)
-                canvas.drawRoundRect(cr, 4f, 4f, cellPaint)
-                canvas.drawRoundRect(cr, 4f, 4f, cellBorderPaint)
                 if (isAnswer) {
-                    canvas.drawText(ch.toString(), currentX + cellW / 2f, baseline, answerPaint)
+                    val w = answerLetterPaint.measureText(ch.toString())
+                    canvas.drawText(ch.toString(), currentX, baseline, answerLetterPaint)
+                    canvas.drawLine(currentX, baseline + 2.5f, currentX + w, baseline + 2.5f, underlinePaint)
+                    currentX += w + 1.5f
+                } else {
+                    currentX += gap
+                    val cr = RectF(currentX, cellTop, currentX + cellW, cellTop + cellH)
+                    canvas.drawRoundRect(cr, 4f, 4f, cellPaint)
+                    canvas.drawRoundRect(cr, 4f, 4f, cellBorderPaint)
+                    currentX += cellW + gap
                 }
-                currentX += cellW + gap
             } else {
                 canvas.drawText(ch.toString(), currentX, baseline, wordPaint)
                 currentX += wordPaint.measureText(ch.toString())
