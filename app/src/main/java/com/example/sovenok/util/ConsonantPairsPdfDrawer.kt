@@ -118,8 +118,10 @@ object ConsonantPairsPdfDrawer {
             val answerPaint = Paint(wordPaint).apply { color = answerColor; textAlign = Paint.Align.CENTER }
             val endX = drawWordWithGap(canvas, word, wordX, baselineY, wordPaint, answerPaint, cellSize, isAnswer)
 
-            val lineY = top + rowH - 4f
-            canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
+            if (config.taskType == ConsonantTaskType.INSERT_AND_CHECK) {
+                val lineY = top + rowH - 4f
+                canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
+            }
 
             if (!isAnswer && word.hint != null && rowH >= 40f) {
                 canvas.drawText(word.hint, wordX, baselineY + wordSize + 4f, hintPaint)
