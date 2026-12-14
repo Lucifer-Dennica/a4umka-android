@@ -45,6 +45,7 @@ data class WordStructureConfig(
     val taskTypes: Set<WordStructureTaskType> = setOf(WordStructureTaskType.PARSE),
     val difficulty: WordStructureDifficulty = WordStructureDifficulty.FULL,
     val tasksCount: Int = 12,
+    val sheetsCount: Int = 1,
     val showMemo: Boolean = true,
     val showAnswers: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
