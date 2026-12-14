@@ -47,9 +47,10 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
 
     var showImagesEditor by remember { mutableStateOf(false) }
     var pendingImageIndex by remember { mutableStateOf<Int?>(null) }
+    var pendingImageTextId by remember { mutableStateOf<String?>(null) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         val idx = pendingImageIndex
-        val textId = config.selectedText?.id
+        val textId = pendingImageTextId
         if (uri != null && idx != null && textId != null) {
             val name = CustomImagesRepository.importImage(context, uri)
             if (name != null) {
@@ -58,6 +59,7 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
             }
         }
         pendingImageIndex = null
+        pendingImageTextId = null
     }
 
     LaunchedEffect(Unit) {
@@ -309,14 +311,22 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
+                            val canEditImages = config.mode == MnemoMode.READY_TABLE && 
+                                (config.selectedText != null || config.selectedTextIds.isNotEmpty())
                             OutlinedButton(
                                 onClick = { showImagesEditor = true },
-                                enabled = config.selectedText != null,
+                                enabled = canEditImages,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(if (config.selectedText == null) "Выберите конкретный текст, чтобы менять картинки" else "Редактировать картинки")
+                                Text(
+                                    when {
+                                        !canEditImages -> "Выберите режим и текст, чтобы менять картинки"
+                                        config.selectedText != null -> "Редактировать картинки: ${config.selectedText!!.title}"
+                                        else -> "Редактировать картинки (${config.selectedTextIds.size} текстов)"
+                                    }
+                                )
                             }
                             
                             Spacer(modifier = Modifier.height(12.dp))
@@ -503,15 +513,32 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
             }
         }
 
-        if (showImagesEditor && config.selectedText != null) {
-            MnemoImagesEditorDialog(
-                text = config.selectedText!!,
-                onDismiss = { showImagesEditor = false },
-                onChanged = { config = config.copy(imagesVersion = config.imagesVersion + 1) },
-                onPickImage = { idx -> pendingImageIndex = idx; imagePicker.launch("image/*") },
-                onHide = { idx -> CustomImagesRepository.setValue(context, config.selectedText!!.id, idx, ""); config = config.copy(imagesVersion = config.imagesVersion + 1) },
-                onResetCell = { idx -> CustomImagesRepository.setValue(context, config.selectedText!!.id, idx, null); config = config.copy(imagesVersion = config.imagesVersion + 1) }
-            )
+        if (showImagesEditor) {
+            val editableTexts = when {
+                config.selectedText != null -> listOf(config.selectedText!!)
+                config.selectedTextIds.isNotEmpty() -> config.selectedTextIds.mapNotNull { id -> MnemoData.getTextById(id) }
+                else -> emptyList()
+            }
+            if (editableTexts.isNotEmpty()) {
+                MnemoImagesEditorDialog(
+                    texts = editableTexts,
+                    onDismiss = { showImagesEditor = false },
+                    onChanged = { config = config.copy(imagesVersion = config.imagesVersion + 1) },
+                    onPickImage = { textId, idx -> 
+                        pendingImageIndex = idx
+                        pendingImageTextId = textId
+                        imagePicker.launch("image/*") 
+                    },
+                    onHide = { textId, idx -> 
+                        CustomImagesRepository.setValue(context, textId, idx, "")
+                        config = config.copy(imagesVersion = config.imagesVersion + 1) 
+                    },
+                    onResetCell = { textId, idx -> 
+                        CustomImagesRepository.setValue(context, textId, idx, null)
+                        config = config.copy(imagesVersion = config.imagesVersion + 1) 
+                    }
+                )
+            }
         }
         
         if (showInfoSheet) {
