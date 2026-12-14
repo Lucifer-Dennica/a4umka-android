@@ -70,6 +70,13 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                 config = config.copy(enabledAges = ages)
             }
         }
+        
+        if (config.selectedText == null && config.selectedTextIds.isEmpty()) {
+            val firstText = MnemoData.getTextsByTheme(config.theme).firstOrNull()
+            if (firstText != null) {
+                config = config.copy(selectedText = firstText)
+            }
+        }
     }
     
     LaunchedEffect(config.enabledAges) {
