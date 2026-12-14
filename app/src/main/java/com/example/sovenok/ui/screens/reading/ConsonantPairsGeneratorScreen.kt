@@ -140,7 +140,7 @@ fun ConsonantPairsGeneratorScreen(onBack: () -> Unit) {
                         Text("Сколько слов на листе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(12, 16, 20, 24).forEach { count ->
+                            listOf(12, 16, 20, 24, 26).forEach { count ->
                                 FilterChip(
                                     selected = config.wordsCount == count,
                                     onClick = { config = config.copy(wordsCount = count) },
