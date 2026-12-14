@@ -95,23 +95,16 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                         Text("Какие задания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         WordStructureTaskType.values().forEach { type ->
-                            val checked = type in config.taskTypes
                             Row(
                                 verticalAlignment = Alignment.Top,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        val newSet = if (checked) config.taskTypes - type else config.taskTypes + type
-                                        if (newSet.isNotEmpty()) config = config.copy(taskTypes = newSet)
-                                    }
+                                    .clickable { config = config.copy(taskTypes = setOf(type)) }
                                     .padding(vertical = 4.dp)
                             ) {
-                                Checkbox(
-                                    checked = checked,
-                                    onCheckedChange = { isChecked ->
-                                        val newSet = if (isChecked) config.taskTypes + type else config.taskTypes - type
-                                        if (newSet.isNotEmpty()) config = config.copy(taskTypes = newSet)
-                                    }
+                                RadioButton(
+                                    selected = type in config.taskTypes,
+                                    onClick = { config = config.copy(taskTypes = setOf(type)) }
                                 )
                                 Column(modifier = Modifier.padding(top = 10.dp)) {
                                     Text(type.title, fontWeight = FontWeight.Bold)
