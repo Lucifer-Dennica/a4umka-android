@@ -102,6 +102,7 @@ fun NavGraph() {
                 categoryId == "reading" && taskId == "stress_syllables" -> StressSyllablesGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "unstressed_vowels" -> UnstressedVowelsGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "consonant_pairs" -> ConsonantPairsGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading" && taskId == "word_structure" -> WordStructureGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "syllable_tables" -> SyllableTableGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "assemble_word" -> AssembleWordGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "fillword" -> FillwordGeneratorScreen(onBack = { navController.popBackStack() }, onPlayInteractive = { currentFillwordConfig = it; navController.navigate(Routes.INTERACTIVE_FILLWORD) })
