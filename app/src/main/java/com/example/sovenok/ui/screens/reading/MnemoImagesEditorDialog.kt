@@ -27,16 +27,18 @@ import com.example.sovenok.data.MnemoText
 
 @Composable
 fun MnemoImagesEditorDialog(
-    text: MnemoText,
+    texts: List<MnemoText>,
     onDismiss: () -> Unit,
     onChanged: () -> Unit,
-    onPickImage: (Int) -> Unit,
-    onHide: (Int) -> Unit,
-    onResetCell: (Int) -> Unit
+    onPickImage: (String, Int) -> Unit,
+    onHide: (String, Int) -> Unit,
+    onResetCell: (String, Int) -> Unit
 ) {
     val context = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
-    var showActions by remember { mutableStateOf<Int?>(null) }
+    var showActions by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    var selectedTextId by remember { mutableStateOf(texts.firstOrNull()?.id) }
+    val selectedText = texts.find { it.id == selectedTextId }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -45,43 +47,70 @@ fun MnemoImagesEditorDialog(
             modifier = Modifier.fillMaxWidth().padding(8.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Картинки: ${text.title}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text("Нажми на клеточку, чтобы заменить эмодзи своей картинкой или убрать её.", fontSize = 12.sp, color = Color.Gray)
-                Spacer(Modifier.height(12.dp))
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    itemsIndexed(text.lines) { index, line ->
-                        val value = remember(version, text.id, index) { CustomImagesRepository.getValue(context, text.id, index) }
-                        Box(
-                            modifier = Modifier
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFF5F5F0))
-                                .clickable { showActions = index },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            when {
-                                value == null -> Text(line.emoji, fontSize = 40.sp)
-                                value == "" -> Icon(Icons.Default.Close, contentDescription = "скрыто", tint = Color.Gray)
-                                else -> {
-                                    val bmp = remember(version, value) { CustomImagesRepository.loadBitmap(context, value) }
-                                    if (bmp != null) Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize().padding(6.dp))
-                                    else Text(line.emoji, fontSize = 40.sp)
-                                }
-                            }
-                            Text("${index + 1}", modifier = Modifier.align(Alignment.TopStart).padding(6.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("Картинки", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                
+                if (texts.size > 1) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Выберите текст:", fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(4.dp))
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.heightIn(max = 120.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(texts) { text ->
+                            FilterChip(
+                                selected = text.id == selectedTextId,
+                                onClick = { selectedTextId = text.id },
+                                label = { Text(text.title, maxLines = 1, fontSize = 12.sp) }
+                            )
                         }
                     }
                 }
+                
+                Spacer(Modifier.height(12.dp))
+                Text("Нажми на клеточку, чтобы заменить эмодзи своей картинкой или убрать её.", fontSize = 12.sp, color = Color.Gray)
+                Spacer(Modifier.height(12.dp))
+                
+                if (selectedText != null) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        itemsIndexed(selectedText.lines) { index, line ->
+                            val value = remember(version, selectedText.id, index) { CustomImagesRepository.getValue(context, selectedText.id, index) }
+                            Box(
+                                modifier = Modifier
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFFF5F5F0))
+                                    .clickable { showActions = selectedText.id to index },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                when {
+                                    value == null -> Text(line.emoji, fontSize = 40.sp)
+                                    value == "" -> Icon(Icons.Default.Close, contentDescription = "скрыто", tint = Color.Gray)
+                                    else -> {
+                                        val bmp = remember(version, value) { CustomImagesRepository.loadBitmap(context, value) }
+                                        if (bmp != null) Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize().padding(6.dp))
+                                        else Text(line.emoji, fontSize = 40.sp)
+                                    }
+                                }
+                                Text("${index + 1}", modifier = Modifier.align(Alignment.TopStart).padding(6.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+                
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
-                        CustomImagesRepository.clearText(context, text.id)
+                        texts.forEach { text ->
+                            CustomImagesRepository.clearText(context, text.id)
+                        }
                         version++
                         onChanged()
                     }) { Text("Сбросить всё") }
@@ -91,18 +120,18 @@ fun MnemoImagesEditorDialog(
         }
     }
 
-    showActions?.let { idx ->
+    showActions?.let { (textId, idx) ->
         AlertDialog(
             onDismissRequest = { showActions = null },
             title = { Text("Клетка ${idx + 1}") },
             text = { Text("Замените эмодзи своей картинкой или уберите её.") },
             confirmButton = {
-                TextButton(onClick = { showActions = null; onPickImage(idx) }) { Text("Загрузить картинку") }
+                TextButton(onClick = { showActions = null; onPickImage(textId, idx) }) { Text("Загрузить картинку") }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { showActions = null; onHide(idx); version++ }) { Text("Скрыть") }
-                    TextButton(onClick = { showActions = null; onResetCell(idx); version++ }) { Text("Вернуть эмодзи") }
+                    TextButton(onClick = { showActions = null; onHide(textId, idx); version++ }) { Text("Скрыть") }
+                    TextButton(onClick = { showActions = null; onResetCell(textId, idx); version++ }) { Text("Вернуть эмодзи") }
                 }
             }
         )
