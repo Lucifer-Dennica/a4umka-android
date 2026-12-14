@@ -168,10 +168,11 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                                     FilterChip(
                                         selected = config.theme == theme,
                                         onClick = { 
-                                            val validIds = config.selectedTextIds.filter { id ->
-                                                MnemoData.getTextById(id)?.theme == theme
-                                            }.toSet()
-                                            config = config.copy(theme = theme, selectedText = null, selectedTextIds = validIds)
+                                            if (config.multiSelectMode) {
+                                                config = config.copy(theme = theme, selectedText = null)
+                                            } else {
+                                                config = config.copy(theme = theme, selectedText = null, selectedTextIds = emptySet())
+                                            }
                                         },
                                         label = { Text(theme.title) }
                                     )
