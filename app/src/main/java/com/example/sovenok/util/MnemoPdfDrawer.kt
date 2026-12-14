@@ -17,7 +17,7 @@ object MnemoPdfDrawer {
     private val bgColor = Color.WHITE
     private val cardColor = Color.WHITE
     private val borderColor = Color.parseColor("#D4D4C8")
-    private val dashedColor = Color.parseColor("#7A8A6A")  
+    private val dashedColor = Color.parseColor("#7A8A6A")
     private val textColor = Color.parseColor("#333333")
     private val numBgColor = Color.parseColor("#4A7A40")
     private val highlightColor = Color.parseColor("#D84315")
@@ -60,14 +60,16 @@ object MnemoPdfDrawer {
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
-                resolver?.let { text ->
-                    val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                    val page = document.startPage(pageInfo)
-                    page.canvas.drawColor(Color.WHITE)
-                    drawDrawYourself(page.canvas, text, config.showText, context)
-                    document.finishPage(page)
-                }
-            }
+                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
+                    config.selectedTextIds.forEach { id ->
+                        MnemoData.getTextById(id)?.let { text ->
+                            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                            val page = document.startPage(pageInfo)
+                            page.canvas.drawColor(Color.WHITE)
+                            drawDrawYourself(page.canvas, text, config.showText, context)
+                            document.finishPage(page)
+                        }
+                    }
                 } else {
                     resolver?.let { text ->
                         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
@@ -110,7 +112,7 @@ object MnemoPdfDrawer {
                     resolver?.let { t ->
                         val bmp = newBitmap()
                         val canvas = android.graphics.Canvas(bmp)
-                        drawReadyTable(canvas, t, config.showText)
+                        drawReadyTable(canvas, t, config.showText, context)
                         pages.add(bmp)
                     }
                 }
@@ -126,10 +128,10 @@ object MnemoPdfDrawer {
                         }
                     }
                 } else {
-                    resolver?.let { text ->
+                    resolver?.let { t ->
                         val bmp = newBitmap()
                         val canvas = android.graphics.Canvas(bmp)
-                        drawDrawYourself(canvas, text, config.showText, context)
+                        drawDrawYourself(canvas, t, config.showText, context)
                         pages.add(bmp)
                     }
                 }
@@ -163,15 +165,13 @@ object MnemoPdfDrawer {
         if (config.multiSelectSchemes && config.selectedSchemeIds.isNotEmpty()) {
             return config.selectedSchemeIds.mapNotNull { id -> MnemoData.getSchemeById(id) }
         }
-        
         val chosen = mutableListOf<DescriptiveScheme>()
         config.selectedSchemeId?.let { id -> MnemoData.getSchemeById(id)?.let { chosen.add(it) } }
         config.selectedSchemeId2?.let { id ->
             if (id != config.selectedSchemeId) MnemoData.getSchemeById(id)?.let { chosen.add(it) }
         }
         if (chosen.isNotEmpty()) return chosen
-        
-        val needed = (config.descriptiveSheetsCount.coerceIn(1, 10)) * 2
+        val needed = (config.descriptiveSheetsCount.coerceIn(1, 5)) * 2
         val fromCategory = MnemoData.getSchemesByCategory(config.descriptiveCategory)
         val random = kotlin.random.Random(config.randomSeed)
         return if (fromCategory.size >= needed) {
@@ -181,6 +181,7 @@ object MnemoPdfDrawer {
         }
     }
 
+    // ===== Готовая мнемотаблица =====
     private fun drawReadyTable(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean, context: Context) {
         val margin = 40f
         drawHeader(canvas, margin, text)
@@ -192,7 +193,6 @@ object MnemoPdfDrawer {
         val gridTop = 145f
         val bottomMargin = 30f
 
-        val textRows = (text.lines.size + 1) / 2
         val textCardH = if (showText) textCardHeight(text, usableWidth) else 0f
         val textGap = if (showText) 14f else 0f
 
@@ -228,7 +228,7 @@ object MnemoPdfDrawer {
 
             canvas.drawCircle(left + 18f, top + 18f, 12f, numBg)
             canvas.drawText("${i + 1}", left + 18f, top + 23f, numText)
-            drawCellContent(canvas, text.id, i, "", left, top, cellW, cellH, Paint().apply { textSize = minOf(cellW, cellH) * 0.45f; textAlign = Paint.Align.CENTER }, context)
+
             drawCellContent(canvas, text.id, i, line.emoji, left, top, cellW, cellH, emojiPaint, context)
         }
 
@@ -238,6 +238,7 @@ object MnemoPdfDrawer {
         }
     }
 
+    // ===== Нарисуй сам =====
     private fun drawDrawYourself(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean, context: Context) {
         val margin = 40f
         drawHeader(canvas, margin, text)
@@ -249,7 +250,6 @@ object MnemoPdfDrawer {
         val gridTop = 145f
         val bottomMargin = 30f
 
-        val textRows = (text.lines.size + 1) / 2
         val textCardH = if (showText) textCardHeight(text, usableWidth) else 0f
         val textGap = if (showText) 14f else 0f
 
@@ -273,6 +273,7 @@ object MnemoPdfDrawer {
         }
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numText = Paint().apply { isAntiAlias = true; textSize = 13f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { textSize = minOf(cellW, cellH) * 0.45f; textAlign = Paint.Align.CENTER }
 
         for (i in text.lines.indices) {
             val col = i % cols
@@ -286,6 +287,8 @@ object MnemoPdfDrawer {
 
             canvas.drawCircle(left + 18f, top + 18f, 12f, numBg)
             canvas.drawText("${i + 1}", left + 18f, top + 23f, numText)
+
+            drawCellContent(canvas, text.id, i, "", left, top, cellW, cellH, emojiPaint, context)
         }
 
         if (showText) {
@@ -294,7 +297,45 @@ object MnemoPdfDrawer {
         }
     }
 
-        private fun wrapText(s: String, paint: Paint, maxWidth: Float): List<String> {
+    // ===== Рисование содержимого клетки (картинка или эмодзи) =====
+    private fun drawCellContent(
+        canvas: android.graphics.Canvas,
+        textId: String,
+        lineIndex: Int,
+        emoji: String,
+        left: Float, top: Float, cellW: Float, cellH: Float,
+        emojiPaint: Paint,
+        context: Context
+    ) {
+        val v = CustomImagesRepository.getValue(context, textId, lineIndex)
+        if (v == "") return // скрыто — пустая клетка
+        if (v != null) {
+            val bmp = CustomImagesRepository.loadBitmap(context, v)
+            if (bmp != null) {
+                val pad = 10f
+                val boxW = cellW - pad * 2f
+                val boxH = cellH - pad * 2f
+                val scale = minOf(boxW / bmp.width, boxH / bmp.height)
+                val w = bmp.width * scale
+                val h = bmp.height * scale
+                val dx = left + (cellW - w) / 2f
+                val dy = top + (cellH - h) / 2f
+                val src = android.graphics.Rect(0, 0, bmp.width, bmp.height)
+                val dst = RectF(dx, dy, dx + w, dy + h)
+                canvas.drawBitmap(bmp, src, dst, Paint().apply { isFilterBitmap = true; isAntiAlias = true })
+                bmp.recycle()
+                return
+            }
+        }
+        if (emoji.isNotEmpty()) {
+            val cx = left + cellW / 2f
+            val cy = top + cellH / 2f + emojiPaint.textSize / 3f
+            canvas.drawText(emoji, cx, cy, emojiPaint)
+        }
+    }
+
+    // ===== Word wrap helpers =====
+    private fun wrapText(s: String, paint: Paint, maxWidth: Float): List<String> {
         val words = s.split(" ")
         val res = mutableListOf<String>()
         var cur = ""
@@ -347,42 +388,7 @@ object MnemoPdfDrawer {
         }
     }
 
-    private fun drawCellContent(
-        canvas: android.graphics.Canvas,
-        textId: String,
-        lineIndex: Int,
-        emoji: String,
-        left: Float, top: Float, cellW: Float, cellH: Float,
-        emojiPaint: Paint,
-        context: Context
-    ) {
-        val v = CustomImagesRepository.getValue(context, textId, lineIndex)
-        if (v == "") return // скрыто — пустая клетка
-        if (v != null) {
-            val bmp = CustomImagesRepository.loadBitmap(context, v)
-            if (bmp != null) {
-                val pad = 10f
-                val boxW = cellW - pad * 2f
-                val boxH = cellH - pad * 2f
-                val scale = minOf(boxW / bmp.width, boxH / bmp.height)
-                val w = bmp.width * scale
-                val h = bmp.height * scale
-                val dx = left + (cellW - w) / 2f
-                val dy = top + (cellH - h) / 2f
-                val src = android.graphics.Rect(0, 0, bmp.width, bmp.height)
-                val dst = RectF(dx, dy, dx + w, dy + h)
-                canvas.drawBitmap(bmp, src, dst, Paint().apply { isFilterBitmap = true; isAntiAlias = true })
-                bmp.recycle()
-                return
-            }
-        }
-        if (emoji.isNotEmpty()) {
-            val cx = left + cellW / 2f
-            val cy = top + cellH / 2f + emojiPaint.textSize / 3f
-            canvas.drawText(emoji, cx, cy, emojiPaint)
-        }
-    }
-    
+    // ===== Описательный рассказ =====
     private fun drawDescriptivePair(canvas: android.graphics.Canvas, schemes: List<DescriptiveScheme>) {
         val margin = 40f
         val usableWidth = PAGE_WIDTH - margin * 2
@@ -522,14 +528,14 @@ object MnemoPdfDrawer {
             val qText = questions[i]
             val maxWidth = qCellW - 8f
             if (questionPaint.measureText(qText) > maxWidth) {
-                val words = qText.split(" ")
+                val w = qText.split(" ")
                 var line1 = ""
                 var line2 = ""
-                for (w in words) {
-                    if (questionPaint.measureText("$line1 $w".trim()) <= maxWidth) {
-                        line1 = "$line1 $w".trim()
+                for (ww in w) {
+                    if (questionPaint.measureText("$line1 $ww".trim()) <= maxWidth) {
+                        line1 = "$line1 $ww".trim()
                     } else {
-                        line2 = "$line2 $w".trim()
+                        line2 = "$line2 $ww".trim()
                     }
                 }
                 canvas.drawText(line1, centerX, iconY + 28f, questionPaint)
@@ -542,6 +548,7 @@ object MnemoPdfDrawer {
         }
     }
 
+    // ===== Header =====
     private fun drawHeader(canvas: android.graphics.Canvas, margin: Float, text: MnemoText) {
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val boxBorder = Paint().apply {
