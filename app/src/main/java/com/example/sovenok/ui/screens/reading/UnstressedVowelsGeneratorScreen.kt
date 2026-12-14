@@ -129,7 +129,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Сколько слов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("Сколько слов на листе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(12, 16, 20, 24, 30, 36).forEach { count ->
@@ -142,12 +142,16 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = config.showAnswers,
-                                onCheckedChange = { config = config.copy(showAnswers = it) }
-                            )
-                            Text("Добавить страницу с ответами")
+                        Text("Сколько листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..6).forEach { count ->
+                                FilterChip(
+                                    selected = config.sheetsCount == count,
+                                    onClick = { config = config.copy(sheetsCount = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
                         }
                     }
                 }
@@ -197,11 +201,11 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     Text("Что умеет генератор", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "• Более 100 провераемых слов — существительные, прилагательные и глаголы.\n" +
+                        "• Более 100 проверямых слов — существительные, прилагательные и глаголы.\n" +
                         "• Группы гласных — О/А, Е/И и Я, можно выбрать одну или несколько.\n" +
                         "• Два задания: «вставь букву и запиши проверочное слово» или «только вставь букву».\n" +
-                        "• От 12 до 40 слов на лист.\n" +
-                        "• Ответы: вставленная буква выделена красным, рядом — проверочное слово.\n" +
+                        "• От 12 до 36 слов на лист, от 1 до 6 листов.\n" +
+                        "• Ответы идут сразу после каждого листа задания.\n" +
                         "• Словарных слов, которые проверить нельзя (корова, воробей), здесь нет.",
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -211,7 +215,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "Нужно изменить слово или подобрать однокоренное так, чтобы гласная оказалась под ударением: " +
-                        "вода — вОды, леса — лЕс, кричать — кри́к. Ударная гласная пишется так же, как слышится — " +
+                        "вода — воды, леса — лес, кричать — крик. Ударная гласная пишется так же, как слышится — " +
                         "значит, и в проверяемом слове будет та же буква.",
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -221,7 +225,7 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "• Сначала найдите ударение — пусть ребёнок произнесёт слово и покажет ударный слог.\n" +
-                        "• Проговаривайте проверку вслух: «Вода — вОды, значит, о».\n" +
+                        "• Проговаривайте проверку вслух: «Вода — воды, значит, о».\n" +
                         "• Начните с одной группы (сначала О/А, потом Е/И, потом вперемешку).\n" +
                         "• Понемногу и часто: 12 слов в день полезнее, чем 50 в выходные.",
                         style = MaterialTheme.typography.bodyLarge
