@@ -38,4 +38,6 @@ data class UnstressedVowelsConfig(
     val wordsCount: Int = 12,     
     val showAnswers: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
+    val sheetsCount: Int = 1,
+    val compactAnswers: Boolean = false
 )
