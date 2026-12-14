@@ -179,11 +179,10 @@ object WordStructurePdfDrawer {
         return size
     }
 
-    // parts: Pair<текст, стиль> где стиль false=обычный, true=жирный, "odd"=красный жирный
-    private fun drawRichWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, parts: List<Pair<String, Any>>, textSize: Float) {
-        val normal = Paint().apply { isAntiAlias = true; textSize = textSize; color = textColor; typeface = sans }
-        val bold = Paint().apply { isAntiAlias = true; textSize = textSize; color = textColor; typeface = sansBold }
-        val redBold = Paint().apply { isAntiAlias = true; textSize = textSize; color = answerColor; typeface = sansBold }
+    private fun drawRichWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, parts: List<Pair<String, Any>>, fontSize: Float) {
+        val normal = Paint().apply { isAntiAlias = true; textSize = fontSize; color = textColor; typeface = sans }
+        val bold = Paint().apply { isAntiAlias = true; textSize = fontSize; color = textColor; typeface = sansBold }
+        val redBold = Paint().apply { isAntiAlias = true; textSize = fontSize; color = answerColor; typeface = sansBold }
 
         val tokens = mutableListOf<Pair<String, Paint>>()
         for (part in parts) {
@@ -201,7 +200,7 @@ object WordStructurePdfDrawer {
 
         var lineX = x
         var lineY = y
-        val lineH = textSize + 4f
+        val lineH = fontSize + 4f
         val spaceW = normal.measureText(" ")
         for (token in tokens) {
             val word = token.first
