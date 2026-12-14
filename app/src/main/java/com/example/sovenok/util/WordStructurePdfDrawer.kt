@@ -101,24 +101,20 @@ object WordStructurePdfDrawer {
             val left = margin + col * (colW + colGap)
             val top = cardTop + row * (cardH + rowGap)
             
-            // Карточка
             val rect = RectF(left, top, left + colW, top + cardH)
             canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = cardColor; style = Paint.Style.FILL })
             canvas.drawRoundRect(rect, 8f, 8f, cardBorder)
 
-            // Номер
             canvas.drawCircle(left + 12f, top + 16f, 9f, numBgPaint)
             canvas.drawText("${index + 1}", left + 12f, top + 19.3f, numCircleText)
 
             when (task) {
                 is WordMorpheme -> {
                     if (isAnswer) {
-                        // Лист ответов: слово с морфемными обозначениями
                         drawMorphemeWord(canvas, task, left + 30f, top + 35f, colW - 40f)
                         val infoText = "Основа: ${task.base}. Окончание: ${if (task.ending.isEmpty()) "нулевое" else "'${task.ending}'."}"
                         canvas.drawText(infoText, left + 30f, top + cardH - 12f, taskPaint)
                     } else {
-                        // Лист задания: слово заглавными
                         canvas.drawText(task.word.uppercase(), left + 30f, top + 35f, wordPaint)
                         canvas.drawText("Выдели части слова и основу.", left + 30f, top + 52f, taskPaint)
                         canvas.drawLine(left + 30f, top + cardH - 15f, left + colW - 15f, top + cardH - 15f, linePaint)
@@ -140,85 +136,126 @@ object WordStructurePdfDrawer {
         val paint = Paint().apply { color = morphemeColor; style = Paint.Style.STROKE; strokeWidth = 1.5f }
         val wordPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
         
-        val fullWord = word.word
-        val charW = width / fullWord.length
+        val morphemes = mutableListOf<Triple<String, String, Float>>() // текст, тип, ширина
+        var totalWidth = 0f
         
-        var currentX = x
-        var prefixEnd = 0f
-        var rootEnd = 0f
-        var suffixEnd = 0f
-        var endingEnd = 0f
-        
-        // Рисуем слово по частям
         if (word.hasPrefix) {
-            canvas.drawText(word.prefix, currentX, y, wordPaint)
-            prefixEnd = currentX + word.prefix.length * charW
-            currentX = prefixEnd
+            val w = wordPaint.measureText(word.prefix)
+            morphemes.add(Triple(word.prefix, "prefix", w))
+            totalWidth += w
         }
         
-        canvas.drawText(word.root, currentX, y, wordPaint)
-        rootEnd = currentX + word.root.length * charW
-        currentX = rootEnd
+        val rootW = wordPaint.measureText(word.root)
+        morphemes.add(Triple(word.root, "root", rootW))
+        totalWidth += rootW
         
         if (word.hasSuffix) {
-            canvas.drawText(word.suffix, currentX, y, wordPaint)
-            suffixEnd = currentX + word.suffix.length * charW
-            currentX = suffixEnd
+            val w = wordPaint.measureText(word.suffix)
+            morphemes.add(Triple(word.suffix, "suffix", w))
+            totalWidth += w
         }
         
         if (word.hasEnding) {
-            canvas.drawText(word.ending, currentX, y, wordPaint)
-            endingEnd = currentX + word.ending.length * charW
+            val w = wordPaint.measureText(word.ending)
+            morphemes.add(Triple(word.ending, "ending", w))
+            totalWidth += w
         } else {
-            endingEnd = currentX
+            morphemes.add(Triple("", "null-ending", 15f))
+            totalWidth += 15f
         }
         
-        // Рисуем обозначения морфем
-        val markY = y - 20f
+        val gap = 8f
+        val totalWithGaps = totalWidth + gap * (morphemes.size - 1)
+        val startX = x + (width - totalWithGaps) / 2f
+        val markY = y - 25f
         
-        // Приставка ⌜⌝
+        var currentX = startX
+        var prefixEnd = startX
+        var rootStart = startX
+        var rootEnd = startX
+        var suffixEnd = startX
+        var endingStart = startX
+        var endingEnd = startX
+        
+        morphemes.forEach { (text, type, w) ->
+            when (type) {
+                "prefix" -> {
+                    canvas.drawText(text, currentX, y, wordPaint)
+                    prefixEnd = currentX + w
+                    currentX += w + gap
+                    rootStart = currentX
+                }
+                "root" -> {
+                    canvas.drawText(text, currentX, y, wordPaint)
+                    rootEnd = currentX + w
+                    currentX += w + gap
+                    if (!word.hasSuffix && !word.hasEnding) {
+                        suffixEnd = currentX
+                        endingStart = currentX
+                        endingEnd = currentX
+                    }
+                }
+                "suffix" -> {
+                    canvas.drawText(text, currentX, y, wordPaint)
+                    suffixEnd = currentX + w
+                    currentX += w + gap
+                    endingStart = currentX
+                    endingEnd = currentX
+                }
+                "ending" -> {
+                    canvas.drawText(text, currentX, y, wordPaint)
+                    endingEnd = currentX + w
+                    currentX += w + gap
+                }
+                "null-ending" -> {
+                    endingStart = currentX
+                    endingEnd = currentX + 15f
+                    currentX += 15f + gap
+                }
+            }
+        }
+        
         if (word.hasPrefix) {
             val path = Path()
-            path.moveTo(x, markY)
-            path.lineTo(x, markY - 8f)
+            path.moveTo(startX, markY)
+            path.lineTo(startX, markY - 8f)
             path.lineTo(prefixEnd, markY - 8f)
             path.lineTo(prefixEnd, markY)
             canvas.drawPath(path, paint)
         }
         
-        // Корень ⌒
+        val rootMidX = (rootStart + rootEnd) / 2f
         val path = Path()
-        path.moveTo(x + prefixEnd, markY)
-        path.quadTo(x + (prefixEnd + rootEnd) / 2, markY - 12f, x + rootEnd, markY)
+        path.moveTo(rootStart, markY)
+        path.quadTo(rootMidX, markY - 15f, rootEnd, markY)
         canvas.drawPath(path, paint)
         
-        // Суффикс ∧
         if (word.hasSuffix) {
+            val suffixMidX = (rootEnd + suffixEnd) / 2f
             val path2 = Path()
-            path2.moveTo(x + rootEnd, markY)
-            path2.lineTo(x + rootEnd + 5f, markY - 8f)
-            path2.lineTo(x + suffixEnd - 5f, markY - 8f)
-            path2.lineTo(x + suffixEnd, markY)
+            path2.moveTo(rootEnd, markY)
+            path2.lineTo(suffixMidX - 5f, markY - 8f)
+            path2.lineTo(suffixMidX + 5f, markY - 8f)
+            path2.lineTo(suffixEnd, markY)
             canvas.drawPath(path2, paint)
         }
         
-        // Окончание □
         if (word.hasEnding) {
-            val rect = RectF(x + suffixEnd, markY - 5f, x + endingEnd, markY + 5f)
+            val rect = RectF(endingStart, markY - 6f, endingEnd, markY + 6f)
             canvas.drawRect(rect, paint)
         } else {
-            // Нулевое окончание - пустой квадрат
-            val rect = RectF(x + endingEnd, markY - 5f, x + endingEnd + 15f, markY + 5f)
+            val rect = RectF(endingStart, markY - 6f, endingEnd, markY + 6f)
             canvas.drawRect(rect, paint)
         }
         
-        // Основа └─┘
-        val baseEnd = if (word.hasEnding) x + suffixEnd else x + endingEnd
+        val baseStart = if (word.hasPrefix) prefixEnd else rootStart
+        val baseEnd = if (word.hasEnding) endingStart else endingEnd
+        val baseY = y + 12f
         val path3 = Path()
-        path3.moveTo(x + prefixEnd, y + 5f)
-        path3.lineTo(x + prefixEnd, y + 12f)
-        path3.lineTo(baseEnd, y + 12f)
-        path3.lineTo(baseEnd, y + 5f)
+        path3.moveTo(baseStart, baseY - 5f)
+        path3.lineTo(baseStart, baseY)
+        path3.lineTo(baseEnd, baseY)
+        path3.lineTo(baseEnd, baseY - 5f)
         canvas.drawPath(path3, paint)
     }
 
@@ -237,8 +274,8 @@ object WordStructurePdfDrawer {
         canvas.drawText("3. Подбери родственные слова, сравни смысл. Определи приставку и суффикс, затем корень. Сходства букв", x + 12f, y + 76f, textPaint)
         canvas.drawText("недостаточно!", x + 12f, y + 90f, textPaint)
 
-        val symbolPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = morphemeColor; typeface = mono }
-        canvas.drawText("⌜⌝ приставка    ⌒ корень    ∧ суффикс    □ окончание    └─┘ основа", x + 12f, y + 108f, symbolPaint)
+        val symbolPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = morphemeColor; typeface = mono }
+        canvas.drawText("⌜⌝ приставка   ⌒ корень   ∧ суффикс   □ окончание   └─┘ основа", x + 12f, y + 108f, symbolPaint)
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
