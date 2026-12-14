@@ -35,8 +35,10 @@ object UnstressedVowelsPdfDrawer {
         val list = mutableListOf<Triple<List<UnstressedWord>, Boolean, Int>>()
         for (i in 0 until config.sheetsCount) {
             val words = UnstressedVowelsData.getRandomWords(config.wordsCount, config.groups, config.randomSeed + i)
-            list.add(words to false to (i + 1))
-            list.add(words to true to (i + 1))
+            list.add(Triple(words, false, i + 1))
+            if (config.showAnswers) {
+                list.add(Triple(words, true, i + 1))
+            }
         }
         return list
     }
