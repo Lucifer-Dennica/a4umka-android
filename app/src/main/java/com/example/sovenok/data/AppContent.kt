@@ -51,7 +51,8 @@ object AppContent {
         TaskItem("sound_automation", "Автоматизация звуков", "Логопедические листы: слоги, слова, фразы", "🦁", isInteractive = false),
         TaskItem("mnemo", "Мнемотаблицы", "Стихи и сказки по клеточкам: готовые, нарисуй сам и описательный рассказ", "🧩", isInteractive = false),
         TaskItem("stress_syllables", "Ударение и слоги", "Дели слова на слоги, считай и ставь ударение", "✏️", isInteractive = false),
-        TaskItem("unstressed_vowels", "Безударные гласные", "Вставь букву и подбери проверочное слово", "🔤", isInteractive = false)
+        TaskItem("unstressed_vowels", "Безударные гласные", "Вставь букву и подбери проверочное слово", "🔤", isInteractive = false),
+        TaskItem("consonant_pairs", "Парные согласные", "Вставь букву и подбери проверочное слово", "🔠", isInteractive = false)
     )
 
     private val handTasks = listOf(
