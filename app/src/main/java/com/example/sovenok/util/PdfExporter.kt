@@ -24,7 +24,6 @@ object PdfExporter {
 
     fun exportAlphabetPoster(context: Context, config: AlphabetConfig): String? {
         val document = PdfDocument()
-        // Для FULL_PAGE_LETTER — многостраничный экспорт (по одной странице на каждую букву)
         if (config.layoutType == AlphabetLayoutType.FULL_PAGE_LETTER) {
             AlphabetPdfDrawer.drawFullPageLetterDocument(document, config, context)
         } else {
@@ -38,7 +37,6 @@ object PdfExporter {
 
     fun exportRibbon(context: Context, config: RibbonConfig): String? {
         val document = PdfDocument()
-        // Для BOARD — 4 страницы, для остальных — 1 (+ страница ответов при showAnswers)
         RibbonPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "ribbon_${System.currentTimeMillis()}.pdf")
     }
@@ -191,6 +189,12 @@ object PdfExporter {
         val document = PdfDocument()
         UnstressedVowelsPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "unstressed_vowels_${System.currentTimeMillis()}.pdf")
+    }
+
+    fun exportConsonantPairs(context: Context, config: ConsonantPairsConfig): String? {
+        val document = PdfDocument()
+        ConsonantPairsPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "consonant_pairs_${System.currentTimeMillis()}.pdf")
     }
 
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
