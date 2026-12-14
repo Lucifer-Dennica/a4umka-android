@@ -111,19 +111,20 @@ object UnstressedVowelsPdfDrawer {
             val wordX = left + 26f
             val wordSize = if (rowH < 32f) 14f else 16f
             val cellSize = wordSize
+            val baselineY = centerY + wordSize / 3f
             val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
             val answerPaint = Paint(wordPaint).apply { color = answerColor; textAlign = Paint.Align.CENTER }
-            drawWordWithGap(canvas, word, wordX, centerY + wordSize / 3f, wordPaint, answerPaint, cellSize, isAnswer)
+            val endX = drawWordWithGap(canvas, word, wordX, baselineY, wordPaint, answerPaint, cellSize, isAnswer)
 
-            if (!isAnswer) {
-                val lineY = top + rowH - 4f
-                canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
-            }
+            val lineY = top + rowH - 4f
+            canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
+
             if (isAnswer && config.taskType == VowelTaskType.INSERT_AND_CHECK) {
-                val lineY = top + rowH - 4f
-                canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
-                val checkPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = checkWordColor; typeface = sans; textAlign = Paint.Align.LEFT }
-                canvas.drawText(word.checkWord, wordX, lineY - 3f, checkPaint)
+                val dashPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
+                val dash = " — "
+                canvas.drawText(dash, endX + 2f, baselineY, dashPaint)
+                val checkPaint = Paint().apply { isAntiAlias = true; textSize = wordSize - 1f; color = checkWordColor; typeface = sans; textAlign = Paint.Align.LEFT }
+                canvas.drawText(word.checkWord, endX + 2f + dashPaint.measureText(dash), baselineY, checkPaint)
             }
         }
     }
@@ -143,10 +144,10 @@ object UnstressedVowelsPdfDrawer {
         wordPaint: Paint, answerPaint: Paint,
         cellSize: Float,
         isAnswer: Boolean
-    ) {
+    ): Float {
         val fullWord = word.word
         var currentX = x
-        val cellW = cellSize * 1.35f
+        val cellW = cellSize * 1.6f
         val cellH = cellSize * 1.5f
         val letterCenter = baseline - cellSize * 0.36f
         val cellTop = letterCenter - cellH / 2f
@@ -181,6 +182,7 @@ object UnstressedVowelsPdfDrawer {
                 currentX += wordPaint.measureText(ch.toString())
             }
         }
+        return currentX
     }
 
     private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float) {
