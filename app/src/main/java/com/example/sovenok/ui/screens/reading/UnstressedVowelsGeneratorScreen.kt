@@ -153,6 +153,15 @@ fun UnstressedVowelsGeneratorScreen(onBack: () -> Unit) {
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = config.showAnswers,
+                                onCheckedChange = { config = config.copy(showAnswers = it) }
+                            )
+                            Text("Добавить страницу с ответами")
+                        }
                     }
                 }
             }
