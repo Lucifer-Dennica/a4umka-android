@@ -122,7 +122,7 @@ object ConsonantPairsPdfDrawer {
             canvas.drawLine(wordX, lineY, left + colW, lineY, linePaint)
 
             if (!isAnswer && word.hint != null && rowH >= 40f) {
-                canvas.drawText(word.hint, wordX, lineY - 3f, hintPaint)
+                canvas.drawText(word.hint, wordX, baselineY + wordSize + 4f, hintPaint)
             }
 
             if (isAnswer && config.taskType == ConsonantTaskType.INSERT_AND_CHECK) {
