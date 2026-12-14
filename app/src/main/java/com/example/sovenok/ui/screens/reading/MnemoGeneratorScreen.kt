@@ -21,6 +21,9 @@ import android.content.Context
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.components.ZoomableImage
 import com.example.sovenok.util.MnemoPdfDrawer
@@ -40,6 +43,21 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
     var showInfoSheet by remember { mutableStateOf(false) }
     var textDropdownExpanded by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
+
+    var showImagesEditor by remember { mutableStateOf(false) }
+    var pendingImageIndex by remember { mutableStateOf<Int?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        val idx = pendingImageIndex
+        val textId = config.selectedText?.id
+        if (uri != null && idx != null && textId != null) {
+            val name = CustomImagesRepository.importImage(context, uri)
+            if (name != null) {
+                CustomImagesRepository.setValue(context, textId, idx, name)
+                config = config.copy(imagesVersion = config.imagesVersion + 1)
+            }
+        }
+        pendingImageIndex = null
+    }
 
     LaunchedEffect(Unit) {
         val savedAges = prefs.getStringSet("enabled_ages", null)
@@ -290,6 +308,17 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
+                            OutlinedButton(
+                                onClick = { showImagesEditor = true },
+                                enabled = config.selectedText != null,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(if (config.selectedText == null) "Выберите конкретный текст, чтобы менять картинки" else "Редактировать картинки")
+                            }
+                            
+                            Spacer(modifier = Modifier.height(12.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 FilterChip(
                                     selected = !config.multiSelectMode,
@@ -473,6 +502,17 @@ fun MnemoGeneratorScreen(onBack: () -> Unit) {
             }
         }
 
+        if (showImagesEditor && config.selectedText != null) {
+            MnemoImagesEditorDialog(
+                text = config.selectedText!!,
+                onDismiss = { showImagesEditor = false },
+                onChanged = { config = config.copy(imagesVersion = config.imagesVersion + 1) },
+                onPickImage = { idx -> pendingImageIndex = idx; imagePicker.launch("image/*") },
+                onHide = { idx -> CustomImagesRepository.setValue(context, config.selectedText!!.id, idx, ""); config = config.copy(imagesVersion = config.imagesVersion + 1) },
+                onResetCell = { idx -> CustomImagesRepository.setValue(context, config.selectedText!!.id, idx, null); config = config.copy(imagesVersion = config.imagesVersion + 1) }
+            )
+        }
+        
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
