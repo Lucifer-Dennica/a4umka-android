@@ -22,20 +22,19 @@ object WordStructurePdfDrawer {
     private val titleColor = Color.parseColor("#4A7A40")
     private val ruleBorderColor = Color.parseColor("#B5B5A8")
     private val morphemeColor = Color.parseColor("#4A7A40")
+    private val answerColor = Color.parseColor("#D32F2F")
+    private val grayColor = Color.GRAY
 
     private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
     private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
     private val cursive = Typeface.create("cursive", Typeface.BOLD)
-    private val mono = Typeface.create("monospace", Typeface.NORMAL)
 
     fun generatePreview(config: WordStructureConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val tasks = WordStructureData.getRandomTasks(config)
-        
         val bmp1 = newBitmap()
         drawWorksheet(Canvas(bmp1), tasks, config, false)
         pages.add(bmp1)
-
         if (config.showAnswers) {
             val bmp2 = newBitmap()
             drawWorksheet(Canvas(bmp2), tasks, config, true)
@@ -47,13 +46,11 @@ object WordStructurePdfDrawer {
     fun drawDocument(document: PdfDocument, config: WordStructureConfig, context: Context) {
         var pageNum = 1
         val tasks = WordStructureData.getRandomTasks(config)
-        
         val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         val page1 = document.startPage(info1)
         page1.canvas.drawColor(Color.WHITE)
         drawWorksheet(page1.canvas, tasks, config, false)
         document.finishPage(page1)
-
         if (config.showAnswers) {
             val info2 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page2 = document.startPage(info2)
@@ -76,59 +73,139 @@ object WordStructurePdfDrawer {
 
         val usableWidth = PAGE_WIDTH - margin * 2
         var cardTop = 120f
-
         if (!isAnswer && config.showMemo) {
             drawMemoBox(canvas, margin, 108f, usableWidth)
-            cardTop = 220f
+            cardTop = 222f
         }
 
         val cols = 2
         val colGap = 16f
         val colW = (usableWidth - colGap) / cols
-        val cardH = 90f
-        val rowGap = 12f
-        
+        val cardH = 100f
+        val rowGap = 10f
+
         val numBgPaint = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numCircleText = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
-        val taskPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = sans; textAlign = Paint.Align.LEFT }
-        val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
         val cardBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
 
         tasks.forEachIndexed { index, task ->
             val col = index % cols
             val row = index / cols
             val left = margin + col * (colW + colGap)
             val top = cardTop + row * (cardH + rowGap)
-            
+
             val rect = RectF(left, top, left + colW, top + cardH)
             canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = cardColor; style = Paint.Style.FILL })
             canvas.drawRoundRect(rect, 8f, 8f, cardBorder)
-
             canvas.drawCircle(left + 12f, top + 16f, 9f, numBgPaint)
             canvas.drawText("${index + 1}", left + 12f, top + 19.3f, numCircleText)
 
             when (task) {
                 is WordMorpheme -> {
                     if (isAnswer) {
-                        drawMorphemeWord(canvas, task, left + 24f, top + 44f, colW - 34f)
+                        drawMorphemeWord(canvas, task, left + 24f, top + 46f, colW - 34f)
                         val infoText = "Основа: ${task.base}. Окончание: ${if (task.ending.isEmpty()) "нулевое" else "'${task.ending}'."}"
-                        canvas.drawText(infoText, left + 30f, top + cardH - 12f, taskPaint)
+                        canvas.drawText(infoText, left + 16f, top + cardH - 12f, smallGray(canvas))
                     } else {
-                        canvas.drawText(task.word.uppercase(), left + 30f, top + 35f, wordPaint)
-                        canvas.drawText("Выдели части слова и основу.", left + 30f, top + 52f, taskPaint)
+                        val wp = Paint().apply { isAntiAlias = true; textSize = 16f; color = textColor; typeface = sansBold }
+                        canvas.drawText(task.word.uppercase(), left + 30f, top + 35f, wp)
+                        canvas.drawText("Выдели части слова и основу.", left + 30f, top + 52f, smallGray(canvas))
                         canvas.drawLine(left + 30f, top + cardH - 15f, left + colW - 15f, top + cardH - 15f, linePaint)
                     }
                 }
-                is OddOneOut -> {
-                    canvas.drawText("Найди лишнее:", left + 30f, top + 25f, taskPaint)
-                    task.words.forEachIndexed { i, word ->
-                        val x = left + 30f + (i % 2) * (colW / 2 - 15f)
-                        val y = top + 42f + (i / 2) * 18f
-                        canvas.drawText(word, x, y, wordPaint)
+                is RelatedSet -> {
+                    val avail = colW - 32f
+                    val size = fitSize(task.words.joinToString(" · "), 14f, avail)
+                    val p = Paint().apply { isAntiAlias = true; textSize = size; color = textColor; typeface = sansBold }
+                    canvas.drawText(task.words.joinToString(" · "), left + 16f, top + 30f, p)
+                    if (isAnswer) {
+                        drawRichWrapped(canvas, left + 16f, top + 48f, avail,
+                            listOf(
+                                "Общий корень: " to false,
+                                task.root to true,
+                                ". " + task.explanation to false
+                            ), 9.5f)
+                    } else {
+                        canvas.drawText("Выдели общий корень. Запиши ещё одно родственное слово.", left + 16f, top + 48f, smallGray(canvas))
+                        canvas.drawText("", left + 16f, top + 60f, smallGray(canvas))
+                        canvas.drawLine(left + 16f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
+                    }
+                }
+                is OddSet -> {
+                    val avail = colW - 32f
+                    val upper = task.words.map { it.uppercase() }
+                    val size = fitSize(upper.joinToString(" · "), 14f, avail)
+                    val p = Paint().apply { isAntiAlias = true; textSize = size; color = textColor; typeface = sansBold }
+                    val rp = Paint(p).apply { color = answerColor }
+                    var cx = left + 16f
+                    upper.forEachIndexed { i, w ->
+                        val useP = if (isAnswer && i == task.oddIndex) rp else p
+                        canvas.drawText(w, cx, top + 30f, useP)
+                        cx += useP.measureText(w)
+                        if (i < upper.lastIndex) { canvas.drawText(" · ", cx, top + 30f, p); cx += p.measureText(" · ") }
+                    }
+                    if (isAnswer) {
+                        drawRichWrapped(canvas, left + 16f, top + 48f, avail,
+                            listOf(
+                                "Лишнее: " to false,
+                                task.words[task.oddIndex] to "odd",
+                                ". Родственные имеют корень " to false,
+                                task.root to true,
+                                ". " + task.explanation to false
+                            ), 9.5f)
+                    } else {
+                        canvas.drawText("Зачеркни неродственное слово. Выдели корень остальных.", left + 16f, top + 48f, smallGray(canvas))
+                        canvas.drawLine(left + 16f, top + cardH - 12f, left + colW - 16f, top + cardH - 12f, linePaint)
                     }
                 }
             }
+        }
+    }
+
+    private fun smallGray(canvas: Canvas) = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
+
+    private fun fitSize(text: String, start: Float, maxWidth: Float): Float {
+        var size = start
+        val p = Paint().apply { typeface = sansBold }
+        while (size > 10f) {
+            p.textSize = size
+            if (p.measureText(text) <= maxWidth) break
+            size -= 0.5f
+        }
+        return size
+    }
+
+    // parts: Pair<текст, стиль> где стиль false=обычный, true=жирный, "odd"=красный жирный
+    private fun drawRichWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, parts: List<Pair<String, Any>>, textSize: Float) {
+        val normal = Paint().apply { isAntiAlias = true; textSize = textSize; color = textColor; typeface = sans }
+        val bold = Paint().apply { isAntiAlias = true; textSize = textSize; color = textColor; typeface = sansBold }
+        val redBold = Paint().apply { isAntiAlias = true; textSize = textSize; color = answerColor; typeface = sansBold }
+
+        // разбиваем на слова с их стилями
+        val tokens = mutableListOf<Pair<String, Paint>>()
+        for ((text, style) in parts) {
+            val paint = when (style) {
+                true -> bold
+                "odd" -> redBold
+                else -> normal
+            }
+            text.split(" ").forEach { w -> if (w.isNotEmpty()) tokens.add(w to paint) }
+        }
+
+        var lineX = x
+        var lineY = y
+        val lineH = textSize + 4f
+        for ((word, paint) in tokens) {
+            val withSpace = if (lineX > x) " " + word else word
+            if (paint.measureText(withSpace) + (lineX - x) > maxWidth && lineX > x) {
+                lineX = x
+                lineY += lineH
+            } else if (lineX > x) {
+                lineX += normal.measureText(" ")
+            }
+            canvas.drawText(word, lineX, lineY, paint)
+            lineX += paint.measureText(word)
         }
     }
 
@@ -152,8 +229,8 @@ object WordStructurePdfDrawer {
         if (!word.hasEnding) total += nullGap + nullW
         val startX = x + (width - total) / 2f
 
-        val markTop = y - 25f   
-        val markBase = y - 15f  
+        val markTop = y - 25f
+        val markBase = y - 15f
         val baseY = y + 12f
 
         var cur = startX
@@ -165,65 +242,26 @@ object WordStructurePdfDrawer {
 
         list.forEach { m ->
             when (m.type) {
-                "prefix" -> {
-                    canvas.drawText(m.text, cur, y, wordPaint)
-                    prefixX0 = cur; prefixX1 = cur + m.w
-                    cur += m.w + gap; lastTextEnd = prefixX1
-                }
-                "root" -> {
-                    canvas.drawText(m.text, cur, y, wordPaint)
-                    rootX0 = cur; rootX1 = cur + m.w
-                    cur += m.w + gap; lastTextEnd = rootX1
-                }
-                "suffix" -> {
-                    canvas.drawText(m.text, cur, y, wordPaint)
-                    suffX0 = cur; suffX1 = cur + m.w
-                    cur += m.w + gap; lastTextEnd = suffX1
-                }
-                "ending" -> {
-                    endX0 = cur
-                    canvas.drawText(m.text, cur, y, wordPaint)
-                    endX1 = cur + m.w
-                    cur += m.w
-                }
+                "prefix" -> { canvas.drawText(m.text, cur, y, wordPaint); prefixX0 = cur; prefixX1 = cur + m.w; cur += m.w + gap; lastTextEnd = prefixX1 }
+                "root" -> { canvas.drawText(m.text, cur, y, wordPaint); rootX0 = cur; rootX1 = cur + m.w; cur += m.w + gap; lastTextEnd = rootX1 }
+                "suffix" -> { canvas.drawText(m.text, cur, y, wordPaint); suffX0 = cur; suffX1 = cur + m.w; cur += m.w + gap; lastTextEnd = suffX1 }
+                "ending" -> { endX0 = cur; canvas.drawText(m.text, cur, y, wordPaint); endX1 = cur + m.w; cur += m.w }
             }
         }
-
-        if (!word.hasEnding) {
-            endX0 = lastTextEnd + nullGap
-            endX1 = endX0 + nullW
-        }
-
+        if (!word.hasEnding) { endX0 = lastTextEnd + nullGap; endX1 = endX0 + nullW }
         val baseEnd = if (word.hasEnding) endX0 else lastTextEnd
 
         if (word.hasPrefix) {
-            val p = Path()
-            p.moveTo(prefixX0, markBase); p.lineTo(prefixX0, markTop)
-            p.lineTo(prefixX1, markTop); p.lineTo(prefixX1, markBase)
-            canvas.drawPath(p, paint)
+            val p = Path(); p.moveTo(prefixX0, markBase); p.lineTo(prefixX0, markTop); p.lineTo(prefixX1, markTop); p.lineTo(prefixX1, markBase); canvas.drawPath(p, paint)
         }
-        val rp = Path()
-        rp.moveTo(rootX0, markBase)
-        rp.quadTo((rootX0 + rootX1) / 2f, markTop - 2f, rootX1, markBase)
-        canvas.drawPath(rp, paint)
-      
+        val rp = Path(); rp.moveTo(rootX0, markBase); rp.quadTo((rootX0 + rootX1) / 2f, markTop - 2f, rootX1, markBase); canvas.drawPath(rp, paint)
         if (word.hasSuffix) {
-            val sp = Path()
-            sp.moveTo(suffX0, markBase)
-            sp.lineTo((suffX0 + suffX1) / 2f, markTop)
-            sp.lineTo(suffX1, markBase)
-            canvas.drawPath(sp, paint)
+            val sp = Path(); sp.moveTo(suffX0, markBase); sp.lineTo((suffX0 + suffX1) / 2f, markTop); sp.lineTo(suffX1, markBase); canvas.drawPath(sp, paint)
         }
         val ep = RectF(endX0 - 3f, markBase - 2f, endX1 + 3f, y + 3f)
         canvas.drawRect(ep, paint)
-        
         val baseStart = if (word.hasPrefix) prefixX0 else rootX0
-        val bp = Path()
-        bp.moveTo(baseStart, baseY - 7f)
-        bp.lineTo(baseStart, baseY)
-        bp.lineTo(baseEnd, baseY)
-        bp.lineTo(baseEnd, baseY - 7f)
-        canvas.drawPath(bp, paint)
+        val bp = Path(); bp.moveTo(baseStart, baseY - 7f); bp.lineTo(baseStart, baseY); bp.lineTo(baseEnd, baseY); bp.lineTo(baseEnd, baseY - 7f); canvas.drawPath(bp, paint)
     }
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
@@ -241,53 +279,22 @@ object WordStructurePdfDrawer {
         canvas.drawText("3. Подбери родственные слова, сравни смысл. Определи приставку и суффикс, затем корень. Сходства букв", x + 12f, y + 76f, textPaint)
         canvas.drawText("недостаточно!", x + 12f, y + 90f, textPaint)
 
-        val legendPaint = Paint().apply {
-            color = morphemeColor; style = Paint.Style.STROKE; strokeWidth = 1.4f; isAntiAlias = true
-        }
+        val legendPaint = Paint().apply { color = morphemeColor; style = Paint.Style.STROKE; strokeWidth = 1.4f; isAntiAlias = true }
         val labelPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = textColor; typeface = sans }
-
-        val items = listOf(
-            "prefix" to "приставка",
-            "root" to "корень",
-            "suffix" to "суффикс",
-            "ending" to "окончание",
-            "base" to "основа"
-        )
-        val iconW = 16f
-        val iconGap = 4f
-        val groupGap = 14f
-        val labelBaseY = y + 104f
-        val iconBaseY = labelBaseY - 3f
-
+        val items = listOf("prefix" to "приставка", "root" to "корень", "suffix" to "суффикс", "ending" to "окончание", "base" to "основа")
+        val iconW = 16f; val iconGap = 4f; val groupGap = 14f
+        val labelBaseY = y + 104f; val iconBaseY = labelBaseY - 3f
         var total = 0f
-        items.forEachIndexed { i, (type, label) ->
-            total += iconW + iconGap + labelPaint.measureText(label)
-            if (i < items.lastIndex) total += groupGap
-        }
+        items.forEachIndexed { i, (type, label) -> total += iconW + iconGap + labelPaint.measureText(label); if (i < items.lastIndex) total += groupGap }
         var cx = x + 12f + (width - 24f - total) / 2f
-
         items.forEachIndexed { i, (type, label) ->
             val p = Path()
             when (type) {
-                "prefix" -> { 
-                    p.moveTo(cx, iconBaseY); p.lineTo(cx, iconBaseY - 7f)
-                    p.lineTo(cx + iconW, iconBaseY - 7f); p.lineTo(cx + iconW, iconBaseY)
-                }
-                "root" -> { 
-                    p.moveTo(cx, iconBaseY)
-                    p.quadTo(cx + iconW / 2f, iconBaseY - 11f, cx + iconW, iconBaseY)
-                }
-                "suffix" -> { 
-                    p.moveTo(cx, iconBaseY); p.lineTo(cx + iconW / 2f, iconBaseY - 8f)
-                    p.lineTo(cx + iconW, iconBaseY)
-                }
-                "ending" -> { 
-                    p.addRect(cx, iconBaseY - 8f, cx + iconW, iconBaseY, Path.Direction.CW)
-                }
-                "base" -> {
-                    p.moveTo(cx, iconBaseY - 7f); p.lineTo(cx, iconBaseY)
-                    p.lineTo(cx + iconW, iconBaseY); p.lineTo(cx + iconW, iconBaseY - 7f)
-                }
+                "prefix" -> { p.moveTo(cx, iconBaseY); p.lineTo(cx, iconBaseY - 7f); p.lineTo(cx + iconW, iconBaseY - 7f); p.lineTo(cx + iconW, iconBaseY) }
+                "root" -> { p.moveTo(cx, iconBaseY); p.quadTo(cx + iconW / 2f, iconBaseY - 11f, cx + iconW, iconBaseY) }
+                "suffix" -> { p.moveTo(cx, iconBaseY); p.lineTo(cx + iconW / 2f, iconBaseY - 8f); p.lineTo(cx + iconW, iconBaseY) }
+                "ending" -> { p.addRect(cx, iconBaseY - 8f, cx + iconW, iconBaseY, Path.Direction.CW) }
+                "base" -> { p.moveTo(cx, iconBaseY - 7f); p.lineTo(cx, iconBaseY); p.lineTo(cx + iconW, iconBaseY); p.lineTo(cx + iconW, iconBaseY - 7f) }
             }
             canvas.drawPath(p, legendPaint)
             canvas.drawText(label, cx + iconW + iconGap, labelBaseY, labelPaint)
@@ -298,7 +305,7 @@ object WordStructurePdfDrawer {
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val boxBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
-        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = sans }
+        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
 
         canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxPaint)
@@ -323,7 +330,7 @@ object WordStructurePdfDrawer {
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
         canvas.drawText("Состав слова", PAGE_WIDTH / 2f, 78f, titlePaint)
 
-        val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.GRAY; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
         val sub = if (isAnswer) "ответы и образцы разбора — для взрослого" else "разбирай, сравнивай и находи родственные слова"
         canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
     }
