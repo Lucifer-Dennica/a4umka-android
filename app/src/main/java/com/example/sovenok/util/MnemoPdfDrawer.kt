@@ -60,16 +60,14 @@ object MnemoPdfDrawer {
                 }
             }
             MnemoMode.DRAW_YOURSELF -> {
-                if (config.multiSelectMode && config.selectedTextIds.isNotEmpty()) {
-                    config.selectedTextIds.forEach { id ->
-                        MnemoData.getTextById(id)?.let { text ->
-                            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                            val page = document.startPage(pageInfo)
-                            page.canvas.drawColor(Color.WHITE)
-                            drawDrawYourself(page.canvas, text, config.showText, context)
-                            document.finishPage(page)
-                        }
-                    }
+                resolver?.let { text ->
+                    val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                    val page = document.startPage(pageInfo)
+                    page.canvas.drawColor(Color.WHITE)
+                    drawDrawYourself(page.canvas, text, config.showText, context)
+                    document.finishPage(page)
+                }
+            }
                 } else {
                     resolver?.let { text ->
                         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
