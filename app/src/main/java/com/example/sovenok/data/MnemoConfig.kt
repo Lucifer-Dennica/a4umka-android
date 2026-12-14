@@ -85,5 +85,6 @@ data class MnemoConfig(
     val multiSelectMode: Boolean = false,  
     val selectedTextIds: Set<String> = emptySet(),
     val multiSelectSchemes: Boolean = false,
-    val selectedSchemeIds: Set<String> = emptySet()
+    val selectedSchemeIds: Set<String> = emptySet(),
+    val imagesVersion: Int = 0
 )
