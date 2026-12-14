@@ -28,11 +28,17 @@ data class WordMorpheme(
     val hasEnding: Boolean get() = ending.isNotEmpty()
 }
 
-data class OddOneOut(
+data class RelatedSet(
+    val words: List<String>,
+    val root: String,
+    val explanation: String
+)
+
+data class OddSet(
     val words: List<String>,
     val oddIndex: Int,
     val root: String,
-    val difficulty: WordStructureDifficulty
+    val explanation: String
 )
 
 data class WordStructureConfig(
