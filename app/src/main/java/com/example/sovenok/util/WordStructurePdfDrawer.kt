@@ -134,7 +134,7 @@ object WordStructurePdfDrawer {
 
     private fun drawMorphemeWord(canvas: Canvas, word: WordMorpheme, x: Float, y: Float, width: Float) {
         val paint = Paint().apply { color = morphemeColor; style = Paint.Style.STROKE; strokeWidth = 1.5f; isAntiAlias = true }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = textColor; typeface = sansBold; textAlign = Paint.Align.LEFT }
 
         data class M(val text: String, val type: String, val w: Float)
         val list = mutableListOf<M>()
@@ -142,42 +142,43 @@ object WordStructurePdfDrawer {
         list.add(M(word.root, "root", wordPaint.measureText(word.root)))
         if (word.hasSuffix) list.add(M(word.suffix, "suffix", wordPaint.measureText(word.suffix)))
         if (word.hasEnding) list.add(M(word.ending, "ending", wordPaint.measureText(word.ending)))
-        else list.add(M("", "null", 0f))
 
         val gap = 12f
+        val nullGap = 6f
+        val nullW = 16f
         var total = 0f
         list.forEach { total += it.w }
         total += gap * (list.size - 1)
-        if (!word.hasEnding) total += 14f + gap 
+        if (!word.hasEnding) total += nullGap + nullW
         val startX = x + (width - total) / 2f
 
-        val markTop = y - 20f  
-        val markBase = y - 8f  
-        val baseY = y + 10f     
+        val markTop = y - 25f   
+        val markBase = y - 15f  
+        val baseY = y + 12f
 
         var cur = startX
         var prefixX0 = 0f; var prefixX1 = 0f
         var rootX0 = 0f; var rootX1 = 0f
         var suffX0 = 0f; var suffX1 = 0f
         var endX0 = 0f; var endX1 = 0f
-        var baseEnd = 0f
+        var lastTextEnd = startX
 
         list.forEach { m ->
             when (m.type) {
                 "prefix" -> {
                     canvas.drawText(m.text, cur, y, wordPaint)
                     prefixX0 = cur; prefixX1 = cur + m.w
-                    cur += m.w + gap
+                    cur += m.w + gap; lastTextEnd = prefixX1
                 }
                 "root" -> {
                     canvas.drawText(m.text, cur, y, wordPaint)
                     rootX0 = cur; rootX1 = cur + m.w
-                    cur += m.w + gap
+                    cur += m.w + gap; lastTextEnd = rootX1
                 }
                 "suffix" -> {
                     canvas.drawText(m.text, cur, y, wordPaint)
                     suffX0 = cur; suffX1 = cur + m.w
-                    cur += m.w + gap
+                    cur += m.w + gap; lastTextEnd = suffX1
                 }
                 "ending" -> {
                     endX0 = cur
@@ -185,14 +186,15 @@ object WordStructurePdfDrawer {
                     endX1 = cur + m.w
                     cur += m.w
                 }
-                "null" -> {
-                    endX0 = cur + 4f
-                    endX1 = cur + 18f
-                    cur += 18f
-                }
             }
         }
-        baseEnd = if (word.hasEnding) endX0 else endX1
+
+        if (!word.hasEnding) {
+            endX0 = lastTextEnd + nullGap
+            endX1 = endX0 + nullW
+        }
+
+        val baseEnd = if (word.hasEnding) endX0 else lastTextEnd
 
         if (word.hasPrefix) {
             val p = Path()
@@ -200,12 +202,11 @@ object WordStructurePdfDrawer {
             p.lineTo(prefixX1, markTop); p.lineTo(prefixX1, markBase)
             canvas.drawPath(p, paint)
         }
-     
         val rp = Path()
         rp.moveTo(rootX0, markBase)
-        rp.quadTo((rootX0 + rootX1) / 2f, markTop - 4f, rootX1, markBase)
+        rp.quadTo((rootX0 + rootX1) / 2f, markTop - 2f, rootX1, markBase)
         canvas.drawPath(rp, paint)
-        
+      
         if (word.hasSuffix) {
             val sp = Path()
             sp.moveTo(suffX0, markBase)
@@ -213,13 +214,13 @@ object WordStructurePdfDrawer {
             sp.lineTo(suffX1, markBase)
             canvas.drawPath(sp, paint)
         }
-        
         val ep = RectF(endX0 - 3f, markBase - 2f, endX1 + 3f, y + 3f)
         canvas.drawRect(ep, paint)
         
+        val baseStart = if (word.hasPrefix) prefixX0 else rootX0
         val bp = Path()
-        bp.moveTo(prefixX0.takeIf { word.hasPrefix } ?: rootX0, baseY - 7f)
-        bp.lineTo(prefixX0.takeIf { word.hasPrefix } ?: rootX0, baseY)
+        bp.moveTo(baseStart, baseY - 7f)
+        bp.lineTo(baseStart, baseY)
         bp.lineTo(baseEnd, baseY)
         bp.lineTo(baseEnd, baseY - 7f)
         canvas.drawPath(bp, paint)
