@@ -6,6 +6,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
@@ -94,15 +95,25 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                         Text("Какие задания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         WordStructureTaskType.values().forEach { type ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(
-                                    selected = type in config.taskTypes,
-                                    onClick = {
-                                        val newSet = if (type in config.taskTypes) config.taskTypes - type else config.taskTypes + type
+                            val checked = type in config.taskTypes
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val newSet = if (checked) config.taskTypes - type else config.taskTypes + type
+                                        if (newSet.isNotEmpty()) config = config.copy(taskTypes = newSet)
+                                    }
+                                    .padding(vertical = 4.dp)
+                            ) {
+                                Checkbox(
+                                    checked = checked,
+                                    onCheckedChange = { isChecked ->
+                                        val newSet = if (isChecked) config.taskTypes + type else config.taskTypes - type
                                         if (newSet.isNotEmpty()) config = config.copy(taskTypes = newSet)
                                     }
                                 )
-                                Column {
+                                Column(modifier = Modifier.padding(top = 10.dp)) {
                                     Text(type.title, fontWeight = FontWeight.Bold)
                                     Text(type.desc, fontSize = 12.sp, color = Color.Gray)
                                 }
@@ -110,22 +121,32 @@ fun WordStructureGeneratorScreen(onBack: () -> Unit) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Сложность разбора", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        WordStructureDifficulty.values().forEach { diff ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(
-                                    selected = config.difficulty == diff,
-                                    onClick = { config = config.copy(difficulty = diff) }
-                                )
-                                Column {
-                                    Text(diff.title, fontWeight = FontWeight.Bold)
-                                    Text(diff.desc, fontSize = 12.sp, color = Color.Gray)
+                        val showDifficulty = WordStructureTaskType.PARSE in config.taskTypes || WordStructureTaskType.MIXED in config.taskTypes
+                        if (showDifficulty) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Сложность разбора", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            WordStructureDifficulty.values().forEach { diff ->
+                                Row(
+                                    verticalAlignment = Alignment.Top,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { config = config.copy(difficulty = diff) }
+                                        .padding(vertical = 4.dp)
+                                ) {
+                                    RadioButton(
+                                        selected = config.difficulty == diff,
+                                        onClick = { config = config.copy(difficulty = diff) }
+                                    )
+                                    Column(modifier = Modifier.padding(top = 10.dp)) {
+                                        Text(diff.title, fontWeight = FontWeight.Bold)
+                                        Text(diff.desc, fontSize = 12.sp, color = Color.Gray)
+                                    }
                                 }
                             }
+                            Text("Сложность выбирается для разбора по составу. Классы изучают темы в разном порядке — ориентируйтесь на пройденный материал.", fontSize = 11.sp, color = Color.Gray)
                         }
-                        Text("Сложность выбирается для разбора по составу. Классы изучают темы в разном порядке — ориентируйтесь на пройденный материал.", fontSize = 11.sp, color = Color.Gray)
-
+                        
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("Сколько заданий", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
