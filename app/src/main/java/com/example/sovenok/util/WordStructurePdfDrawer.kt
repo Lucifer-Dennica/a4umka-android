@@ -31,33 +31,33 @@ object WordStructurePdfDrawer {
 
     fun generatePreview(config: WordStructureConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val tasks = WordStructureData.getRandomTasks(config)
-        val bmp1 = newBitmap()
-        drawWorksheet(Canvas(bmp1), tasks, config, false)
-        pages.add(bmp1)
-        if (config.showAnswers) {
-            val bmp2 = newBitmap()
-            drawWorksheet(Canvas(bmp2), tasks, config, true)
-            pages.add(bmp2)
+        buildPages(config).forEach { (tasks, isAns, n) ->
+            val bmp = newBitmap()
+            drawWorksheet(Canvas(bmp), tasks, config, isAns, n)
+            pages.add(bmp)
         }
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: WordStructureConfig, context: Context) {
         var pageNum = 1
-        val tasks = WordStructureData.getRandomTasks(config)
-        val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-        val page1 = document.startPage(info1)
-        page1.canvas.drawColor(Color.WHITE)
-        drawWorksheet(page1.canvas, tasks, config, false)
-        document.finishPage(page1)
-        if (config.showAnswers) {
-            val info2 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-            val page2 = document.startPage(info2)
-            page2.canvas.drawColor(Color.WHITE)
-            drawWorksheet(page2.canvas, tasks, config, true)
-            document.finishPage(page2)
+        buildPages(config).forEach { (tasks, isAns, n) ->
+            val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val page = document.startPage(info)
+            page.canvas.drawColor(Color.WHITE)
+            drawWorksheet(page.canvas, tasks, config, isAns, n)
+            document.finishPage(page)
         }
+    }
+
+    private fun buildPages(config: WordStructureConfig): List<Triple<List<Any>, Boolean, Int>> {
+        val list = mutableListOf<Triple<List<Any>, Boolean, Int>>()
+        for (i in 0 until config.sheetsCount) {
+            val tasks = WordStructureData.getRandomTasks(config.copy(randomSeed = config.randomSeed + i))
+            list.add(Triple(tasks, false, i + 1))
+            if (config.showAnswers) list.add(Triple(tasks, true, i + 1))
+        }
+        return list
     }
 
     private fun newBitmap(): Bitmap {
@@ -67,7 +67,7 @@ object WordStructurePdfDrawer {
         return bmp
     }
 
-    private fun drawWorksheet(canvas: Canvas, tasks: List<Any>, config: WordStructureConfig, isAnswer: Boolean) {
+    private fun drawWorksheet(canvas: Canvas, tasks: List<Any>, config: WordStructureConfig, isAnswer: Boolean, sheetNumber: Int) {
         val margin = 40f
         drawHeader(canvas, margin, isAnswer)
 
@@ -81,8 +81,11 @@ object WordStructurePdfDrawer {
         val cols = 2
         val colGap = 16f
         val colW = (usableWidth - colGap) / cols
-        val cardH = 100f
-        val rowGap = 10f
+        val rowGap = 8f
+        val bottomLimit = PAGE_HEIGHT - 28f
+        val rows = (tasks.size + cols - 1) / cols
+        val availH = bottomLimit - cardTop
+        val cardH = ((availH - rowGap * (rows - 1)) / rows).coerceAtLeast(64f).coerceAtMost(100f)
 
         val numBgPaint = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numCircleText = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
