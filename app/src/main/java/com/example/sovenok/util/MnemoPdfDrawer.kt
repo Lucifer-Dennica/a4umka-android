@@ -30,7 +30,7 @@ object MnemoPdfDrawer {
     private val cursive = Typeface.create("cursive", Typeface.BOLD)
 
     fun generatePreview(config: MnemoConfig, context: Context): List<Bitmap> {
-        return renderPages(config)
+        return renderPages(config, context)
     }
 
     fun drawDocument(document: PdfDocument, config: MnemoConfig, context: Context) {
@@ -45,7 +45,7 @@ object MnemoPdfDrawer {
                             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                             val page = document.startPage(pageInfo)
                             page.canvas.drawColor(Color.WHITE)
-                            drawReadyTable(page.canvas, text, config.showText)
+                            drawReadyTable(page.canvas, text, config.showText, context)
                             document.finishPage(page)
                         }
                     }
@@ -54,7 +54,7 @@ object MnemoPdfDrawer {
                         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                         val page = document.startPage(pageInfo)
                         page.canvas.drawColor(Color.WHITE)
-                        drawReadyTable(page.canvas, text, config.showText)
+                        drawReadyTable(page.canvas, text, config.showText, context)
                         document.finishPage(page)
                     }
                 }
@@ -66,7 +66,7 @@ object MnemoPdfDrawer {
                             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                             val page = document.startPage(pageInfo)
                             page.canvas.drawColor(Color.WHITE)
-                            drawDrawYourself(page.canvas, text, config.showText)
+                            drawDrawYourself(page.canvas, text, config.showText, context)
                             document.finishPage(page)
                         }
                     }
@@ -75,7 +75,7 @@ object MnemoPdfDrawer {
                         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                         val page = document.startPage(pageInfo)
                         page.canvas.drawColor(Color.WHITE)
-                        drawDrawYourself(page.canvas, text, config.showText)
+                        drawDrawYourself(page.canvas, text, config.showText, context)
                         document.finishPage(page)
                     }
                 }
@@ -93,7 +93,7 @@ object MnemoPdfDrawer {
         }
     }
 
-    private fun renderPages(config: MnemoConfig): List<Bitmap> {
+    private fun renderPages(config: MnemoConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val resolver = resolveText(config)
 
@@ -104,7 +104,7 @@ object MnemoPdfDrawer {
                         MnemoData.getTextById(id)?.let { text ->
                             val bmp = newBitmap()
                             val canvas = android.graphics.Canvas(bmp)
-                            drawReadyTable(canvas, text, config.showText)
+                            drawReadyTable(canvas, text, config.showText, context)
                             pages.add(bmp)
                         }
                     }
@@ -123,7 +123,7 @@ object MnemoPdfDrawer {
                         MnemoData.getTextById(id)?.let { text ->
                             val bmp = newBitmap()
                             val canvas = android.graphics.Canvas(bmp)
-                            drawDrawYourself(canvas, text, config.showText)
+                            drawDrawYourself(canvas, text, config.showText, context)
                             pages.add(bmp)
                         }
                     }
@@ -131,7 +131,7 @@ object MnemoPdfDrawer {
                     resolver?.let { text ->
                         val bmp = newBitmap()
                         val canvas = android.graphics.Canvas(bmp)
-                        drawDrawYourself(canvas, text, config.showText)
+                        drawDrawYourself(canvas, text, config.showText, context)
                         pages.add(bmp)
                     }
                 }
@@ -183,7 +183,7 @@ object MnemoPdfDrawer {
         }
     }
 
-    private fun drawReadyTable(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean) {
+    private fun drawReadyTable(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean, context: Context) {
         val margin = 40f
         drawHeader(canvas, margin, text)
 
@@ -230,10 +230,8 @@ object MnemoPdfDrawer {
 
             canvas.drawCircle(left + 18f, top + 18f, 12f, numBg)
             canvas.drawText("${i + 1}", left + 18f, top + 23f, numText)
-
-            val cx = left + cellW / 2f
-            val cy = top + cellH / 2f + emojiPaint.textSize / 3f
-            canvas.drawText(line.emoji, cx, cy, emojiPaint)
+            drawCellContent(canvas, text.id, i, "", left, top, cellW, cellH, Paint().apply { textSize = minOf(cellW, cellH) * 0.45f; textAlign = Paint.Align.CENTER }, context)
+            drawCellContent(canvas, text.id, i, line.emoji, left, top, cellW, cellH, emojiPaint, context)
         }
 
         if (showText) {
@@ -242,7 +240,7 @@ object MnemoPdfDrawer {
         }
     }
 
-    private fun drawDrawYourself(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean) {
+    private fun drawDrawYourself(canvas: android.graphics.Canvas, text: MnemoText, showText: Boolean, context: Context) {
         val margin = 40f
         drawHeader(canvas, margin, text)
 
@@ -351,6 +349,42 @@ object MnemoPdfDrawer {
         }
     }
 
+    private fun drawCellContent(
+        canvas: android.graphics.Canvas,
+        textId: String,
+        lineIndex: Int,
+        emoji: String,
+        left: Float, top: Float, cellW: Float, cellH: Float,
+        emojiPaint: Paint,
+        context: Context
+    ) {
+        val v = CustomImagesRepository.getValue(context, textId, lineIndex)
+        if (v == "") return // скрыто — пустая клетка
+        if (v != null) {
+            val bmp = CustomImagesRepository.loadBitmap(context, v)
+            if (bmp != null) {
+                val pad = 10f
+                val boxW = cellW - pad * 2f
+                val boxH = cellH - pad * 2f
+                val scale = minOf(boxW / bmp.width, boxH / bmp.height)
+                val w = bmp.width * scale
+                val h = bmp.height * scale
+                val dx = left + (cellW - w) / 2f
+                val dy = top + (cellH - h) / 2f
+                val src = android.graphics.Rect(0, 0, bmp.width, bmp.height)
+                val dst = RectF(dx, dy, dx + w, dy + h)
+                canvas.drawBitmap(bmp, src, dst, Paint().apply { isFilterBitmap = true; isAntiAlias = true })
+                bmp.recycle()
+                return
+            }
+        }
+        if (emoji.isNotEmpty()) {
+            val cx = left + cellW / 2f
+            val cy = top + cellH / 2f + emojiPaint.textSize / 3f
+            canvas.drawText(emoji, cx, cy, emojiPaint)
+        }
+    }
+    
     private fun drawDescriptivePair(canvas: android.graphics.Canvas, schemes: List<DescriptiveScheme>) {
         val margin = 40f
         val usableWidth = PAGE_WIDTH - margin * 2
