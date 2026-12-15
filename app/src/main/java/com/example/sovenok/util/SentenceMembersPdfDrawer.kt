@@ -82,7 +82,7 @@ object SentenceMembersPdfDrawer {
         val bottomLimit = PAGE_HEIGHT - 30f
         val availH = bottomLimit - cardTop
         val taskGap = 24f
-        // динамическая высота: при 4 — компактно сверху (cap 120), при 8 — сжимается чтобы влезло
+     
         val taskH = minOf(120f, (availH - taskGap * (sentences.size - 1)) / sentences.size)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
@@ -106,9 +106,8 @@ object SentenceMembersPdfDrawer {
                 val predicateX = margin + measureTextUpTo(sentence.sentence, predicateStart, sentencePaint)
                 val predicateW = sentencePaint.measureText(sentence.predicate)
 
-                // подлежащее — одна черта
                 canvas.drawLine(subjectX, top + 40f, subjectX + subjectW, top + 40f, underlinePaint)
-                // сказуемое — две черты с заметным зазором (было 40/42 при 1.5f — сливались)
+          
                 canvas.drawLine(predicateX, top + 40f, predicateX + predicateW, top + 40f, underlinePaint)
                 canvas.drawLine(predicateX, top + 43.5f, predicateX + predicateW, top + 43.5f, underlinePaint)
 
@@ -164,7 +163,6 @@ object SentenceMembersPdfDrawer {
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
         canvas.drawText(if (isAnswer) "Ответы взрослому" else "Члены предложения", PAGE_WIDTH / 2f, 78f, titlePaint)
 
-        // подзаголовок: по умолчанию дефолт, поле "Подпись на листе" заменяет его
         val sub = if (sheetLabel.isNotEmpty()) sheetLabel else "Находим основу и связь слов · 2–4 класс"
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
         canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
