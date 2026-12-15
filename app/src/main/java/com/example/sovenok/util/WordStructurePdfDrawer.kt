@@ -324,8 +324,8 @@ object WordStructurePdfDrawer {
         canvas.drawText("1. Измени форму слова и найди окончание: гора — горы. Если оно не выражено звуками, обозначь пустым", x + 12f, y + 34f, textPaint)
         canvas.drawText("квадратом: дом — дома.", x + 12f, y + 48f, textPaint)
         canvas.drawText("2. Выдели основу — часть слова без окончания.", x + 12f, y + 62f, textPaint)
-        canvas.drawText("3. Подбери родственные слова, сравни смысл. Определи приставку и суффикс, затем корень. Сходства букв", x + 12f, y + 76f, textPaint)
-        canvas.drawText("недостаточно!", x + 12f, y + 90f, textPaint)
+        canvas.drawText("3. Подбери родственные слова, сравни смысл. Определи приставку и суффикс, затем корень. Сходства", x + 12f, y + 76f, textPaint)
+        canvas.drawText("букв недостаточно!", x + 12f, y + 90f, textPaint)
 
         val legendPaint = Paint().apply { color = morphemeColor; style = Paint.Style.STROKE; strokeWidth = 1.4f; isAntiAlias = true }
         val labelPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = textColor; typeface = sans }
