@@ -209,6 +209,12 @@ object PdfExporter {
         return saveDocument(context, document, "sentence_members_${System.currentTimeMillis()}.pdf")
     }
 
+    fun exportSynAnt(context: Context, config: SynAntConfig): String? {
+        val document = PdfDocument()
+        SynAntPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "synonyms_antonyms_${System.currentTimeMillis()}.pdf")
+    }
+        
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
             val outputStream: OutputStream? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
