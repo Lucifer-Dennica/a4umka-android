@@ -117,7 +117,7 @@ object SentenceMembersPdfDrawer {
                     canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
                 }
             } else {
-                canvas.drawLine(margin, top + taskH - 12f, margin + usableWidth, top + taskH - 12f, linePaint)
+                canvas.drawLine(margin, top + taskH * 0.65f, margin + usableWidth, top + taskH * 0.65f, linePaint)
             }
         }
     }
