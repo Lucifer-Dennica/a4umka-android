@@ -1,5 +1,7 @@
 package com.example.sovenok.util
 
+import kotlin.math.PI
+import kotlin.math.sin
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -192,18 +194,19 @@ object SentenceMembersPdfDrawer {
     }
 
     private fun drawWavy(canvas: Canvas, x: Float, y: Float, width: Float, paint: Paint) {
-        val step = 6f
-        val amp = 2.6f
+        val wavelength = 10f
+        val amp = 2.4f
         val path = Path()
-        path.moveTo(x, y)
-        var cx = x
-        var up = true
-        while (cx < x + width) {
-            val nx = minOf(cx + step, x + width)
-            path.quadTo((cx + nx) / 2f, if (up) y - amp else y + amp, nx, y)
-            cx = nx
-            up = !up
+        var px = x
+        var first = true
+        while (px < x + width) {
+            val t = (px - x) / wavelength
+            val yy = y - amp * sin(2.0 * PI * t).toFloat()
+            if (first) { path.moveTo(px, yy); first = false } else path.lineTo(px, yy)
+            px += 1f
         }
+        val tf = width / wavelength
+        path.lineTo(x + width, y - amp * sin(2.0 * PI * tf).toFloat())
         canvas.drawPath(path, paint)
     }
 
