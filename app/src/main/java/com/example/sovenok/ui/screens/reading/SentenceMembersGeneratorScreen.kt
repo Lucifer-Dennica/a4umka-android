@@ -114,7 +114,9 @@ fun SentenceMembersGeneratorScreen(onBack: () -> Unit) {
                                     DropdownMenuItem(
                                         text = { Text(type.title) },
                                         onClick = {
-                                            config = config.copy(taskType = type)
+                                            var tc = config.tasksCount
+                                            if (type == SentenceTaskType.FIND_BASE && tc > 8) tc = 8
+                                            config = config.copy(taskType = type, tasksCount = tc)
                                             expanded = false
                                         }
                                     )
@@ -129,7 +131,8 @@ fun SentenceMembersGeneratorScreen(onBack: () -> Unit) {
                         Text("Заданий на листе", fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(4, 6, 8, 10).forEach { count ->
+                            val counts = if (config.taskType == SentenceTaskType.FIND_BASE) listOf(4, 6, 8) else listOf(4, 6, 8, 10)
+                            counts.forEach { count ->
                                 FilterChip(
                                     selected = config.tasksCount == count,
                                     onClick = { config = config.copy(tasksCount = count) },
