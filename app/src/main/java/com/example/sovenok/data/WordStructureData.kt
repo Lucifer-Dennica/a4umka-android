@@ -54,7 +54,7 @@ object WordStructureData {
         WordMorpheme("водичка", "", "вод", "ичк", "а", "водичк", WordStructureDifficulty.FULL, listOf("вода", "водный", "водичка")),
         WordMorpheme("деревянный", "", "дерев", "янн", "ый", "деревянн", WordStructureDifficulty.FULL, listOf("дерево", "деревце", "деревня")),
         WordMorpheme("стеклянный", "", "стекл", "янн", "ый", "стеклянн", WordStructureDifficulty.FULL, listOf("стекло", "стёклышко", "стеклярус")),
-        WordMorpheme("лесничий", "лес", "нич", "ий", "", "лесничий", WordStructureDifficulty.FULL, listOf("лес", "лесной", "лесник")),
+        WordMorpheme("лесничий", "", "лес", "нич", "ий", "леснич", WordStructureDifficulty.FULL, listOf("лес", "лесной", "лесник")),
         WordMorpheme("подводный", "под", "вод", "н", "ый", "подводн", WordStructureDifficulty.FULL, listOf("вода", "водный", "подводник")),
         WordMorpheme("безлесный", "без", "лес", "н", "ый", "безлесн", WordStructureDifficulty.FULL, listOf("лес", "лесной", "лесник")),
         WordMorpheme("пришкольный", "при", "школь", "н", "ый", "пришкольн", WordStructureDifficulty.FULL, listOf("школа", "школьный", "школьник"))
