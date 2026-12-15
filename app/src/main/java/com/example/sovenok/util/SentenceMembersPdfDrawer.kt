@@ -112,7 +112,7 @@ object SentenceMembersPdfDrawer {
             canvas.drawText(sentence.sentence, margin, top + 36f, sentencePaint)
 
             if (base) {
-                canvas.drawText(buildScheme(sentence), margin, top + 52f, schemePaint)
+                canvas.drawText(buildScheme(sentence), margin, top + 66f, schemePaint)
             }
 
             if (isAnswer) {
@@ -145,8 +145,8 @@ object SentenceMembersPdfDrawer {
     private fun buildScheme(s: SentenceExample): String =
         s.members.joinToString(" ") { w ->
             when (w.type) {
-                MemberType.SUBJECT -> "___"
-                MemberType.PREDICATE -> "==="
+                MemberType.SUBJECT -> "______"
+                MemberType.PREDICATE -> "======"
                 else -> "."
             }
         }
