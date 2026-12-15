@@ -428,4 +428,22 @@ object FairyTalePdfDrawer {
             if (currentY > PAGE_HEIGHT - 30f) break
         }
     }
+
+        private fun drawCenteredText(canvas: Canvas, text: String, x: Float, top: Float, height: Float, paint: Paint) {
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        var cur = ""
+        for (w in words) {
+            val test = if (cur.isEmpty()) w else "$cur $w"
+            if (paint.measureText(test) <= paint.measureText(text) || cur.isEmpty()) cur = test
+            else { lines.add(cur); cur = w }
+        }
+        if (cur.isNotEmpty()) lines.add(cur)
+        val lineH = paint.textSize + 3f
+        val totalH = lines.size * lineH
+        val startY = top + (height - totalH) / 2f + paint.textSize
+        lines.forEachIndexed { i, line ->
+            canvas.drawText(line, x, startY + i * lineH, paint)
+        }
+    }
 }
