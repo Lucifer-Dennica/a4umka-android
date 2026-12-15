@@ -194,8 +194,13 @@ object SentenceMembersPdfDrawer {
     }
 
     private fun drawWavy(canvas: Canvas, x: Float, y: Float, width: Float, paint: Paint) {
-        val wavelength = 10f
-        val amp = 2.4f
+        val strokePaint = Paint(paint).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.2f
+            isAntiAlias = true
+        }
+        val wavelength = 9f
+        val amp = 2.5f
         val path = Path()
         var px = x
         var first = true
@@ -207,7 +212,7 @@ object SentenceMembersPdfDrawer {
         }
         val tf = width / wavelength
         path.lineTo(x + width, y - amp * sin(2.0 * PI * tf).toFloat())
-        canvas.drawPath(path, paint)
+        canvas.drawPath(path, strokePaint)
     }
 
     private fun measureTextUpTo(text: String, upTo: Int, paint: Paint): Float {
