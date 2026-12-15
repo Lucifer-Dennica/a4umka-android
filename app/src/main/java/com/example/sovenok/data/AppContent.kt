@@ -53,7 +53,8 @@ object AppContent {
         TaskItem("stress_syllables", "Ударение и слоги", "Дели слова на слоги, считай и ставь ударение", "✏️", isInteractive = false),
         TaskItem("unstressed_vowels", "Безударные гласные", "Вставь букву и подбери проверочное слово", "🔤", isInteractive = false),
         TaskItem("consonant_pairs", "Парные согласные", "Вставь букву и подбери проверочное слово", "🔠", isInteractive = false),
-        TaskItem("word_structure", "Состав слова", "Разбери слово по составу, найди однокоренные", "🌱", isInteractive = false)
+        TaskItem("word_structure", "Состав слова", "Разбери слово по составу, найди однокоренные", "🌱", isInteractive = false),
+        TaskItem("sentence_members", "Члены предложения", "Подлежащее, сказуемое и второстепенные члены", "✏️", isInteractive = false)
     )
 
     private val handTasks = listOf(
