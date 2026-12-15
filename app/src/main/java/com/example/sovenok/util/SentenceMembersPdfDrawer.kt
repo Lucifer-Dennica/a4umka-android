@@ -111,7 +111,7 @@ object SentenceMembersPdfDrawer {
                 if (all) {
                     drawAllMembersUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
                     val explanation = buildExplanation(sentence)
-                    drawWrappedText(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
+                    wrapExplanationText(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
                 } else {
                     drawSubjectPredicateUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
                     canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
@@ -192,7 +192,7 @@ object SentenceMembersPdfDrawer {
         return paint.measureText(text.substring(0, upTo))
     }
 
-    private fun drawWrappedText(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
+    private fun wrapExplanationText(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
         var lineX = x
         var lineY = y
         val spaceW = paint.measureText(" ")
