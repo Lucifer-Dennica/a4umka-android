@@ -297,7 +297,7 @@ object FairyTalePdfDrawer {
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val letterPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.FILL }
+        val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.FILL }
 
         val leftDotX = left + width * 0.42f
         val rightDotX = left + width * 0.58f
