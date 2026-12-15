@@ -76,46 +76,45 @@ object SentenceMembersPdfDrawer {
 
         val usableWidth = PAGE_WIDTH - margin * 2
         var cardTop = 120f
-
         drawRuleBox(canvas, margin, 108f, usableWidth)
         cardTop = 170f
 
-        val taskH = 90f
-        val taskGap = 16f
+        val bottomLimit = PAGE_HEIGHT - 30f
+        val availH = bottomLimit - cardTop
+        val taskGap = 24f
+        // динамическая высота: при 4 — компактно сверху (cap 120), при 8 — сжимается чтобы влезло
+        val taskH = minOf(120f, (availH - taskGap * (sentences.size - 1)) / sentences.size)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val sentencePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
         val answerPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f }
-        val doubleUnderlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f }
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
 
         sentences.forEachIndexed { index, sentence ->
             val top = cardTop + index * (taskH + taskGap)
+            val taskNum = index + 1
 
-            canvas.drawText("$index. Подчеркни главные члены", margin, top + 16f, numPaint)
+            canvas.drawText("$taskNum. Подчеркни главные члены", margin, top + 16f, numPaint)
             canvas.drawText(sentence.sentence, margin, top + 36f, sentencePaint)
 
             if (isAnswer) {
                 val subjectStart = sentence.sentence.indexOf(sentence.subject)
                 val predicateStart = sentence.sentence.indexOf(sentence.predicate)
-                val subjectEnd = subjectStart + sentence.subject.length
-                val predicateEnd = predicateStart + sentence.predicate.length
-
                 val subjectX = margin + measureTextUpTo(sentence.sentence, subjectStart, sentencePaint)
                 val subjectW = sentencePaint.measureText(sentence.subject)
                 val predicateX = margin + measureTextUpTo(sentence.sentence, predicateStart, sentencePaint)
                 val predicateW = sentencePaint.measureText(sentence.predicate)
 
+                // подлежащее — одна черта
                 canvas.drawLine(subjectX, top + 40f, subjectX + subjectW, top + 40f, underlinePaint)
-                canvas.drawLine(predicateX, top + 40f, predicateX + predicateW, top + 40f, doubleUnderlinePaint)
-                canvas.drawLine(predicateX, top + 42f, predicateX + predicateW, top + 42f, doubleUnderlinePaint)
+                // сказуемое — две черты с заметным зазором (было 40/42 при 1.5f — сливались)
+                canvas.drawLine(predicateX, top + 40f, predicateX + predicateW, top + 40f, underlinePaint)
+                canvas.drawLine(predicateX, top + 43.5f, predicateX + predicateW, top + 43.5f, underlinePaint)
 
                 canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
-            }
-
-            if (index < sentences.size - 1) {
-                canvas.drawLine(margin, top + taskH + taskGap/2, margin + usableWidth, top + taskH + taskGap/2, linePaint)
+            } else {
+                canvas.drawLine(margin, top + taskH - 10f, margin + usableWidth, top + taskH - 10f, linePaint)
             }
         }
     }
@@ -165,12 +164,9 @@ object SentenceMembersPdfDrawer {
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
         canvas.drawText(if (isAnswer) "Ответы взрослому" else "Члены предложения", PAGE_WIDTH / 2f, 78f, titlePaint)
 
+        // подзаголовок: по умолчанию дефолт, поле "Подпись на листе" заменяет его
+        val sub = if (sheetLabel.isNotEmpty()) sheetLabel else "Находим основу и связь слов · 2–4 класс"
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
-        canvas.drawText("Находим основу и связь слов · 2–4 класс", PAGE_WIDTH / 2f, 94f, subPaint)
-
-        if (sheetLabel.isNotEmpty()) {
-            val labelPaint2 = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
-            canvas.drawText(sheetLabel, PAGE_WIDTH / 2f, PAGE_HEIGHT - 15f, labelPaint2)
-        }
+        canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
     }
 }
