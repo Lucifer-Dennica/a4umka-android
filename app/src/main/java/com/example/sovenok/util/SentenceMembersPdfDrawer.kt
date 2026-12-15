@@ -249,7 +249,7 @@ object SentenceMembersPdfDrawer {
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
         canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
-        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, linePaint)
+        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
 
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
         canvas.drawText(if (isAnswer) "Ответы взрослому" else "Члены предложения", PAGE_WIDTH / 2f, 78f, titlePaint)
