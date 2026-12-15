@@ -74,7 +74,7 @@ object SentenceMembersPdfDrawer {
     private fun taskLabel(mode: SentenceTaskType): String = when (mode) {
         SentenceTaskType.SUBJECT_PREDICATE -> "Подчеркни главные члены"
         SentenceTaskType.ALL_MEMBERS -> "Разбери предложение"
-        SentenceTaskType.FIND_BASE -> "Найди основу"
+        SentenceTaskType.FIND_BASE -> "Найди грамматическую основу"
     }
 
     private fun drawWorksheet(canvas: Canvas, sentences: List<SentenceExample>, config: SentenceMembersConfig, isAnswer: Boolean, variantNumber: Int) {
@@ -89,12 +89,16 @@ object SentenceMembersPdfDrawer {
         val bottomLimit = PAGE_HEIGHT - 30f
         val availH = bottomLimit - cardTop
         val n = sentences.size
-        val taskGap = if (n <= 6) 24f else 12f
-        val taskH = minOf(120f, (availH - taskGap * (n - 1)) / n)
+        val base = config.taskType == SentenceTaskType.FIND_BASE
+        val taskGap = if (base) 10f else if (n <= 6) 24f else 12f
+        val cap = if (base) 130f else 120f
+        val taskH = minOf(cap, (availH - taskGap * (n - 1)) / n)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val sentencePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
+        val schemePaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sans }
         val answerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
+        val greenPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = sans }
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
         val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f; isAntiAlias = true }
 
@@ -107,14 +111,21 @@ object SentenceMembersPdfDrawer {
             canvas.drawText("$taskNum. ${taskLabel(config.taskType)}", margin, top + 16f, numPaint)
             canvas.drawText(sentence.sentence, margin, top + 36f, sentencePaint)
 
+            if (base) {
+                canvas.drawText(buildScheme(sentence), margin, top + 52f, schemePaint)
+            }
+
             if (isAnswer) {
                 if (all) {
                     drawAllMembersUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
-                    val explanation = buildExplanation(sentence)
-                    wrapExplanationText(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
+                    wrapExplanationText(canvas, margin, top + 56f, usableWidth, buildExplanation(sentence), answerPaint, 12f)
                 } else {
                     drawSubjectPredicateUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
-                    canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
+                    if (base) {
+                        canvas.drawText("Основа: ${sentence.base}", margin, top + 68f, greenPaint)
+                    } else {
+                        canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
+                    }
                 }
             } else {
                 canvas.drawLine(margin, top + 2f, margin + usableWidth, top + 2f, linePaint)
@@ -130,6 +141,15 @@ object SentenceMembersPdfDrawer {
         }
         return sb.toString()
     }
+
+    private fun buildScheme(s: SentenceExample): String =
+        s.members.joinToString(" ") { w ->
+            when (w.type) {
+                MemberType.SUBJECT -> "___"
+                MemberType.PREDICATE -> "==="
+                else -> "."
+            }
+        }
 
     private fun drawSubjectPredicateUnderlines(canvas: Canvas, s: SentenceExample, margin: Float, y: Float, sp: Paint, up: Paint) {
         val subjectStart = s.sentence.indexOf(s.subject)
