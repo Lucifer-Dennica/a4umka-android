@@ -1,0 +1,160 @@
+package com.example.sovenok.util
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import com.example.sovenok.data.*
+
+object SynAntPdfDrawer {
+    const val PAGE_WIDTH = 595f
+    const val PAGE_HEIGHT = 842f
+
+    private val cardColor = Color.WHITE
+    private val borderColor = Color.parseColor("#D4D4C8")
+    private val textColor = Color.parseColor("#333333")
+    private val numBgColor = Color.parseColor("#4A7A40")
+    private val titleColor = Color.parseColor("#4A7A40")
+    private val ruleBgColor = Color.parseColor("#E8F5E9")
+    private val ruleBorderColor = Color.parseColor("#81C784")
+    private val grayColor = Color.GRAY
+
+    private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
+    private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
+    private val cursive = Typeface.create("cursive", Typeface.BOLD)
+
+    fun generatePreview(config: SynAntConfig, context: Context): List<Bitmap> {
+        val pages = mutableListOf<Bitmap>()
+        for (i in 0 until config.variantsCount) {
+            val prepared = SynAntData.getPrepared(config.tasksCount, config.taskMode, config.exercise, config.randomSeed + i)
+            val b1 = newBitmap(); drawWorksheet(Canvas(b1), prepared, config, false, i + 1); pages.add(b1)
+            if (config.showAnswers) {
+                val b2 = newBitmap(); drawWorksheet(Canvas(b2), prepared, config, true, i + 1); pages.add(b2)
+            }
+        }
+        return pages
+    }
+
+    fun drawDocument(document: PdfDocument, config: SynAntConfig, context: Context) {
+        var pageNum = 1
+        for (i in 0 until config.variantsCount) {
+            val prepared = SynAntData.getPrepared(config.tasksCount, config.taskMode, config.exercise, config.randomSeed + i)
+            val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val p1 = document.startPage(info1); p1.canvas.drawColor(Color.WHITE)
+            drawWorksheet(p1.canvas, prepared, config, false, i + 1); document.finishPage(p1)
+            if (config.showAnswers) {
+                val info2 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                val p2 = document.startPage(info2); p2.canvas.drawColor(Color.WHITE)
+                drawWorksheet(p2.canvas, prepared, config, true, i + 1); document.finishPage(p2)
+            }
+        }
+    }
+
+    private fun newBitmap(): Bitmap {
+        val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp); c.drawColor(Color.WHITE); return bmp
+    }
+
+    private fun taskLabel(isSyn: Boolean) = if (isSyn) "Подбери синоним" else "Подбери антоним"
+
+    private fun drawWorksheet(canvas: Canvas, prepared: List<PreparedItem>, config: SynAntConfig, isAnswer: Boolean, variantNumber: Int) {
+        val margin = 40f
+        drawHeader(canvas, margin, isAnswer, variantNumber, config.sheetLabel)
+        val usableWidth = PAGE_WIDTH - margin * 2
+        drawRuleBox(canvas, margin, 108f, usableWidth)
+        val cardTop = 170f
+
+        val bottomLimit = PAGE_HEIGHT - 30f
+        val availH = bottomLimit - cardTop
+        val n = prepared.size
+        val taskGap = 24f
+        val taskH = minOf(120f, (availH - taskGap * (n - 1)) / n)
+
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
+        val ctxPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = grayColor; typeface = sans }
+        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = sans }
+        val optPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = textColor; typeface = sansBold }
+        val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
+
+        val letters = "АБВГДЕ"
+
+        prepared.forEachIndexed { index, pi ->
+            val it = pi.item
+            val top = cardTop + index * (taskH + taskGap)
+            val taskNum = index + 1
+
+            canvas.drawText("$taskNum. ${taskLabel(it.isSynonym)}", margin, top + 16f, numPaint)
+            val wordW = wordPaint.measureText(it.word)
+            canvas.drawText(it.word, margin, top + 38f, wordPaint)
+            canvas.drawText("(${it.context})", margin + wordW + 8f, top + 38f, ctxPaint)
+
+            if (isAnswer) {
+                if (config.exercise == SynAntExercise.WRITE) {
+                    canvas.drawText("${it.answer} — пример подходящего ответа", margin, top + 56f, ansPaint)
+                } else {
+                    val letter = letters.getOrElse(pi.correctIndex) { '?' }
+                    canvas.drawText("Правильный ответ: $letter) ${it.answer}", margin, top + 56f, ansPaint)
+                }
+            } else {
+                if (config.exercise == SynAntExercise.WRITE) {
+                    canvas.drawLine(margin, top + taskH - 8f, margin + usableWidth, top + taskH - 8f, linePaint)
+                } else {
+                    var cx = margin
+                    pi.options.forEachIndexed { oi, opt ->
+                        val txt = "${letters.getOrElse(oi) { '?' }}) $opt"
+                        canvas.drawText(txt, cx, top + 56f, optPaint)
+                        cx += optPaint.measureText(txt) + 18f
+                    }
+                    canvas.drawLine(margin, top + taskH - 8f, margin + usableWidth, top + taskH - 8f, linePaint)
+                }
+            }
+        }
+    }
+
+    private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float) {
+        val bg = Paint().apply { color = ruleBgColor; style = Paint.Style.FILL }
+        val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val rect = RectF(x, y, x + width, y + 50f)
+        canvas.drawRoundRect(rect, 8f, 8f, bg); canvas.drawRoundRect(rect, 8f, 8f, border)
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
+        canvas.drawText("Синоним — слово с близким значением, антоним — с противоположным. Смотри на значение слова в данном", x + 12f, y + 20f, textPaint)
+        canvas.drawText("сочетании. В самостоятельном ответе возможны другие подходящие слова.", x + 12f, y + 36f, textPaint)
+    }
+
+    private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean, variantNumber: Int, sheetLabel: String) {
+        val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val boxBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
+        val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
+
+        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxPaint)
+        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxBorder)
+        canvas.drawText("Дата:", margin + 5f, 38f, labelPaint)
+        canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
+
+        val centerBg = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val chipText = if (isAnswer) "Вариант $variantNumber · ответы" else "Вариант $variantNumber"
+        val chipPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = sansBold }
+        val chipW = chipPaint.measureText(chipText) + 24f
+        val centerRect = RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f)
+        canvas.drawRoundRect(centerRect, 5f, 5f, centerBg); canvas.drawRoundRect(centerRect, 5f, 5f, boxBorder)
+        canvas.drawText(chipText, PAGE_WIDTH / 2f, 38f, Paint(chipPaint).apply { textAlign = Paint.Align.CENTER })
+
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
+        canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
+        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
+
+        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
+        canvas.drawText(if (isAnswer) "Ответы взрослому" else "Синонимы и антонимы", PAGE_WIDTH / 2f, 78f, titlePaint)
+
+        val sub = if (sheetLabel.isNotEmpty()) sheetLabel else "Близкие и противоположные значения · 2–4 класс"
+        val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
+    }
+}
