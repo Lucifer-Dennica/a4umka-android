@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -70,52 +71,121 @@ object SentenceMembersPdfDrawer {
         return bmp
     }
 
+    private fun taskLabel(mode: SentenceTaskType): String = when (mode) {
+        SentenceTaskType.SUBJECT_PREDICATE -> "Подчеркни главные члены"
+        SentenceTaskType.ALL_MEMBERS -> "Разбери предложение"
+        SentenceTaskType.FIND_BASE -> "Найди основу"
+    }
+
     private fun drawWorksheet(canvas: Canvas, sentences: List<SentenceExample>, config: SentenceMembersConfig, isAnswer: Boolean, variantNumber: Int) {
         val margin = 40f
         drawHeader(canvas, margin, isAnswer, variantNumber, config.sheetLabel)
 
         val usableWidth = PAGE_WIDTH - margin * 2
         var cardTop = 120f
-        drawRuleBox(canvas, margin, 108f, usableWidth)
+        drawRuleBox(canvas, margin, 108f, usableWidth, config.taskType)
         cardTop = 170f
 
         val bottomLimit = PAGE_HEIGHT - 30f
         val availH = bottomLimit - cardTop
-        val taskGap = 24f
-     
-        val taskH = minOf(120f, (availH - taskGap * (sentences.size - 1)) / sentences.size)
+        val n = sentences.size
+        val taskGap = if (n <= 6) 24f else 12f
+        val cap = if (config.taskType == SentenceTaskType.ALL_MEMBERS) 120f else 120f
+        val taskH = minOf(cap, (availH - taskGap * (n - 1)) / n)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val sentencePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
-        val answerPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
-        val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f }
+        val answerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
+        val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f; isAntiAlias = true }
+
+        val all = config.taskType == SentenceTaskType.ALL_MEMBERS
 
         sentences.forEachIndexed { index, sentence ->
             val top = cardTop + index * (taskH + taskGap)
             val taskNum = index + 1
 
-            canvas.drawText("$taskNum. Подчеркни главные члены", margin, top + 16f, numPaint)
+            canvas.drawText("$taskNum. ${taskLabel(config.taskType)}", margin, top + 16f, numPaint)
             canvas.drawText(sentence.sentence, margin, top + 36f, sentencePaint)
 
             if (isAnswer) {
-                val subjectStart = sentence.sentence.indexOf(sentence.subject)
-                val predicateStart = sentence.sentence.indexOf(sentence.predicate)
-                val subjectX = margin + measureTextUpTo(sentence.sentence, subjectStart, sentencePaint)
-                val subjectW = sentencePaint.measureText(sentence.subject)
-                val predicateX = margin + measureTextUpTo(sentence.sentence, predicateStart, sentencePaint)
-                val predicateW = sentencePaint.measureText(sentence.predicate)
-
-                canvas.drawLine(subjectX, top + 40f, subjectX + subjectW, top + 40f, underlinePaint)
-          
-                canvas.drawLine(predicateX, top + 40f, predicateX + predicateW, top + 40f, underlinePaint)
-                canvas.drawLine(predicateX, top + 43.5f, predicateX + predicateW, top + 43.5f, underlinePaint)
-
-                canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
+                if (all) {
+                    drawAllMembersUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
+                    val explanation = buildExplanation(sentence)
+                    drawWrapped(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
+                } else {
+                    drawSubjectPredicateUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
+                    canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
+                }
             } else {
                 canvas.drawLine(margin, top + taskH - 10f, margin + usableWidth, top + taskH - 10f, linePaint)
             }
         }
+    }
+
+    private fun buildExplanation(s: SentenceExample): String {
+        val sb = StringBuilder("Основа: ${s.base}. ")
+        s.members.forEachIndexed { i, w ->
+            if (i > 0) sb.append("; ")
+            sb.append(w.text).append(" — ").append(w.type.label)
+        }
+        return sb.toString()
+    }
+
+    private fun drawSubjectPredicateUnderlines(canvas: Canvas, s: SentenceExample, margin: Float, y: Float, sp: Paint, up: Paint) {
+        val subjectStart = s.sentence.indexOf(s.subject)
+        val predicateStart = s.sentence.indexOf(s.predicate)
+        if (subjectStart < 0 || predicateStart < 0) return
+        val subjectX = margin + measureTextUpTo(s.sentence, subjectStart, sp)
+        val subjectW = sp.measureText(s.subject)
+        val predicateX = margin + measureTextUpTo(s.sentence, predicateStart, sp)
+        val predicateW = sp.measureText(s.predicate)
+        canvas.drawLine(subjectX, y, subjectX + subjectW, y, up)
+        canvas.drawLine(predicateX, y, predicateX + predicateW, y, up)
+        canvas.drawLine(predicateX, y + 3.5f, predicateX + predicateW, y + 3.5f, up)
+    }
+
+    private fun drawAllMembersUnderlines(canvas: Canvas, s: SentenceExample, margin: Float, y: Float, sp: Paint, up: Paint) {
+        var searchFrom = 0
+        for (w in s.members) {
+            val start = s.sentence.indexOf(w.text, searchFrom)
+            if (start < 0) continue
+            searchFrom = start + w.text.length
+            val x = margin + measureTextUpTo(s.sentence, start, sp)
+            val width = sp.measureText(w.text)
+            when (w.type) {
+                MemberType.SUBJECT -> canvas.drawLine(x, y, x + width, y, up)
+                MemberType.PREDICATE -> {
+                    canvas.drawLine(x, y, x + width, y, up)
+                    canvas.drawLine(x, y + 3.5f, x + width, y + 3.5f, up)
+                }
+                MemberType.DEFINITION -> drawWavy(canvas, x, y, width, up)
+                MemberType.OBJECT -> {
+                    val p = Paint(up).apply { pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 2.5f), 0f) }
+                    canvas.drawLine(x, y, x + width, y, p)
+                }
+                MemberType.ADVERBIAL -> {
+                    val p = Paint(up).apply { pathEffect = android.graphics.DashPathEffect(floatArrayOf(7f, 2f, 1.5f, 2f), 0f) }
+                    canvas.drawLine(x, y, x + width, y, p)
+                }
+            }
+        }
+    }
+
+    private fun drawWavy(canvas: Canvas, x: Float, y: Float, width: Float, paint: Paint) {
+        val step = 4f
+        val amp = 1.8f
+        val path = Path()
+        path.moveTo(x, y)
+        var cx = x
+        var up = true
+        while (cx < x + width) {
+            val nx = minOf(cx + step, x + width)
+            path.quadTo((cx + nx) / 2f, if (up) y - amp else y + amp, nx, y)
+            cx = nx
+            up = !up
+        }
+        canvas.drawPath(path, paint)
     }
 
     private fun measureTextUpTo(text: String, upTo: Int, paint: Paint): Float {
@@ -123,7 +193,24 @@ object SentenceMembersPdfDrawer {
         return paint.measureText(text.substring(0, upTo))
     }
 
-    private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float) {
+    private fun drawWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
+        var lineX = x
+        var lineY = y
+        val spaceW = paint.measureText(" ")
+        for (word in text.split(" ")) {
+            if (word.isEmpty()) continue
+            val w = paint.measureText(word)
+            if (lineX > x && (lineX - x) + spaceW + w > maxWidth) {
+                lineX = x; lineY += lineH
+            } else if (lineX > x) {
+                lineX += spaceW
+            }
+            canvas.drawText(word, lineX, lineY, paint)
+            lineX += w
+        }
+    }
+
+    private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float, mode: SentenceTaskType) {
         val bg = Paint().apply { color = ruleBgColor; style = Paint.Style.FILL }
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val rect = RectF(x, y, x + width, y + 50f)
@@ -131,8 +218,13 @@ object SentenceMembersPdfDrawer {
         canvas.drawRoundRect(rect, 8f, 8f, border)
 
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
-        canvas.drawText("Сначала найди, о ком или о чём говорится. Затем задай вопрос: что делает?", x + 12f, y + 20f, textPaint)
-        canvas.drawText("Подлежащее подчеркни одной чертой, сказуемое — двумя.", x + 12f, y + 36f, textPaint)
+        if (mode == SentenceTaskType.ALL_MEMBERS) {
+            canvas.drawText("Подлежащее — одна черта; сказуемое — две; определение — волнистая; дополнение — пунктир;", x + 12f, y + 20f, textPaint)
+            canvas.drawText("обстоятельство — штрихпунктир. С предлогом член предложения подчёркивают целиком.", x + 12f, y + 36f, textPaint)
+        } else {
+            canvas.drawText("Сначала найди, о ком или о чём говорится. Затем задай вопрос: что делает?", x + 12f, y + 20f, textPaint)
+            canvas.drawText("Подлежащее подчеркни одной чертой, сказуемое — двумя.", x + 12f, y + 36f, textPaint)
+        }
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean, variantNumber: Int, sheetLabel: String) {
@@ -158,7 +250,7 @@ object SentenceMembersPdfDrawer {
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
         canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
-        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
+        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, linePaint)
 
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
         canvas.drawText(if (isAnswer) "Ответы взрослому" else "Члены предложения", PAGE_WIDTH / 2f, 78f, titlePaint)
