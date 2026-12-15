@@ -90,8 +90,7 @@ object SentenceMembersPdfDrawer {
         val availH = bottomLimit - cardTop
         val n = sentences.size
         val taskGap = if (n <= 6) 24f else 12f
-        val cap = if (config.taskType == SentenceTaskType.ALL_MEMBERS) 120f else 120f
-        val taskH = minOf(cap, (availH - taskGap * (n - 1)) / n)
+        val taskH = minOf(120f, (availH - taskGap * (n - 1)) / n)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val sentencePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
@@ -112,7 +111,7 @@ object SentenceMembersPdfDrawer {
                 if (all) {
                     drawAllMembersUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
                     val explanation = buildExplanation(sentence)
-                    drawWrapped(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
+                    drawWrappedText(canvas, margin, top + 56f, usableWidth, explanation, answerPaint, 12f)
                 } else {
                     drawSubjectPredicateUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
                     canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
@@ -193,7 +192,7 @@ object SentenceMembersPdfDrawer {
         return paint.measureText(text.substring(0, upTo))
     }
 
-    private fun drawWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
+    private fun drawWrappedText(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
         var lineX = x
         var lineY = y
         val spaceW = paint.measureText(" ")
