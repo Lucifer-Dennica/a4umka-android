@@ -116,6 +116,7 @@ fun NavGraph() {
                 categoryId == "reading" && taskId == "anagrams" -> AnagramGeneratorScreen(onBack = { navController.popBackStack() }, onPlayInteractive = { currentAnagramConfig = it; navController.navigate(Routes.INTERACTIVE_ANAGRAM) })
                 categoryId == "reading" && taskId == "word_in_word" -> WordInWordGeneratorScreen(onBack = { navController.popBackStack() }, onPlayInteractive = { navController.navigate(Routes.INTERACTIVE_WORD_IN_WORD) })
                 categoryId == "reading" && taskId == "crossword" -> CrosswordGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading" && taskId == "sentence_members" -> SentenceMembersGeneratorScreen(onBack = { navController.popBackStack() })
                 
                 categoryId == "reading" && taskId == "custom_crossword" -> CustomCrosswordGeneratorScreen(
                     onBack = { navController.popBackStack() },
