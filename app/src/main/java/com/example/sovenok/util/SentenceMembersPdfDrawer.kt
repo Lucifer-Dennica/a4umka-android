@@ -80,23 +80,20 @@ object SentenceMembersPdfDrawer {
         drawRuleBox(canvas, margin, 108f, usableWidth)
         cardTop = 170f
 
-        val bottomLimit = PAGE_HEIGHT - 30f
-        val availH = bottomLimit - cardTop
-        val taskGap = 24f
-        val taskH = (availH - taskGap * (sentences.size - 1)) / sentences.size
+        val taskH = 90f
+        val taskGap = 16f
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val sentencePaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
         val answerPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
-        val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.5f }
-        val doubleUnderlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.5f }
+        val underlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f }
+        val doubleUnderlinePaint = Paint().apply { color = underlineColor; strokeWidth = 1.0f }
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
 
         sentences.forEachIndexed { index, sentence ->
             val top = cardTop + index * (taskH + taskGap)
-            val taskNum = index + 1
 
-            canvas.drawText("$taskNum. Подчеркни главные члены", margin, top + 16f, numPaint)
+            canvas.drawText("$index. Подчеркни главные члены", margin, top + 16f, numPaint)
             canvas.drawText(sentence.sentence, margin, top + 36f, sentencePaint)
 
             if (isAnswer) {
@@ -115,8 +112,10 @@ object SentenceMembersPdfDrawer {
                 canvas.drawLine(predicateX, top + 42f, predicateX + predicateW, top + 42f, doubleUnderlinePaint)
 
                 canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
-            } else {
-                canvas.drawLine(margin, top + taskH - 10f, margin + usableWidth, top + taskH - 10f, linePaint)
+            }
+
+            if (index < sentences.size - 1) {
+                canvas.drawLine(margin, top + taskH + taskGap/2, margin + usableWidth, top + taskH + taskGap/2, linePaint)
             }
         }
     }
