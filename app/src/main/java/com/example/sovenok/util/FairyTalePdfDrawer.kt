@@ -208,6 +208,54 @@ object FairyTalePdfDrawer {
         canvas.drawText(text, x, cy + 4f, numPaint)
     }
 
+    private fun drawCenteredWrapped(
+        canvas: Canvas,
+        text: String,
+        paint: Paint,
+        centerX: Float,
+        cy: Float,
+        maxWidth: Float,
+        step: Float
+    ) {
+        val baseAlign = paint.textAlign
+        if (baseAlign != Paint.Align.CENTER) paint.textAlign = Paint.Align.CENTER
+        val baselineOffset = 5f
+
+        if (paint.measureText(text) <= maxWidth) {
+            canvas.drawText(text, centerX, cy + baselineOffset, paint)
+        } else {
+            val lineH2 = 16f
+            if (step >= lineH2 + 12f) {
+                val words = text.split(" ")
+                val first = StringBuilder()
+                var splitIdx = 1
+                for (i in words.indices) {
+                    val test = if (first.isEmpty()) words[i] else "$first ${words[i]}"
+                    if (paint.measureText(test) <= maxWidth && i < words.lastIndex) {
+                        first.clear(); first.append(test)
+                        splitIdx = i + 1
+                    } else {
+                        break
+                    }
+                }
+                val line1 = words.subList(0, splitIdx).joinToString(" ")
+                val line2 = words.subList(splitIdx, words.size).joinToString(" ")
+                canvas.drawText(line1, centerX, cy - lineH2 / 2f + baselineOffset, paint)
+                canvas.drawText(line2, centerX, cy + lineH2 / 2f + baselineOffset, paint)
+            } else {
+                val origSize = paint.textSize
+                var s = origSize
+                while (s > 9f && paint.measureText(text) > maxWidth) {
+                    s -= 0.5f
+                    paint.textSize = s
+                }
+                canvas.drawText(text, centerX, cy + baselineOffset, paint)
+                paint.textSize = origSize
+            }
+        }
+        if (baseAlign != Paint.Align.CENTER) paint.textAlign = baseAlign
+    }
+
     private fun drawFixRows(canvas: Canvas, names: List<FixNameTask>, left: Float, width: Float, startY: Float, step: Float) {
         val circleBorder = Paint().apply { color = BORDER_COLOR; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
@@ -249,19 +297,24 @@ object FairyTalePdfDrawer {
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val letterPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.parseColor("#212121"); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.Style.FILL }
+        val dotPaint = Paint().apply { color = BORDER_COLOR; style = Paint.FILL }
 
         val leftDotX = left + width * 0.42f
         val rightDotX = left + width * 0.58f
         val letterX = left + width - 26f
         val letters = "АБВГДЕЖЗИКЛМ"
 
+        val leftCenter = (left + 50f + leftDotX) / 2f
+        val leftMax = (leftDotX - 8f) - (left + 46f)
+        val rightCenter = (rightDotX + letterX - 16f) / 2f
+        val rightMax = (letterX - 16f) - (rightDotX + 8f)
+
         for (i in task.starts.indices) {
             val cy = startY + i * step + step / 2f
             rowCircle(canvas, left + 30f, cy, "${i + 1}", circleBorder, numPaint)
-            canvas.drawText(task.starts[i], (left + 50f + leftDotX) / 2f, cy + 5f, textPaint)
+            drawCenteredWrapped(canvas, task.starts[i], textPaint, leftCenter, cy, leftMax, step)
             canvas.drawCircle(leftDotX, cy, 4f, dotPaint)
-            canvas.drawText(task.ends[i], (rightDotX + letterX - 16f) / 2f, cy + 5f, textPaint)
+            drawCenteredWrapped(canvas, task.ends[i], textPaint, rightCenter, cy, rightMax, step)
             canvas.drawCircle(rightDotX, cy, 4f, dotPaint)
             canvas.drawCircle(letterX, cy, 11f, circleBorder)
             canvas.drawText(letters[i % letters.length].toString(), letterX, cy + 4f, letterPaint)
