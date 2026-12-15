@@ -85,7 +85,7 @@ object WordStructurePdfDrawer {
         val bottomLimit = PAGE_HEIGHT - 28f
         val rows = (tasks.size + cols - 1) / cols
         val availH = bottomLimit - cardTop
-        val cardH = ((availH - rowGap * (rows - 1)) / rows).coerceAtLeast(64f).coerceAtMost(75f)
+        val cardH = ((availH - rowGap * (rows - 1)) / rows).coerceAtLeast(64f).coerceAtMost(100f)
 
         val numBgPaint = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numCircleText = Paint().apply { isAntiAlias = true; textSize = 9f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
