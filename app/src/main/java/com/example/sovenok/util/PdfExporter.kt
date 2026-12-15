@@ -203,6 +203,12 @@ object PdfExporter {
         return saveDocument(context, document, "word_structure_${System.currentTimeMillis()}.pdf")
     }
 
+    fun exportSentenceMembers(context: Context, config: SentenceMembersConfig): String? {
+        val document = PdfDocument()
+        SentenceMembersPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "sentence_members_${System.currentTimeMillis()}.pdf")
+    }
+
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
             val outputStream: OutputStream? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
