@@ -1,11 +1,13 @@
 package com.example.sovenok.ui.screens.reading
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
@@ -194,10 +196,9 @@ private fun DropdownField(label: String, value: String, content: @Composable (Bo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DropdownContent(expanded: Boolean, items: @Composable () -> Unit) {
     if (expanded) {
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { }) { items() }
+        DropdownMenu(expanded = expanded, onDismissRequest = { }) { items() }
     }
 }
