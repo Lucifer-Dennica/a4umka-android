@@ -192,8 +192,8 @@ object SentenceMembersPdfDrawer {
     }
 
     private fun drawWavy(canvas: Canvas, x: Float, y: Float, width: Float, paint: Paint) {
-        val step = 4f
-        val amp = 1.8f
+        val step = 6f
+        val amp = 2.6f
         val path = Path()
         path.moveTo(x, y)
         var cx = x
