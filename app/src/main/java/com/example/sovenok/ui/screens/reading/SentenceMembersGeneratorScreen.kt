@@ -125,68 +125,29 @@ fun SentenceMembersGeneratorScreen(onBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("Набор листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Заданий на листе", fontSize = 12.sp)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                var expanded2 by remember { mutableStateOf(false) }
-                                ExposedDropdownMenuBox(
-                                    expanded = expanded2,
-                                    onExpandedChange = { expanded2 = !expanded2 }
-                                ) {
-                                    TextField(
-                                        value = if (config.tasksCount == 4) "4 — больше места для работы" else "6 — компактный лист",
-                                        onValueChange = {},
-                                        readOnly = true,
-                                        modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded2) }
-                                    )
-                                    ExposedDropdownMenu(
-                                        expanded = expanded2,
-                                        onDismissRequest = { expanded2 = false }
-                                    ) {
-                                        listOf(4, 6).forEach { count ->
-                                            DropdownMenuItem(
-                                                text = { Text(if (count == 4) "4 — больше места для работы" else "6 — компактный лист") },
-                                                onClick = {
-                                                    config = config.copy(tasksCount = count)
-                                                    expanded2 = false
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
+                        
+                        Text("Заданий на листе", fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(4, 6, 8).forEach { count ->
+                                FilterChip(
+                                    selected = config.tasksCount == count,
+                                    onClick = { config = config.copy(tasksCount = count) },
+                                    label = { Text("$count") }
+                                )
                             }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Разных вариантов", fontSize = 12.sp)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                var expanded3 by remember { mutableStateOf(false) }
-                                ExposedDropdownMenuBox(
-                                    expanded = expanded3,
-                                    onExpandedChange = { expanded3 = !expanded3 }
-                                ) {
-                                    TextField(
-                                        value = "${config.variantsCount}",
-                                        onValueChange = {},
-                                        readOnly = true,
-                                        modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded3) }
-                                    )
-                                    ExposedDropdownMenu(
-                                        expanded = expanded3,
-                                        onDismissRequest = { expanded3 = false }
-                                    ) {
-                                        (1..6).forEach { count ->
-                                            DropdownMenuItem(
-                                                text = { Text("$count") },
-                                                onClick = {
-                                                    config = config.copy(variantsCount = count)
-                                                    expanded3 = false
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("Вариантов", fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..6).forEach { count ->
+                                FilterChip(
+                                    selected = config.variantsCount == count,
+                                    onClick = { config = config.copy(variantsCount = count) },
+                                    label = { Text("$count") }
+                                )
                             }
                         }
 
