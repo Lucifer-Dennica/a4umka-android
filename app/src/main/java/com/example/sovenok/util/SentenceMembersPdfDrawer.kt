@@ -122,7 +122,7 @@ object SentenceMembersPdfDrawer {
                 } else {
                     drawSubjectPredicateUnderlines(canvas, sentence, margin, top + 40f, sentencePaint, underlinePaint)
                     if (base) {
-                        canvas.drawText("Основа: ${sentence.base}", margin, top + 68f, greenPaint)
+                        canvas.drawText("Основа: ${sentence.base}", margin, top + 86f, greenPaint)
                     } else {
                         canvas.drawText("Основа: ${sentence.base}", margin, top + 58f, answerPaint)
                     }
