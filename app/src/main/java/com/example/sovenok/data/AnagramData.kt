@@ -136,7 +136,6 @@ object AnagramData {
         AnagramWord("АВТОБУС", "🚌", listOf("АВ", "ТО", "БУС"), "АВТОБУС".map { it.toString() }),
         AnagramWord("ТАКСИ", "🚕", listOf("ТАК", "СИ"), "ТАКСИ".map { it.toString() }),
         AnagramWord("РАКЕТА", "🚀", listOf("РА", "КЕ", "ТА"), "РАКЕТА".map { it.toString() }),
-        AnagramWord("ВЕЛОСИПЕД", "🚲", listOf("ВЕ", "ЛО", "СИ", "ПЕД"), "ВЕЛОСИПЕД".map { it.toString() }),
         AnagramWord("САМОКАТ", "🛴", listOf("СА", "МО", "КАТ"), "САМОКАТ".map { it.toString() }),
         AnagramWord("МОПЕД", "🛵", listOf("МО", "ПЕД"), "МОПЕД".map { it.toString() }),
         AnagramWord("ПИКАП", "🛻", listOf("ПИ", "КАП"), "ПИКАП".map { it.toString() }),
