@@ -42,7 +42,22 @@ object WordStructureData {
         WordMorpheme("огородник", "о", "город", "ник", "", "огородник", WordStructureDifficulty.FULL, listOf("город", "огород", "горожанин")),
         WordMorpheme("водичка", "", "вод", "ичк", "а", "водичк", WordStructureDifficulty.FULL, listOf("вода", "водный", "водичка")),
         WordMorpheme("деревянный", "", "дерев", "янн", "ый", "деревянн", WordStructureDifficulty.FULL, listOf("дерево", "деревце", "деревня")),
-        WordMorpheme("стеклянный", "", "стекл", "янн", "ый", "стеклянн", WordStructureDifficulty.FULL, listOf("стекло", "стёклышко", "стеклярус"))
+        WordMorpheme("стеклянный", "", "стекл", "янн", "ый", "стеклянн", WordStructureDifficulty.FULL, listOf("стекло", "стёклышко", "стеклярус")),
+        WordMorpheme("подводник", "под", "вод", "ник", "", "подводник", WordStructureDifficulty.FULL, listOf("вода", "водный", "подводный")),
+        WordMorpheme("пригородный", "при", "город", "н", "ый", "пригородн", WordStructureDifficulty.FULL, listOf("город", "городок", "пригород")),
+        WordMorpheme("бездомный", "без", "дом", "н", "ый", "бездомн", WordStructureDifficulty.FULL, listOf("дом", "дома", "домик")),
+        WordMorpheme("травушка", "", "трав", "ушк", "а", "травушк", WordStructureDifficulty.FULL, listOf("трава", "травка", "травинка")),
+        WordMorpheme("подснежник", "под", "снеж", "ник", "", "подснежник", WordStructureDifficulty.FULL, listOf("снег", "снежный", "снежок")),
+        WordMorpheme("первоцвет", "перв", "цвет", "", "", "первоцвет", WordStructureDifficulty.FULL, listOf("цвет", "цветок", "цветной")),
+        WordMorpheme("садовник", "", "сад", "ов", "ник", "садовник", WordStructureDifficulty.FULL, listOf("сад", "садик", "садовый")),
+        WordMorpheme("огородник", "о", "город", "ник", "", "огородник", WordStructureDifficulty.FULL, listOf("город", "огород", "горожанин")),
+        WordMorpheme("водичка", "", "вод", "ичк", "а", "водичк", WordStructureDifficulty.FULL, listOf("вода", "водный", "водичка")),
+        WordMorpheme("деревянный", "", "дерев", "янн", "ый", "деревянн", WordStructureDifficulty.FULL, listOf("дерево", "деревце", "деревня")),
+        WordMorpheme("стеклянный", "", "стекл", "янн", "ый", "стеклянн", WordStructureDifficulty.FULL, listOf("стекло", "стёклышко", "стеклярус")),
+        WordMorpheme("лесничий", "лес", "нич", "ий", "", "лесничий", WordStructureDifficulty.FULL, listOf("лес", "лесной", "лесник")),
+        WordMorpheme("подводный", "под", "вод", "н", "ый", "подводн", WordStructureDifficulty.FULL, listOf("вода", "водный", "подводник")),
+        WordMorpheme("безлесный", "без", "лес", "н", "ый", "безлесн", WordStructureDifficulty.FULL, listOf("лес", "лесной", "лесник")),
+        WordMorpheme("пришкольный", "при", "школь", "н", "ый", "пришкольн", WordStructureDifficulty.FULL, listOf("школа", "школьный", "школьник"))
     )
 
     private val relatedSets = listOf(
