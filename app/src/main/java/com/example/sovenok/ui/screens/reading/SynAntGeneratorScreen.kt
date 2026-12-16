@@ -93,7 +93,7 @@ fun SynAntGeneratorScreen(onBack: () -> Unit) {
                         Text("Заданий на листе", fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(4, 6).forEach { count ->
+                            listOf(4, 6, 8, 10).forEach { count ->
                                 FilterChip(selected = config.tasksCount == count, onClick = { config = config.copy(tasksCount = count) }, label = { Text("$count") })
                             }
                         }
