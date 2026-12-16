@@ -66,12 +66,12 @@ object SynAntPdfDrawer {
         drawHeader(canvas, margin, isAnswer, variantNumber, config.sheetLabel)
         val usableWidth = PAGE_WIDTH - margin * 2
         drawRuleBox(canvas, margin, 108f, usableWidth)
-        val cardTop = 170f
+        val cardTop = 184f
 
         val bottomLimit = PAGE_HEIGHT - 30f
         val availH = bottomLimit - cardTop
         val n = prepared.size
-        val taskGap = 24f
+        val taskGap = if (n <= 6) 24f else 8f
         val taskH = minOf(120f, (availH - taskGap * (n - 1)) / n)
 
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
@@ -82,6 +82,7 @@ object SynAntPdfDrawer {
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
 
         val letters = "АБВГДЕ"
+        val write = config.exercise == SynAntExercise.WRITE
 
         prepared.forEachIndexed { index, pi ->
             val it = pi.item
@@ -90,27 +91,26 @@ object SynAntPdfDrawer {
 
             canvas.drawText("$taskNum. ${taskLabel(it.isSynonym)}", margin, top + 16f, numPaint)
             val wordW = wordPaint.measureText(it.word)
-            canvas.drawText(it.word, margin, top + 38f, wordPaint)
-            canvas.drawText("(${it.context})", margin + wordW + 8f, top + 38f, ctxPaint)
+            canvas.drawText(it.word, margin, top + 36f, wordPaint)
+            canvas.drawText("(${it.context})", margin + wordW + 8f, top + 36f, ctxPaint)
 
             if (isAnswer) {
-                if (config.exercise == SynAntExercise.WRITE) {
-                    canvas.drawText("${it.answer} — пример подходящего ответа", margin, top + 56f, ansPaint)
+                if (write) {
+                    canvas.drawText("${it.answer} — пример подходящего ответа", margin, top + 54f, ansPaint)
                 } else {
                     val letter = letters.getOrElse(pi.correctIndex) { '?' }
-                    canvas.drawText("Правильный ответ: $letter) ${it.answer}", margin, top + 56f, ansPaint)
+                    canvas.drawText("Правильный ответ: $letter) ${it.answer}", margin, top + 54f, ansPaint)
                 }
             } else {
-                if (config.exercise == SynAntExercise.WRITE) {
-                    canvas.drawLine(margin, top + taskH - 8f, margin + usableWidth, top + taskH - 8f, linePaint)
+                if (write) {
+                    canvas.drawLine(margin, top + taskH - 6f, margin + usableWidth, top + taskH - 6f, linePaint)
                 } else {
                     var cx = margin
                     pi.options.forEachIndexed { oi, opt ->
                         val txt = "${letters.getOrElse(oi) { '?' }}) $opt"
-                        canvas.drawText(txt, cx, top + 56f, optPaint)
+                        canvas.drawText(txt, cx, top + 54f, optPaint)
                         cx += optPaint.measureText(txt) + 18f
                     }
-                    canvas.drawLine(margin, top + taskH - 8f, margin + usableWidth, top + taskH - 8f, linePaint)
                 }
             }
         }
@@ -119,11 +119,12 @@ object SynAntPdfDrawer {
     private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float) {
         val bg = Paint().apply { color = ruleBgColor; style = Paint.Style.FILL }
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rect = RectF(x, y, x + width, y + 50f)
+        val rect = RectF(x, y, x + width, y + 64f)
         canvas.drawRoundRect(rect, 8f, 8f, bg); canvas.drawRoundRect(rect, 8f, 8f, border)
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
-        canvas.drawText("Синоним — слово с близким значением, антоним — с противоположным. Смотри на значение слова в данном", x + 12f, y + 20f, textPaint)
-        canvas.drawText("сочетании. В самостоятельном ответе возможны другие подходящие слова.", x + 12f, y + 36f, textPaint)
+        canvas.drawText("Синоним — слово с близким значением, антоним — с противоположным.", x + 12f, y + 20f, textPaint)
+        canvas.drawText("Смотри на значение слова в данном сочетании. В самостоятельном ответе", x + 12f, y + 36f, textPaint)
+        canvas.drawText("возможны другие подходящие слова.", x + 12f, y + 52f, textPaint)
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean, variantNumber: Int, sheetLabel: String) {
