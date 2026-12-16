@@ -214,6 +214,12 @@ object PdfExporter {
         SynAntPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "synonyms_antonyms_${System.currentTimeMillis()}.pdf")
     }
+
+    fun exportWordTransfer(context: Context, config: WordTransferConfig): String? {
+        val document = PdfDocument()
+        WordTransferPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "word_transfer_${System.currentTimeMillis()}.pdf")
+    }
         
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
