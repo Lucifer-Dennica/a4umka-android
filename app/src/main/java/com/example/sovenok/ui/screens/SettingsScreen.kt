@@ -71,7 +71,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
             Text("О приложении", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
-            Text("А4Умка — генератор развивающих заданий для школьников.", style = MaterialTheme.typography.bodyMedium)
+            Text("Совёнок — генератор развивающих заданий для школьников.", style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(4.dp))
             Text("Версия 1.0", style = MaterialTheme.typography.bodySmall)
         }
