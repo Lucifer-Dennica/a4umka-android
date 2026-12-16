@@ -176,27 +176,66 @@ fun SynAntGeneratorScreen(onBack: () -> Unit) {
                         "Кнопка ↻ выдаёт новый набор.",
                         style = MaterialTheme.typography.bodyLarge
                     )
+
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Что можно выбрать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Два отношения между словами", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "• Задания: синонимы и антонимы, только синонимы или только антонимы.\n" +
-                        "• Вид упражнения: записать ответ или выбрать из вариантов.\n" +
-                        "• 4 или 6 заданий на листе и от 1 до 6 вариантов.\n" +
-                        "• Отдельные листы с ответами для взрослого.\n" +
-                        "В каждом задании дано слово и сочетание с ним — ориентируйтесь на значение в этом сочетании.",
+                        "Синонимы близки по значению, антонимы противоположны. Можно тренировать каждую тему отдельно или смешать их на одном листе. " +
+                        "В смешанном режиме задания двух типов распределены поровну — это проверяет, читает ли ребёнок инструкцию и отличает ли просьбу " +
+                        "найти близкое значение от просьбы назвать противоположность. Рядом со словом всегда есть короткий контекст, который помогает понять нужное значение.",
                         style = MaterialTheme.typography.bodyLarge
                     )
+
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Как работать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Зачем нужен контекст", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "Синоним — слово с близким значением (красивый — прекрасный), антоним — с противоположным (тяжёлый — лёгкий). " +
-                        "Прочитайте сочетание вслух и подумайте, какое слово подходит по смыслу именно здесь. " +
-                        "Во «выбери ответ» обведите нужную букву; в «запиши ответ» впишите слово. " +
-                        "На листе ответов приведён один вариант — другие подходящие слова тоже верны.",
+                        "У слова «старый» нет одного антонима на все случаи: старый велосипед противопоставляется новому, молодой человек — старому. " +
+                        "Поэтому на листе указаны сочетания, например «высокий забор» или «трудный вопрос». Предложите сначала объяснить смысл сочетания " +
+                        "своими словами, затем прочитать варианты или придумать подходящее слово. Такой порядок помогает обсуждать значение, а не угадывать пару.",
                         style = MaterialTheme.typography.bodyLarge
                     )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Выбор ответа и самостоятельная запись", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        "Для первого занятия выберите режим с вариантами: ребёнок обводит один ответ из трёх. Неверные варианты подобраны так, чтобы не подсказывать " +
+                        "по части речи. Когда объяснение стало понятным, переключитесь на самостоятельную запись. В этом режиме в ответе приведён пример, " +
+                        "а не единственно верное слово: к «смелый» подходят и «храбрый», и «отважный». Оценивайте соответствие смыслу и форме.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Как провести короткое занятие", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        "Сначала устно разберите одну пару, затем дайте четыре задания. После работы попросите ребёнка объяснить одно решение: почему слово близко " +
+                        "или противоположно исходному? Если ответ подходит по смыслу, но записан с ошибкой, обсуждайте значение и орфографию отдельно. " +
+                        "Между занятиями играйте устно: взрослый называет признак, ребёнок подбирает противоположный и объясняет смысл.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Настройки листа", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        "Выберите режим и настройки, затем нажмите ↻ для нового набора. Доступны 4, 6, 8 или 10 заданий на листе и от 1 до 6 вариантов — " +
+                        "для каждого подбирается новый набор. Поле подписи добавляет короткое название занятия. После каждого рабочего листа можно включить " +
+                        "отдельный лист с ответами взрослому.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Как распечатать или сохранить PDF", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        "Нажмите кнопку сохранения в верхнем меню. Выберите бумагу A4 и масштаб 100%. Перед массовой печатью проверьте один лист: " +
+                        "читается ли текст, удобно ли писать и совпадает ли размер шаблонов.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
