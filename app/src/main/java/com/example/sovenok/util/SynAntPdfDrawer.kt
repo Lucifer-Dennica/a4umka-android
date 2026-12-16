@@ -102,9 +102,8 @@ object SynAntPdfDrawer {
                     canvas.drawText("Правильный ответ: $letter) ${it.answer}", margin, top + 54f, ansPaint)
                 }
             } else {
-                if (write) {
-                    canvas.drawLine(margin, top + taskH - 6f, margin + usableWidth, top + taskH - 6f, linePaint)
-                } else {
+                canvas.drawLine(margin, top + 2f, margin + usableWidth, top + 2f, linePaint)
+                if (!write) {
                     var cx = margin
                     pi.options.forEachIndexed { oi, opt ->
                         val txt = "${letters.getOrElse(oi) { '?' }}) $opt"
