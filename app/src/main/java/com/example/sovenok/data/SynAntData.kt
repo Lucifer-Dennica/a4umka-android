@@ -42,7 +42,24 @@ object SynAntData {
         SynAntItem("сильный", "сильный ветер", true, "могучий"),
         SynAntItem("слабый", "слабый сигнал", false, "сильный"),
         SynAntItem("острый", "острый нож", false, "тупой"),
-        SynAntItem("тупой", "тупой карандаш", false, "острый")
+        SynAntItem("тупой", "тупой карандаш", false, "острый"),
+        SynAntItem("спешить", "спешить на урок", true, "торопиться"),
+        SynAntItem("находить", "находить ключи", false, "терять"),
+        SynAntItem("день", "светлый день", false, "ночь"),
+        SynAntItem("начало", "начало рассказа", false, "конец"),
+        SynAntItem("плакать", "горько плакать", true, "рыдать"),
+        SynAntItem("горячий", "горячий чай", false, "холодный"),
+        SynAntItem("знойный", "знойный день", true, "жаркий"),
+        SynAntItem("поднимать", "поднимать флажок", false, "опускать"),
+        SynAntItem("мягкий", "мягкий пластилин", false, "твёрдый"),
+        SynAntItem("высокий", "высокий забор", false, "низкий"),
+        SynAntItem("утро", "раннее утро", false, "вечер"),
+        SynAntItem("широкий", "широкий проход", false, "узкий"),
+        SynAntItem("огромный", "огромный дом", true, "громадный"),
+        SynAntItem("аккуратный", "аккуратный ученик", true, "опрятный"),
+        SynAntItem("быстрый бег", "быстрый бег", true, "стремительный"),
+        SynAntItem("смелый поступок", "смелый поступок", true, "храбрый"),
+        SynAntItem("добрый герой", "добрый герой", false, "злой")
     )
 
     private fun filtered(mode: SynAntTaskMode): List<SynAntItem> = when (mode) {
