@@ -66,7 +66,7 @@ object SynAntPdfDrawer {
         drawHeader(canvas, margin, isAnswer, variantNumber, config.sheetLabel)
         val usableWidth = PAGE_WIDTH - margin * 2
         drawRuleBox(canvas, margin, 108f, usableWidth)
-        val cardTop = 184f
+        val cardTop = 166f
 
         val bottomLimit = PAGE_HEIGHT - 30f
         val availH = bottomLimit - cardTop
@@ -118,12 +118,11 @@ object SynAntPdfDrawer {
     private fun drawRuleBox(canvas: Canvas, x: Float, y: Float, width: Float) {
         val bg = Paint().apply { color = ruleBgColor; style = Paint.Style.FILL }
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rect = RectF(x, y, x + width, y + 64f)
+        val rect = RectF(x, y, x + width, y + 46f)
         canvas.drawRoundRect(rect, 8f, 8f, bg); canvas.drawRoundRect(rect, 8f, 8f, border)
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
-        canvas.drawText("Синоним — слово с близким значением, антоним — с противоположным.", x + 12f, y + 20f, textPaint)
-        canvas.drawText("Смотри на значение слова в данном сочетании. В самостоятельном ответе", x + 12f, y + 36f, textPaint)
-        canvas.drawText("возможны другие подходящие слова.", x + 12f, y + 52f, textPaint)
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = textColor; typeface = sans }
+        canvas.drawText("Синоним — слово с близким значением, антоним — с противоположным. Смотри на значение слова в данном", x + 12f, y + 20f, textPaint)
+        canvas.drawText("сочетании. В самостоятельном ответе возможны другие подходящие слова.", x + 12f, y + 36f, textPaint)
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean, variantNumber: Int, sheetLabel: String) {
