@@ -57,9 +57,9 @@ object SynAntData {
         SynAntItem("широкий", "широкий проход", false, "узкий"),
         SynAntItem("огромный", "огромный дом", true, "громадный"),
         SynAntItem("аккуратный", "аккуратный ученик", true, "опрятный"),
-        SynAntItem("быстрый бег", "быстрый бег", true, "стремительный"),
-        SynAntItem("смелый поступок", "смелый поступок", true, "храбрый"),
-        SynAntItem("добрый герой", "добрый герой", false, "злой")
+        SynAntItem("быстрый", "быстрый бег", true, "стремительный"),
+        SynAntItem("смелый", "смелый поступок", true, "храбрый"),
+        SynAntItem("добрый", "добрый герой", false, "злой")
     )
 
     private fun filtered(mode: SynAntTaskMode): List<SynAntItem> = when (mode) {
