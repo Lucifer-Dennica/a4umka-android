@@ -71,18 +71,44 @@ fun SynAntGeneratorScreen(onBack: () -> Unit) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("Что тренируем", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        DropdownField("Задания", config.taskMode.title) { open ->
-                            DropdownContent(open) {
+                        var taskModeExpanded by remember { mutableStateOf(false) }
+                        Text("Задания", fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        ExposedDropdownMenuBox(expanded = taskModeExpanded, onExpandedChange = { taskModeExpanded = !taskModeExpanded }) {
+                            OutlinedTextField(
+                                value = config.taskMode.title,
+                                onValueChange = {},
+                                readOnly = true,
+                                modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = taskModeExpanded) }
+                            )
+                            ExposedDropdownMenu(expanded = taskModeExpanded, onDismissRequest = { taskModeExpanded = false }) {
                                 SynAntTaskMode.values().forEach { m ->
-                                    DropdownMenuItem(text = { Text(m.title) }, onClick = { config = config.copy(taskMode = m) })
+                                    DropdownMenuItem(
+                                        text = { Text(m.title) },
+                                        onClick = { config = config.copy(taskMode = m); taskModeExpanded = false }
+                                    )
                                 }
                             }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
-                        DropdownField("Вид упражнения", config.exercise.title) { open ->
-                            DropdownContent(open) {
+                        var exerciseExpanded by remember { mutableStateOf(false) }
+                        Text("Вид упражнения", fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        ExposedDropdownMenuBox(expanded = exerciseExpanded, onExpandedChange = { exerciseExpanded = !exerciseExpanded }) {
+                            OutlinedTextField(
+                                value = config.exercise.title,
+                                onValueChange = {},
+                                readOnly = true,
+                                modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = exerciseExpanded) }
+                            )
+                            ExposedDropdownMenu(expanded = exerciseExpanded, onDismissRequest = { exerciseExpanded = false }) {
                                 SynAntExercise.values().forEach { e ->
-                                    DropdownMenuItem(text = { Text(e.title) }, onClick = { config = config.copy(exercise = e) })
+                                    DropdownMenuItem(
+                                        text = { Text(e.title) },
+                                        onClick = { config = config.copy(exercise = e); exerciseExpanded = false }
+                                    )
                                 }
                             }
                         }
@@ -175,30 +201,5 @@ fun SynAntGeneratorScreen(onBack: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DropdownField(label: String, value: String, content: @Composable (Boolean) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Column {
-        Text(label, fontSize = 12.sp)
-        Spacer(modifier = Modifier.height(4.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
-        )
-        content(expanded)
-    }
-}
-
-@Composable
-private fun DropdownContent(expanded: Boolean, items: @Composable () -> Unit) {
-    if (expanded) {
-        DropdownMenu(expanded = expanded, onDismissRequest = { }) { items() }
     }
 }
