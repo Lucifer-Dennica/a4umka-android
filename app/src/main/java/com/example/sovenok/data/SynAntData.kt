@@ -70,10 +70,15 @@ object SynAntData {
         SynAntItem("отважный", "отважный спасатель", true, "смелый"),
         SynAntItem("длинный", "длинный шарф", false, "короткий"),
         SynAntItem("тихий", "тихий голос", true, "негромкий"),
-        SynAntItem("быстрый бег", "быстрый бег", true, "стремительный")
+        SynAntItem("быстрый бег", "быстрый бег", true, "стремительный"),
+        SynAntItem("шагать", "шагать по дороге", true, "идти"),
+        SynAntItem("глядеть", "глядеть на небо", true, "смотреть"),
+        SynAntItem("смеяться", "весело смеяться", true, "хохотать"),
+        SynAntItem("чистый", "чистый костюм", true, "опрятный"),
+        SynAntItem("грустный", "грустный взгляд", true, "печальный"),
+        SynAntItem("быстрый", "быстрый шаг", false, "медленный")
     )
 
-    // шум того же класса речи, но не синоним и не антоним наших слов
     private val noiseMasc = listOf(
         "колючий", "пушистый", "гладкий", "липкий", "скользкий", "хрупкий", "крепкий",
         "прочный", "нежный", "резкий", "плотный", "рыхлый", "жидкий", "густой", "редкий",
@@ -131,10 +136,10 @@ object SynAntData {
         SynAntTaskMode.ONLY_ANT -> items.filter { !it.isSynonym }
     }
 
-    fun countAvailable(mode: SynAntTaskMode): Int = filtered(mode).distinctBy { it.word }.size
+    fun countAvailable(mode: SynAntTaskMode): Int = filtered(mode).distinctBy { it.word to it.isSynonym }.size
 
     fun getPrepared(count: Int, mode: SynAntTaskMode, exercise: SynAntExercise, seed: Long): List<PreparedItem> {
-        val pool = filtered(mode).distinctBy { it.word }
+        val pool = filtered(mode).distinctBy { it.word to it.isSynonym }
         val random = Random(seed)
         val chosen = pool.shuffled(random).take(minOf(count, pool.size))
         if (exercise == SynAntExercise.WRITE) {
