@@ -100,9 +100,13 @@ object WordTransferData {
         WordTransferItem("юла", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
         WordTransferItem("яма", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
         WordTransferItem("шея", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
+        WordTransferItem("сом", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
+        WordTransferItem("сон", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE), 
+        WordTransferItem("душ", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),        
         WordTransferItem("аист", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
         WordTransferItem("июнь", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
-        WordTransferItem("ёж", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE)
+        WordTransferItem("ёж", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE),
+        WordTransferItem("осень", emptyList(), emptyList(), WordTransferCategory.NON_TRANSFERABLE)
     )
 
     private fun poolFor(mode: WordTransferTaskMode): List<WordTransferItem> = when (mode) {
@@ -127,6 +131,10 @@ object WordTransferData {
                 val can = it.validTransfers.isNotEmpty()
                 val opts = listOf("можно", "нельзя")
                 PreparedTransfer(it, opts, if (can) 0 else 1)
+            } else if (it.validTransfers.isEmpty()) {
+                val wrongs = it.wrongTransfers.shuffled(Random(seed + idx)).take(2)
+                val opts = (wrongs + "Переносить нельзя").shuffled(Random(seed + idx + 7))
+                PreparedTransfer(it, opts, opts.indexOf("Переносить нельзя"))
             } else {
                 val correct = it.validTransfers.firstOrNull() ?: it.word
                 val wrongs = it.wrongTransfers.shuffled(Random(seed + idx)).take(2)
