@@ -28,11 +28,7 @@ object PartOfSpeechPdfDrawer {
 
     fun generatePreview(config: PartOfSpeechConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val items = if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE) {
-            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
-        } else {
-            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
-        }
+        val items = buildItems(config)
         val bmp1 = newBitmap()
         drawWorksheet(Canvas(bmp1), items, config, false)
         pages.add(bmp1)
@@ -46,11 +42,7 @@ object PartOfSpeechPdfDrawer {
 
     fun drawDocument(document: PdfDocument, config: PartOfSpeechConfig, context: Context) {
         var pageNum = 1
-        val items = if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE) {
-            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
-        } else {
-            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
-        }
+        val items = buildItems(config)
         val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         val page1 = document.startPage(info1)
         page1.canvas.drawColor(Color.WHITE)
@@ -62,6 +54,16 @@ object PartOfSpeechPdfDrawer {
             page2.canvas.drawColor(Color.WHITE)
             drawWorksheet(page2.canvas, items, config, true)
             document.finishPage(page2)
+        }
+    }
+
+    private fun buildItems(config: PartOfSpeechConfig): List<Any> {
+        return if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE ||
+                   config.taskType == PartOfSpeechTaskType.IN_SENTENCE ||
+                   config.taskType == PartOfSpeechTaskType.MIXED) {
+            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
+        } else {
+            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
         }
     }
 
@@ -88,7 +90,7 @@ object PartOfSpeechPdfDrawer {
         val colW = (usableWidth - colGap) / cols
         val rowGap = 10f
         val bottomLimit = PAGE_HEIGHT - 28f
-        val rows = (words.size + cols - 1) / cols
+        val rows = (items.size + cols - 1) / cols
         val availH = bottomLimit - cardTop
         val cardH = ((availH - rowGap * (rows - 1)) / rows).coerceAtLeast(70f).coerceAtMost(100f)
 
@@ -99,7 +101,7 @@ object PartOfSpeechPdfDrawer {
         val labelPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val answerPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = grayColor; typeface = sans }
 
-        words.forEachIndexed { index, word ->
+        items.forEachIndexed { index, item ->
             val col = index % cols
             val row = index / cols
             val left = margin + col * (colW + colGap)
@@ -111,26 +113,28 @@ object PartOfSpeechPdfDrawer {
             canvas.drawCircle(left + 20f, top + 16f, 9f, numBgPaint)
             canvas.drawText("${index + 1}", left + 20f, top + 19.3f, numCircleText)
 
-            if (isAnswer) {
-                if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE && word is PartOfSpeechTriple) {
-                    canvas.drawText("${word.noun} · ${word.adjective} · ${word.verb}", left + 36f, top + 35f, wordPaint)
-                    canvas.drawText("Существительное: ${word.noun}", left + 36f, top + 52f, answerPaint)
-                    canvas.drawText("Прилагательное: ${word.adjective}", left + 36f, top + 64f, answerPaint)
-                    canvas.drawText("Глагол: ${word.verb}", left + 36f, top + 76f, answerPaint)
-                } else if (word is PartOfSpeechWord) {
-                    canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
-                    canvas.drawText(word.answer, left + 36f, top + 52f, answerPaint)
+            when (item) {
+                is PartOfSpeechTriple -> {
+                    val title = "${item.noun.word} · ${item.adjective.word} · ${item.verb.word}"
+                    canvas.drawText(title, left + 36f, top + 35f, wordPaint)
+                    if (isAnswer) {
+                        canvas.drawText("Существительное: ${item.noun.word}", left + 36f, top + 52f, answerPaint)
+                        canvas.drawText("Прилагательное: ${item.adjective.word}", left + 36f, top + 64f, answerPaint)
+                        canvas.drawText("Глагол: ${item.verb.word}", left + 36f, top + 76f, answerPaint)
+                    } else {
+                        canvas.drawText("Запиши в нужные группы:", left + 36f, top + 52f, labelPaint)
+                        canvas.drawText("Сущ.: __________ Прил.: __________", left + 36f, top + 64f, labelPaint)
+                        canvas.drawText("Гл.: __________", left + 36f, top + 76f, labelPaint)
+                    }
                 }
-            } else {
-                if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE && word is PartOfSpeechTriple) {
-                    canvas.drawText("${word.noun} · ${word.adjective} · ${word.verb}", left + 36f, top + 35f, wordPaint)
-                    canvas.drawText("Запиши в нужные группы:", left + 36f, top + 52f, labelPaint)
-                    canvas.drawText("Сущ.: __________ Прил.: __________", left + 36f, top + 64f, labelPaint)
-                    canvas.drawText("Гл.: __________", left + 36f, top + 76f, labelPaint)
-                } else if (word is PartOfSpeechWord) {
-                    canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
-                    canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
-                    canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
+                is PartOfSpeechWord -> {
+                    canvas.drawText(item.word, left + 36f, top + 35f, wordPaint)
+                    if (isAnswer) {
+                        canvas.drawText(item.answer, left + 36f, top + 52f, answerPaint)
+                    } else {
+                        canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
+                        canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
+                    }
                 }
             }
         }
