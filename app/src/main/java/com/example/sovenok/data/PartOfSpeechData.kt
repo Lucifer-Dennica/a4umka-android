@@ -137,4 +137,27 @@ object PartOfSpeechData {
             PartOfSpeechTriple(nouns[it], adjectives[it], verbs[it])
         }
     }
+
+        fun getRandomSentences(count: Int, seed: Long): List<PartOfSpeechSentence> {
+        val random = Random(seed)
+        val nouns = words.filter { it.partOfSpeech == PartOfSpeech.NOUN }.shuffled(random)
+        val adjectives = words.filter { it.partOfSpeech == PartOfSpeech.ADJECTIVE }.shuffled(random)
+        val verbs = words.filter { it.partOfSpeech == PartOfSpeech.VERB }.shuffled(random)
+        val n = minOf(count, nouns.size, adjectives.size, verbs.size)
+        return (0 until n).map {
+            PartOfSpeechSentence(adjectives[it], nouns[it], verbs[it])
+        }
+    }
+
+    fun getRandomMixed(count: Int, seed: Long): List<Any> {
+        val random = Random(seed)
+        val words = getRandomWords(count, seed)
+        val triples = getRandomTriples(count, seed + 1)
+        val sentences = getRandomSentences(count, seed + 2)
+        val all = mutableListOf<Any>()
+        all.addAll(words)
+        all.addAll(triples)
+        all.addAll(sentences)
+        return all.shuffled(random).take(minOf(count, all.size))
+    }
 }
