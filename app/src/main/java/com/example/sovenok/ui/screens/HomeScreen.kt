@@ -6,26 +6,50 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ViewCompact
+import androidx.compose.material.icons.filled.ViewDay
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sovenok.data.AppContent
 import com.example.sovenok.data.Category
+import com.example.sovenok.data.IconStyle
+import com.example.sovenok.ui.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onCategoryClick: (String) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    vm: HomeViewModel = viewModel()
 ) {
+    val layout by vm.layout.collectAsState()
+    val compact = layout.iconStyle == IconStyle.COMPACT
+
+    val categories = remember(layout) {
+        AppContent.categories
+            .filterNot { layout.hidden.contains(it.id) }
+            .sortedBy { layout.order.indexOf(it.id) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Совёнок") },
                 actions = {
+                    IconButton(onClick = { vm.toggleStyle() }) {
+                        Icon(
+                            if (compact) Icons.Default.ViewDay else Icons.Default.ViewCompact,
+                            contentDescription = if (compact) "Обычные иконки" else "Уменьшенные иконки"
+                        )
+                    }
                     IconButton(onClick = onSettingsClick) {
                         Icon(Icons.Default.Settings, contentDescription = "Настройки")
                     }
@@ -42,40 +66,60 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(AppContent.categories) { category ->
-                CategoryTile(category = category, onClick = { onCategoryClick(category.id) })
+            items(categories, key = { it.id }) { category ->
+                CategoryTile(category = category, compact = compact, onClick = { onCategoryClick(category.id) })
             }
         }
     }
 }
 
 @Composable
-private fun CategoryTile(category: Category, onClick: () -> Unit) {
-    ElevatedCard(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+private fun CategoryTile(category: Category, compact: Boolean, onClick: () -> Unit) {
+    if (compact) {
+        ElevatedCard(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
-            Icon(
-                imageVector = category.icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = category.title,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center
-            )
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = category.title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
+    } else {
+        ElevatedCard(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().height(140.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = category.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = category.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
