@@ -271,4 +271,139 @@ object CasePdfDrawer {
         val sentPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sansBold }
         val fieldPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        val dashPaint = Paint().apply { color = borderColor; strokeWidth = 1f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(3f, 3f), 0
+        val dashPaint = Paint().apply { color = borderColor; strokeWidth = 1f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(3f, 3f), 0f) }
+        val underPaint = Paint().apply { color = textColor; strokeWidth = 1.2f }
+
+        list.forEachIndexed { i, it ->
+            val ty = top + i * rowH
+            canvas.drawCircle(margin + 14f, ty + 18f, 11f, numBg)
+            canvas.drawText("${i + 1}", margin + 14f, ty + 21.5f, numT)
+            canvas.drawText(it.sentence, margin + 34f, ty + 18f, sentPaint)
+            // подчёркивание target
+            val sIdx = it.sentence.indexOf(it.target)
+            if (sIdx >= 0) {
+                val x0 = margin + 34f + sentPaint.measureText(it.sentence.substring(0, sIdx))
+                val x1 = x0 + sentPaint.measureText(it.target)
+                canvas.drawLine(x0, ty + 22f, x1, ty + 22f, underPaint)
+            }
+            val fy = ty + 38f
+            canvas.drawText("вопрос:", margin + 34f, fy, fieldPaint)
+            canvas.drawLine(margin + 34f + fieldPaint.measureText("вопрос:") + 4f, fy - 2f, margin + 34f + colWFor(margin), fy - 2f, linePaint)
+            canvas.drawText("падеж:", margin + 34f + colWFor(margin) + 12f, fy, fieldPaint)
+            canvas.drawLine(margin + 34f + colWFor(margin) + 12f + fieldPaint.measureText("падеж:") + 4f, fy - 2f, PAGE_WIDTH - margin - 10f, fy - 2f, linePaint)
+            if (i < list.size - 1) canvas.drawLine(margin + 10f, ty + rowH - 4f, PAGE_WIDTH - margin - 10f, ty + rowH - 4f, dashPaint)
+        }
+    }
+
+    private fun colWFor(margin: Float): Float {
+        val total = PAGE_WIDTH - margin * 2 - 34f - 12f - fieldPaintW() - 10f
+        return total / 2f
+    }
+    private fun fieldPaintW(): Float {
+        val p = Paint().apply { textSize = 10f; typeface = sans }
+        return p.measureText("падеж:") + 4f
+    }
+
+    // ---------- ПРОСКЛОНЯЙ СЛОВО ----------
+    private fun drawDecline(canvas: Canvas, items: List<*>, isAnswer: Boolean, n: Int, config: CaseConfig) {
+        val margin = 40f
+        if (isAnswer) drawHeader(canvas, margin, "Ответы", "Ответы", "для взрослого — проверить себя", true)
+        else drawHeader(canvas, margin, "Падеж", "Просклоняй слово", "Запиши форму слова в каждом падеже", false)
+        if (!isAnswer && config.showHint) drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
+        var top = if (!isAnswer && config.showHint) 166f else 118f
+        val bottom = PAGE_HEIGHT - 30f
+        val list = items as List<DeclineWord>
+        val availH = bottom - top
+        val blockH = availH / list.size
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = sansBold }
+        val labPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sans }
+        val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
+        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = numBgColor; typeface = sans }
+
+        list.forEachIndexed { i, w ->
+            val ty = top + i * blockH
+            canvas.drawText(w.word, margin, ty + 18f, wordPaint)
+            if (isAnswer) canvas.drawText("(${w.declension} склонение)", margin + wordPaint.measureText(w.word) + 8f, ty + 18f, ansPaint)
+            val innerH = blockH - 28f
+            val rowH = innerH / 3f
+            val colW = (PAGE_WIDTH - margin * 2) / 2f
+            CaseType.values().forEachIndexed { pi, ct ->
+                val cx = margin + (pi % 2) * colW
+                val cy = ty + 30f + (pi / 2) * rowH
+                val lp = Paint(labPaint).apply { color = c(ct.colorHex) }
+                canvas.drawText(ct.abbr, cx, cy + 12f, lp)
+                canvas.drawLine(cx + labPaint.measureText(ct.abbr) + 6f, cy + 12f, cx + colW - 12f, cy + 12f, linePaint)
+            }
+        }
+    }
+
+    // ---------- ОПРЕДЕЛИ СКЛОНЕНИЕ ----------
+    private fun drawGender(canvas: Canvas, items: List<*>, isAnswer: Boolean, n: Int, config: CaseConfig) {
+        val margin = 40f
+        if (isAnswer) drawHeader(canvas, margin, "Ответы", "Ответы", "для взрослого — проверить себя", true)
+        else drawHeader(canvas, margin, "Падеж", "Определи склонение", "Напиши 1, 2 или 3 склонение у каждого слова", false)
+        if (!isAnswer && config.showHint) drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
+        var top = if (!isAnswer && config.showHint) 166f else 118f
+        val bottom = PAGE_HEIGHT - 30f
+        val list = items as List<DeclineWord>
+        val availH = bottom - top
+        val rows = (list.size + 1) / 2
+        val rowH = availH / rows
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = textColor; typeface = sansBold }
+        val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
+        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = sansBold }
+        val colW = (PAGE_WIDTH - margin * 2) / 2f
+
+        list.forEachIndexed { i, w ->
+            val cx = margin + (i % 2) * colW
+            val cy = top + (i / 2) * rowH + rowH / 2f
+            val label = "${i + 1}. ${w.word}"
+            canvas.drawText(label, cx, cy, wordPaint)
+            val x0 = cx + wordPaint.measureText(label) + 8f
+            if (isAnswer) canvas.drawText("${w.declension} скл.", x0, cy, ansPaint)
+            else canvas.drawLine(x0, cy - 1f, cx + colW - 14f, cy - 1f, linePaint)
+        }
+    }
+
+    private fun drawWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
+        var lineX = x; var lineY = y
+        val spaceW = paint.measureText(" ")
+        for (word in text.split(" ")) {
+            if (word.isEmpty()) continue
+            val w = paint.measureText(word)
+            if (lineX > x && (lineX - x) + spaceW + w > maxWidth) { lineX = x; lineY += lineH }
+            else if (lineX > x) lineX += spaceW
+            canvas.drawText(word, lineX, lineY, paint); lineX += w
+        }
+    }
+
+    private fun drawHeader(canvas: Canvas, margin: Float, chip: String, title: String, sub: String, isAnswer: Boolean) {
+        val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val boxBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
+        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
+        val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
+
+        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxPaint)
+        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxBorder)
+        canvas.drawText("Имя:", margin + 5f, 38f, labelPaint)
+        canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
+
+        val centerBg = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
+        val chipPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = sansBold }
+        val chipW = chipPaint.measureText(chip) + 24f
+        val centerRect = RectF(PAGE_WIDTH / 2f - chipW / 2f, 25f, PAGE_WIDTH / 2f + chipW / 2f, 45f)
+        canvas.drawRoundRect(centerRect, 5f, 5f, centerBg)
+        canvas.drawRoundRect(centerRect, 5f, 5f, boxBorder)
+        canvas.drawText(chip, PAGE_WIDTH / 2f, 38f, Paint(chipPaint).apply { textAlign = Paint.Align.CENTER })
+
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
+        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
+        canvas.drawText("Дата:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
+        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
+
+        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
+        canvas.drawText(title, PAGE_WIDTH / 2f, 78f, titlePaint)
+        val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
+    }
+}
