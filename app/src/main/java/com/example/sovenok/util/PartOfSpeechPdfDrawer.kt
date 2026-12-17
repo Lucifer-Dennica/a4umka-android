@@ -28,13 +28,17 @@ object PartOfSpeechPdfDrawer {
 
     fun generatePreview(config: PartOfSpeechConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val words = PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+        val items = if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE) {
+            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
+        } else {
+            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+        }
         val bmp1 = newBitmap()
-        drawWorksheet(Canvas(bmp1), words, config, false)
+        drawWorksheet(Canvas(bmp1), items, config, false)
         pages.add(bmp1)
         if (config.showAnswers) {
             val bmp2 = newBitmap()
-            drawWorksheet(Canvas(bmp2), words, config, true)
+            drawWorksheet(Canvas(bmp2), items, config, true)
             pages.add(bmp2)
         }
         return pages
@@ -42,17 +46,21 @@ object PartOfSpeechPdfDrawer {
 
     fun drawDocument(document: PdfDocument, config: PartOfSpeechConfig, context: Context) {
         var pageNum = 1
-        val words = PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+        val items = if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE) {
+            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
+        } else {
+            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+        }
         val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         val page1 = document.startPage(info1)
         page1.canvas.drawColor(Color.WHITE)
-        drawWorksheet(page1.canvas, words, config, false)
+        drawWorksheet(page1.canvas, items, config, false)
         document.finishPage(page1)
         if (config.showAnswers) {
             val info2 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page2 = document.startPage(info2)
             page2.canvas.drawColor(Color.WHITE)
-            drawWorksheet(page2.canvas, words, config, true)
+            drawWorksheet(page2.canvas, items, config, true)
             document.finishPage(page2)
         }
     }
@@ -64,7 +72,7 @@ object PartOfSpeechPdfDrawer {
         return bmp
     }
 
-    private fun drawWorksheet(canvas: Canvas, words: List<PartOfSpeechWord>, config: PartOfSpeechConfig, isAnswer: Boolean) {
+    private fun drawWorksheet(canvas: Canvas, items: List<Any>, config: PartOfSpeechConfig, isAnswer: Boolean) {
         val margin = 40f
         drawHeader(canvas, margin, isAnswer)
 
