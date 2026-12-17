@@ -1,6 +1,8 @@
 package com.example.sovenok.ui.screens.reading
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -114,6 +116,18 @@ fun PartOfSpeechGeneratorScreen(onBack: () -> Unit) {
                                 FilterChip(
                                     selected = config.tasksCount == count,
                                     onClick = { config = config.copy(tasksCount = count) },
+                                    label = { Text("$count") }
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("Листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..6).forEach { count ->
+                                FilterChip(
+                                    selected = config.sheetsCount == count,
+                                    onClick = { config = config.copy(sheetsCount = count) },
                                     label = { Text("$count") }
                                 )
                             }
