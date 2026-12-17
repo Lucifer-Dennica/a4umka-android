@@ -101,32 +101,32 @@ object CasePdfDrawer {
         val left = margin
         val right = PAGE_WIDTH - margin
         val tableW = right - left
-        val cols = floatArrayOf(0f, 0.195f, 0.335f, 0.470f, 0.660f, 0.775f, 0.890f, 1f)
+        val cols = floatArrayOf(0f, 0.195f, 0.335f, 0.460f, 0.675f, 0.790f, 0.905f, 1f)
         val cx = FloatArray(cols.size) { left + cols[it] * tableW }
         val headers = arrayOf("Падеж", "Вопросы", "Слово-помощник", "Предлоги", "1 скл.", "2 скл.", "3 скл.")
 
         val top = 118f
-        val headH = 26f
-        val rowH = 42f
+        val headH = 28f
+        val rowH = 48f
         val tableH = headH + CaseData.tableRows.size * rowH
         val radius = 10f
 
         val tablePath = Path()
         tablePath.addRoundRect(RectF(left, top, right, top + tableH), radius, radius, Path.Direction.CW)
 
-        val namePaint = Paint().apply { isAntiAlias = true; textSize = 11f; typeface = sansBold }
-        val abbrPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = grayColor; typeface = sans }
-        val qPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
-        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 8.5f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
-        val formPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = Typeface.create(sansBold, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        val namePaint = Paint().apply { isAntiAlias = true; textSize = 12f; typeface = sansBold }
+        val abbrPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
+        val qPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+        val formPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = Typeface.create(sansBold, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
 
         canvas.save()
         canvas.clipPath(tablePath)
 
         canvas.drawRect(left, top, right, top + headH, Paint().apply { color = headBg; style = Paint.Style.FILL })
-        val headPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        for (i in 0 until 7) canvas.drawText(headers[i], (cx[i] + cx[i + 1]) / 2f, top + 17f, headPaint)
+        val headPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        for (i in 0 until 7) canvas.drawText(headers[i], (cx[i] + cx[i + 1]) / 2f, top + 19f, headPaint)
 
         val rows = CaseData.tableRows
         rows.forEachIndexed { ri, pair ->
@@ -138,12 +138,12 @@ object CasePdfDrawer {
             canvas.drawRect(left, rTop, left + 4f, rTop + rowH, Paint().apply { color = c(type.colorHex); style = Paint.Style.FILL })
 
             namePaint.color = c(type.colorHex)
-            canvas.drawText(type.title, cx[0] + 12f, cy - 6f, namePaint)
-            canvas.drawText(type.abbr, cx[0] + 12f, cy + 11f, abbrPaint)
+            canvas.drawText(type.title, cx[0] + 12f, cy - 7f, namePaint)
+            canvas.drawText(type.abbr, cx[0] + 12f, cy + 12f, abbrPaint)
 
             canvas.drawText(type.question, (cx[1] + cx[2]) / 2f, centeredBaseline(qPaint, cy), qPaint)
             canvas.drawText(type.helper, (cx[2] + cx[3]) / 2f, centeredBaseline(helpPaint, cy), helpPaint)
-            drawWrappedCentered(canvas, (cx[3] + cx[4]) / 2f, cy, cx[4] - cx[3] - 12f, type.prepositions, prepPaint, 11f)
+            drawWrappedCentered(canvas, (cx[3] + cx[4]) / 2f, cy, cx[4] - cx[3] - 12f, type.prepositions, prepPaint, 12f)
             canvas.drawText(forms.first, (cx[4] + cx[5]) / 2f, centeredBaseline(formPaint, cy), formPaint)
             canvas.drawText(forms.second, (cx[5] + cx[6]) / 2f, centeredBaseline(formPaint, cy), formPaint)
             canvas.drawText(forms.third, (cx[6] + cx[7]) / 2f, centeredBaseline(formPaint, cy), formPaint)
@@ -159,51 +159,69 @@ object CasePdfDrawer {
 
         canvas.drawRoundRect(RectF(left, top, right, top + tableH), radius, radius, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f })
 
-        var memY = top + tableH + 18f
-        val memRect = RectF(left, memY, right, memY + 34f)
-        canvas.drawRoundRect(memRect, 6f, 6f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
-        canvas.drawRoundRect(memRect, 6f, 6f, Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 3f), 0f) })
-        val memLabel = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
-        canvas.drawText("Запоминалка:", left + 14f, memY + 22f, memLabel)
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
+        val tableBottom = top + tableH
+        val memY = tableBottom + 24f
+        val memH = 46f
+        val memRect = RectF(left, memY, right, memY + memH)
+        canvas.drawRoundRect(memRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(memRect, 8f, 8f, Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 3f), 0f) })
+
+        val memLabel = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sansBold }
+        val memWord = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sansBold }
         val memWords = listOf("Иван" to "И", "Родил" to "Р", "Девочку," to "Д", "Велел" to "В", "Тащить" to "Т", "Пёлёнку." to "П")
-        var mx = left + 14f + memLabel.measureText("Запоминалка:") + 8f
+        val spaceW = memWord.measureText(" ")
+        var totalW = memLabel.measureText("Запоминалка:") + spaceW
+        memWords.forEach { (w, _) -> totalW += memWord.measureText(w) + spaceW }
+        var mx = left + (tableW - totalW) / 2f
+        val memCy = memY + memH / 2f
+        val memBase = centeredBaseline(memLabel, memCy)
+        canvas.drawText("Запоминалка:", mx, memBase, memLabel)
+        mx += memLabel.measureText("Запоминалка:") + spaceW
         memWords.forEach { (w, letter) ->
-            val lp = Paint(wordPaint).apply { color = c(colorForLetter(letter)) }
-            canvas.drawText(letter, mx, memY + 22f, lp)
+            val lp = Paint(memWord).apply { color = c(colorForLetter(letter)) }
+            canvas.drawText(letter, mx, memBase, lp)
             mx += lp.measureText(letter)
-            canvas.drawText(w.substring(1), mx, memY + 22f, wordPaint)
-            mx += wordPaint.measureText(w.substring(1)) + 5f
+            canvas.drawText(w.substring(1), mx, memBase, memWord)
+            mx += memWord.measureText(w.substring(1)) + spaceW
         }
 
-        var declY = memY + 34f + 14f
-        val declRect = RectF(left, declY, right, declY + 66f)
-        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = ruleBgColor; style = Paint.Style.FILL })
-        val dPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sans }
-        val dBold = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sansBold }
-        canvas.drawText("1 склонение — ", left + 12f, declY + 18f, dBold)
-        canvas.drawText("женский и мужской род с окончанием -а, -я: мама, земля, папа.", left + 12f + dBold.measureText("1 склонение — "), declY + 18f, dPaint)
-        canvas.drawText("2 склонение — ", left + 12f, declY + 36f, dBold)
-        canvas.drawText("мужской род с нулевым окончанием и средний род с окончанием -о, -е: слон, конь, окно, море.", left + 12f + dBold.measureText("2 склонение — "), declY + 36f, dPaint)
-        canvas.drawText("3 склонение — ", left + 12f, declY + 54f, dBold)
-        canvas.drawText("женский род с ь на конце: мышь, ночь, тетрадь.", left + 12f + dBold.measureText("3 склонение — "), declY + 54f, dPaint)
+        val declY = memY + memH + 22f
+        val declH = 100f
+        val declRect = RectF(left, declY, right, declY + declH)
+        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = textColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+        val dPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
+        val dBold = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
+        val declLines = listOf(
+            "1 склонение — " to "женский и мужской род с окончанием -а, -я: мама, земля, папа.",
+            "2 склонение — " to "мужской род с нулевым окончанием и средний род с окончанием -о, -е: слон, конь, окно, море.",
+            "3 склонение — " to "женский род с ь на конце: мышь, ночь, тетрадь."
+        )
+        declLines.forEachIndexed { i, (prefix, body) ->
+            val ly = declY + 28f + i * 26f
+            canvas.drawText(prefix, left + 14f, ly, dBold)
+            val px = left + 14f + dBold.measureText(prefix)
+            drawWrapped(canvas, px, ly, right - 14f - px, body, dPaint, 14f)
+        }
 
-        var howY = declY + 66f + 14f
-        val howRect = RectF(left, howY, right, howY + 92f)
+        val howY = declY + declH + 22f
+        val howH = (PAGE_HEIGHT - 30f) - howY
+        val howRect = RectF(left, howY, right, howY + howH)
         canvas.drawRoundRect(howRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
         canvas.drawRoundRect(howRect, 8f, 8f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
-        val howTitle = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = sansBold }
-        canvas.drawText("Как определить падеж", left + 12f, howY + 18f, howTitle)
+        val howTitle = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
+        canvas.drawText("Как определить падеж", left + 14f, howY + 24f, howTitle)
         val steps = listOf(
             "1. Найди слово, от которого зависит существительное: подошёл к окну.",
             "2. Задай от него вопрос: подошёл к чему? — к окну.",
             "3. Найди вопрос в таблице или подставь слово-помощник: дать окну.",
             "4. Проверь предлог: к бывает только с дательным. Значит, дательный падеж."
         )
-        val stepPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sans }
-        steps.forEachIndexed { i, s -> canvas.drawText(s, left + 12f, howY + 34f + i * 13f, stepPaint) }
-        val notePaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC) }
-        canvas.drawText("Именительный и винительный у неживых совпадают: что? — стол. Различай по смыслу: стол стоит (И. п.), вижу стол (В. п.).", left + 12f, howY + 86f, notePaint)
+        val stepPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
+        steps.forEachIndexed { i, s -> canvas.drawText(s, left + 14f, howY + 48f + i * 22f, stepPaint) }
+        val notePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC) }
+        drawWrapped(canvas, left + 14f, howY + 48f + steps.size * 22f + 6f, tableW - 28f,
+            "Именительный и винительный у неживых предметов совпадают: что? — стол. Различай по смыслу: стол стоит (И. п.), вижу стол (В. п.).", notePaint, 14f)
     }
 
     private fun colorForLetter(l: String) = when (l) {
