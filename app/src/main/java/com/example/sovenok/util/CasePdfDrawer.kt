@@ -273,15 +273,12 @@ object CasePdfDrawer {
         @Suppress("UNCHECKED_CAST")
         val list = items as List<CaseData.IdentifyItem>
 
-        val boxFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
-        val boxStroke = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-
         if (isAnswer) {
             val rows = (list.size + 1) / 2
             val boxH = 44f + rows * 26f + 14f
             val boxRect = RectF(margin, top, PAGE_WIDTH - margin, top + boxH)
-            canvas.drawRoundRect(boxRect, 12f, 12f, boxFill)
-            canvas.drawRoundRect(boxRect, 12f, 12f, boxStroke)
+            canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+            canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f })
             val title = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
             canvas.drawText("Определи падеж", margin + 16f, top + 22f, title)
             val ansPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
@@ -296,8 +293,8 @@ object CasePdfDrawer {
         }
 
         val boxRect = RectF(margin, top, PAGE_WIDTH - margin, bottom)
-        canvas.drawRoundRect(boxRect, 12f, 12f, boxFill)
-        canvas.drawRoundRect(boxRect, 12f, 12f, boxStroke)
+        canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
 
         val pad = 14f
         val innerTop = top + pad
@@ -317,7 +314,7 @@ object CasePdfDrawer {
             canvas.drawText("${i + 1}", margin + 22f, ty + 21.5f, numT)
             canvas.drawText(it.sentence, margin + 42f, ty + 18f, sentPaint)
             val clean = it.target.trimEnd('.', ',', ';', ':', '!', '?')
-            val sIdx = it.sentence.indexOf(clean)
+            val sIdx = it.sentence.indexOf(clean, ignoreCase = true)
             if (sIdx >= 0) {
                 val x0 = margin + 42f + sentPaint.measureText(it.sentence.substring(0, sIdx))
                 val x1 = x0 + sentPaint.measureText(clean)
