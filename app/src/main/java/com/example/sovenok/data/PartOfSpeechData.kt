@@ -19,7 +19,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("девочка", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
         PartOfSpeechWord("бабочка", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
         PartOfSpeechWord("заяц", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
-        
         // Существительные неодушевлённые
         PartOfSpeechWord("лодка", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
         PartOfSpeechWord("звезда", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
@@ -38,7 +37,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("снег", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
         PartOfSpeechWord("яблоко", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
         PartOfSpeechWord("ручей", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
-        
         // Прилагательные мужской род
         PartOfSpeechWord("быстрый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         PartOfSpeechWord("большой", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
@@ -53,7 +51,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("старательный", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         PartOfSpeechWord("белый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         PartOfSpeechWord("весенний", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
-        
         // Прилагательные женский род
         PartOfSpeechWord("рыжая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
         PartOfSpeechWord("маленькая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
@@ -67,7 +64,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("весёлая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
         PartOfSpeechWord("яркая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
         PartOfSpeechWord("лёгкая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
-        
         // Прилагательные средний род
         PartOfSpeechWord("спелое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
         PartOfSpeechWord("большое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
@@ -78,7 +74,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("низкое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
         PartOfSpeechWord("тихое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
         PartOfSpeechWord("тёплое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
-        
         // Прилагательные множественное число
         PartOfSpeechWord("быстрые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
         PartOfSpeechWord("большие", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
@@ -88,7 +83,6 @@ object PartOfSpeechData {
         PartOfSpeechWord("новые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
         PartOfSpeechWord("старые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
         PartOfSpeechWord("умные", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
-        
         // Глаголы
         PartOfSpeechWord("летает", PartOfSpeech.VERB),
         PartOfSpeechWord("едет", PartOfSpeech.VERB),
@@ -116,44 +110,68 @@ object PartOfSpeechData {
         PartOfSpeechWord("прыгает", PartOfSpeech.VERB)
     )
 
+    // Готовые согласованные предложения (прил, сущ, гл) — логичные по смыслу и роду
+    private val sentences = listOf(
+        Triple("тихая", "река", "течёт"),
+        Triple("весенний", "ручей", "журчит"),
+        Triple("тёплое", "солнце", "светит"),
+        Triple("пушистый", "кот", "мурлычет"),
+        Triple("лёгкая", "бабочка", "летает"),
+        Triple("спелое", "яблоко", "падает"),
+        Triple("молодая", "собака", "лает"),
+        Triple("добрый", "мальчик", "улыбается"),
+        Triple("красивый", "цветок", "растёт"),
+        Triple("старательный", "ученик", "пишет"),
+        Triple("старый", "будильник", "звонит"),
+        Triple("маленькая", "птица", "поёт"),
+        Triple("яркая", "звезда", "мерцает"),
+        Triple("рыжая", "лиса", "прячется"),
+        Triple("весёлая", "девочка", "смеётся"),
+        Triple("белый", "снег", "искрится"),
+        Triple("быстрый", "заяц", "прыгает"),
+        Triple("новая", "лодка", "плывёт"),
+        Triple("сильный", "ветер", "дует"),
+        Triple("большой", "поезд", "едет")
+    )
+
+    private fun find(word: String): PartOfSpeechWord =
+        words.first { it.word == word }
+
+    private fun buildSentence(t: Triple<String, String, String>): PartOfSpeechSentence =
+        PartOfSpeechSentence(find(t.first), find(t.second), find(t.third))
+
+    private fun buildTriple(t: Triple<String, String, String>, rnd: Random): PartOfSpeechTriple {
+        val adj = find(t.first); val noun = find(t.second); val verb = find(t.third)
+        val display = listOf(noun, adj, verb).shuffled(rnd)
+        return PartOfSpeechTriple(noun, adj, verb, display)
+    }
+
     fun getRandomWords(count: Int, seed: Long): List<PartOfSpeechWord> {
         val random = Random(seed)
         return words.shuffled(random).take(minOf(count, words.size))
     }
 
-    fun countAvailable(): Int = words.size
-
     fun getRandomTriples(count: Int, seed: Long): List<PartOfSpeechTriple> {
         val random = Random(seed)
-        val nouns = words.filter { it.partOfSpeech == PartOfSpeech.NOUN }.shuffled(random)
-        val adjectives = words.filter { it.partOfSpeech == PartOfSpeech.ADJECTIVE }.shuffled(random)
-        val verbs = words.filter { it.partOfSpeech == PartOfSpeech.VERB }.shuffled(random)
-        val n = minOf(count, nouns.size, adjectives.size, verbs.size)
-        return (0 until n).map {
-            PartOfSpeechTriple(nouns[it], adjectives[it], verbs[it])
-        }
+        return sentences.shuffled(random).take(minOf(count, sentences.size))
+            .mapIndexed { i, t -> buildTriple(t, Random(seed + i)) }
     }
 
     fun getRandomSentences(count: Int, seed: Long): List<PartOfSpeechSentence> {
         val random = Random(seed)
-        val nouns = words.filter { it.partOfSpeech == PartOfSpeech.NOUN }.shuffled(random)
-        val adjectives = words.filter { it.partOfSpeech == PartOfSpeech.ADJECTIVE }.shuffled(random)
-        val verbs = words.filter { it.partOfSpeech == PartOfSpeech.VERB }.shuffled(random)
-        val n = minOf(count, nouns.size, adjectives.size, verbs.size)
-        return (0 until n).map {
-            PartOfSpeechSentence(adjectives[it], nouns[it], verbs[it])
-        }
+        return sentences.shuffled(random).take(minOf(count, sentences.size))
+            .map { buildSentence(it) }
     }
 
     fun getRandomMixed(count: Int, seed: Long): List<Any> {
         val random = Random(seed)
-        val wordsList = getRandomWords(count, seed)
-        val triples = getRandomTriples(count, seed + 1)
-        val sentences = getRandomSentences(count, seed + 2)
+        val w = getRandomWords(count, seed)
+        val t = getRandomTriples(count, seed + 1)
+        val s = getRandomSentences(count, seed + 2)
         val all = mutableListOf<Any>()
-        all.addAll(wordsList)
-        all.addAll(triples)
-        all.addAll(sentences)
+        all.addAll(w); all.addAll(t); all.addAll(s)
         return all.shuffled(random).take(minOf(count, all.size))
     }
+
+    fun countAvailable(): Int = words.size
 }
