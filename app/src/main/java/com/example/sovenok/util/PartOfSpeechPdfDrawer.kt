@@ -72,7 +72,7 @@ object PartOfSpeechPdfDrawer {
         var cardTop = 120f
         if (!isAnswer && config.showMemo) {
             drawMemoBox(canvas, margin, 108f, usableWidth)
-            cardTop = 222f
+            cardTop = 210f
         }
 
         val cols = 2
@@ -100,32 +100,32 @@ object PartOfSpeechPdfDrawer {
             val rect = RectF(left, top, left + colW, top + cardH)
             canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = cardColor; style = Paint.Style.FILL })
             canvas.drawRoundRect(rect, 8f, 8f, cardBorder)
-            canvas.drawCircle(left + 12f, top + 16f, 9f, numBgPaint)
-            canvas.drawText("${index + 1}", left + 12f, top + 19.3f, numCircleText)
+            canvas.drawCircle(left + 20f, top + 16f, 9f, numBgPaint)
+            canvas.drawText("${index + 1}", left + 20f, top + 19.3f, numCircleText)
 
             if (isAnswer) {
-                canvas.drawText(word.word, left + 28f, top + 35f, wordPaint)
-                canvas.drawText(word.answer, left + 28f, top + 52f, answerPaint)
+                canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
+                canvas.drawText(word.answer, left + 36f, top + 52f, answerPaint)
             } else {
-                canvas.drawText(word.word, left + 30f, top + 35f, wordPaint)
-                canvas.drawText("Вопрос: __________", left + 30f, top + 52f, labelPaint)
-                canvas.drawText("Часть речи: __________", left + 30f, top + 67f, labelPaint)
+                canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
+                canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
+                canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
             }
         }
     }
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rect = RectF(x, y, x + width, y + 108f)
+        val rect = RectF(x, y, x + width, y + 90f)
         canvas.drawRoundRect(rect, 8f, 8f, border)
 
-        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
-        canvas.drawText("Памятка", x + 12f, y + 18f, titlePaint)
+        val titlePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
+        canvas.drawText("Памятка", x + 12f, y + 16f, titlePaint)
 
-        val textPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
-        canvas.drawText("Сущ. — предмет: кто? что? Прил. — признак предмета: какой? какая? какое? какие? Гл. — действие: что делает?", x + 12f, y + 34f, textPaint)
-        canvas.drawText("что делал? что сделает?", x + 12f, y + 48f, textPaint)
-        canvas.drawText("Поставь вопрос к слову и проверь его значение. Части речи и члены предложения — разные понятия.", x + 12f, y + 62f, textPaint)
+        val textPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = textColor; typeface = sans }
+        canvas.drawText("Сущ. — предмет: кто? что? Прил. — признак предмета: какой? какая? какое? какие? Гл. — действие: что делает?", x + 12f, y + 30f, textPaint)
+        canvas.drawText("что делал? что сделает?", x + 12f, y + 42f, textPaint)
+        canvas.drawText("Поставь вопрос к слову и проверь его значение. Части речи и члены предложения — разные понятия.", x + 12f, y + 54f, textPaint)
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
