@@ -53,3 +53,9 @@ data class PartOfSpeechConfig(
     val showAnswers: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
 )
+
+data class PartOfSpeechTriple(
+    val noun: PartOfSpeechWord,
+    val adjective: PartOfSpeechWord,
+    val verb: PartOfSpeechWord
+)
