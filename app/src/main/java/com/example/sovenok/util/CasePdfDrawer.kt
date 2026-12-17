@@ -300,19 +300,23 @@ object CasePdfDrawer {
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
         val dashPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f; pathEffect = DashPathEffect(floatArrayOf(3f, 3f), 0f) }
         val wordLabel = Paint().apply { isAntiAlias = true; textSize = 12f; color = textColor; typeface = sans }
-        val handPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = handColor; typeface = hand }
+        val handPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = handColor; typeface = hand }      
+        val formPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = hand }       
 
         if (isAnswer) {
-            val cardW = (PAGE_WIDTH - margin * 2 - 24f) / 3f
+            val innerLeft = margin + 12f
+            val innerRight = PAGE_WIDTH - margin - 12f
+            val gap = 10f
+            val cardW = (innerRight - innerLeft - 2 * gap) / 3f
             val cardH = 150f
-            val boxH = 30f + cardH + 12f
+            val boxH = 30f + cardH + 14f
             val boxRect = RectF(margin, top, PAGE_WIDTH - margin, top + boxH)
             canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
             canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
             val title = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
             canvas.drawText("Просклоняй слово", margin + 16f, top + 20f, title)
             list.forEachIndexed { wi, w ->
-                val cx = margin + 12f + wi * (cardW + 12f)
+                val cx = innerLeft + wi * (cardW + gap)
                 val cy = top + 30f
                 val cr = RectF(cx, cy, cx + cardW, cy + cardH)
                 canvas.drawRoundRect(cr, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
@@ -323,7 +327,7 @@ object CasePdfDrawer {
                     val ry = cy + 38f + pi * 18f
                     abbrP.color = c(ct.colorHex)
                     canvas.drawText(ct.abbr, cx + 10f, ry, abbrP)
-                    canvas.drawText(w.forms[pi], cx + 10f + abbrP.measureText(ct.abbr) + 8f, ry, handPaint)
+                    canvas.drawText(w.forms[pi], cx + 10f + abbrP.measureText(ct.abbr) + 8f, ry, formPaint)
                     if (pi < 5) canvas.drawLine(cx + 10f, ry + 5f, cx + cardW - 10f, ry + 5f, dashPaint)
                 }
             }
@@ -348,7 +352,7 @@ object CasePdfDrawer {
                 canvas.drawText(ct.question, ax, ry, qP)
                 canvas.drawText(ct.helper, helperX, ry, helpP)
                 val hx = helperX + helpP.measureText(ct.helper) + 8f
-                if (pi == 0) canvas.drawText(w.word, hx, ry, handPaint)
+                if (pi == 0) canvas.drawText(w.word, hx, ry, formPaint)
                 else canvas.drawLine(hx, ry - 2f, lineEnd, ry - 2f, linePaint)
                 if (pi < 5) canvas.drawLine(margin + 12f, ry + 8f, PAGE_WIDTH - margin - 12f, ry + 8f, dashPaint)
             }
