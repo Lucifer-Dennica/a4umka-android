@@ -189,7 +189,7 @@ object CasePdfDrawer {
         val declH = 100f
         val declRect = RectF(left, declY, right, declY + declH)
         canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
-        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = textColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = Color.parseColor("#C8A97A"); style = Paint.Style.STROKE; strokeWidth = 1.2f })
         val dPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sans }
         val dBold = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
         val declLines = listOf(
