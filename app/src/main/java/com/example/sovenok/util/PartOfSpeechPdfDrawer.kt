@@ -72,7 +72,7 @@ object PartOfSpeechPdfDrawer {
         var cardTop = 120f
         if (!isAnswer && config.showMemo) {
             drawMemoBox(canvas, margin, 108f, usableWidth)
-            cardTop = 210f
+            cardTop = 198f
         }
 
         val cols = 2
@@ -104,19 +104,33 @@ object PartOfSpeechPdfDrawer {
             canvas.drawText("${index + 1}", left + 20f, top + 19.3f, numCircleText)
 
             if (isAnswer) {
-                canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
-                canvas.drawText(word.answer, left + 36f, top + 52f, answerPaint)
+                if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE && word is PartOfSpeechTriple) {
+                    canvas.drawText("${word.noun} · ${word.adjective} · ${word.verb}", left + 36f, top + 35f, wordPaint)
+                    canvas.drawText("Существительное: ${word.noun}", left + 36f, top + 52f, answerPaint)
+                    canvas.drawText("Прилагательное: ${word.adjective}", left + 36f, top + 64f, answerPaint)
+                    canvas.drawText("Глагол: ${word.verb}", left + 36f, top + 76f, answerPaint)
+                } else if (word is PartOfSpeechWord) {
+                    canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
+                    canvas.drawText(word.answer, left + 36f, top + 52f, answerPaint)
+                }
             } else {
-                canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
-                canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
-                canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
+                if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE && word is PartOfSpeechTriple) {
+                    canvas.drawText("${word.noun} · ${word.adjective} · ${word.verb}", left + 36f, top + 35f, wordPaint)
+                    canvas.drawText("Запиши в нужные группы:", left + 36f, top + 52f, labelPaint)
+                    canvas.drawText("Сущ.: __________ Прил.: __________", left + 36f, top + 64f, labelPaint)
+                    canvas.drawText("Гл.: __________", left + 36f, top + 76f, labelPaint)
+                } else if (word is PartOfSpeechWord) {
+                    canvas.drawText(word.word, left + 36f, top + 35f, wordPaint)
+                    canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
+                    canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
+                }
             }
         }
     }
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rect = RectF(x, y, x + width, y + 90f)
+        val rect = RectF(x, y, x + width, y + 78f)
         canvas.drawRoundRect(rect, 8f, 8f, border)
 
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
