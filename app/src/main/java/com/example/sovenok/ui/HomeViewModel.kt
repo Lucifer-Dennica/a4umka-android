@@ -17,9 +17,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val layout: StateFlow<HomeLayout> = _layout.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            HomePrefs.read(getApplication()).collect { _layout.value = it }
-        }
+        viewModelScope.launch { HomePrefs.read(getApplication()).collect { _layout.value = it } }
     }
 
     private fun save(new: HomeLayout) {
@@ -27,30 +25,36 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { HomePrefs.write(getApplication(), new) }
     }
 
+    // --- категории (главный экран) ---
     fun toggleStyle() = save(
         _layout.value.copy(iconStyle = if (_layout.value.iconStyle == IconStyle.NORMAL) IconStyle.COMPACT else IconStyle.NORMAL)
     )
-
-    fun setStyle(style: IconStyle) = save(_layout.value.copy(iconStyle = style))
-
     fun toggleHidden(id: String) {
         val cur = _layout.value.hidden
         save(_layout.value.copy(hidden = if (id in cur) cur - id else cur + id))
+    }
+    fun moveCategory(id: String, toIndex: Int) {
+        val list = _layout.value.order.toMutableList()
+        val from = list.indexOf(id); if (from < 0) return
+        list.add(toIndex.coerceIn(0, list.size - 1), list.removeAt(from))
+        save(_layout.value.copy(order = list))
+    }
+
+    // --- задачи (внутри разделов) ---
+    fun toggleCompactTasks() = save(_layout.value.copy(compactTasks = !_layout.value.compactTasks))
+
+    fun applyTaskDraft(categoryId: String, order: List<String>, hidden: Set<String>) {
+        save(
+            _layout.value.copy(
+                taskOrder = _layout.value.taskOrder + (categoryId to order),
+                hiddenTasks = _layout.value.hiddenTasks + (categoryId to hidden)
+            )
+        )
     }
 
     fun toggleFavorite(id: String) {
         val cur = _layout.value.favorites
         save(_layout.value.copy(favorites = if (id in cur) cur - id else cur + id))
-    }
-
-    fun move(id: String, toIndex: Int) {
-        val list = _layout.value.order.toMutableList()
-        val from = list.indexOf(id)
-        if (from < 0) return
-        val target = toIndex.coerceIn(0, list.size - 1)
-        val item = list.removeAt(from)
-        list.add(target, item)
-        save(_layout.value.copy(order = list))
     }
 
     fun reset() = save(HomeLayout.default())
