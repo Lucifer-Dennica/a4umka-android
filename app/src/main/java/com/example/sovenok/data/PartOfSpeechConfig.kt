@@ -37,7 +37,7 @@ data class PartOfSpeechWord(
             PartOfSpeech.ADJECTIVE -> gender?.title ?: "какой?"
             PartOfSpeech.VERB -> "что делает?"
         }
-    
+
     val answer: String
         get() = when (partOfSpeech) {
             PartOfSpeech.NOUN -> "Существительное; ${animacy?.title ?: "что?"}"
@@ -46,19 +46,14 @@ data class PartOfSpeechWord(
         }
 }
 
-data class PartOfSpeechConfig(
-    val taskType: PartOfSpeechTaskType = PartOfSpeechTaskType.IDENTIFY,
-    val tasksCount: Int = 12,
-    val showMemo: Boolean = true,
-    val showAnswers: Boolean = true,
-    val randomSeed: Long = System.currentTimeMillis()
-)
-
 data class PartOfSpeechTriple(
     val noun: PartOfSpeechWord,
     val adjective: PartOfSpeechWord,
-    val verb: PartOfSpeechWord
-)
+    val verb: PartOfSpeechWord,
+    val display: List<PartOfSpeechWord>
+) {
+    val title: String get() = display.joinToString(" · ") { it.word }
+}
 
 data class PartOfSpeechSentence(
     val adjective: PartOfSpeechWord,
@@ -75,3 +70,12 @@ data class PartOfSpeechSentence(
             "${verb.word} — глагол"
         )
 }
+
+data class PartOfSpeechConfig(
+    val taskType: PartOfSpeechTaskType = PartOfSpeechTaskType.IDENTIFY,
+    val tasksCount: Int = 12,
+    val sheetsCount: Int = 1,
+    val showMemo: Boolean = true,
+    val showAnswers: Boolean = true,
+    val randomSeed: Long = System.currentTimeMillis()
+)
