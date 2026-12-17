@@ -2,8 +2,6 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-data class DeclineWord(val word: String, val declension: Int)
-
 object CaseData {
 
     // Примеры форм для таблицы (мама / слон / мышь)
@@ -85,7 +83,7 @@ object CaseData {
         DeclineWord("книга", 1, listOf("книга", "книги", "книге", "книгу", "книгой", "о книге")),
         DeclineWord("друг", 2, listOf("друг", "друга", "другу", "друга", "другом", "о друге")),
         DeclineWord("рука", 1, listOf("рука", "руки", "руке", "руку", "рукой", "о руке")),
-        DeclineWord("нога", 1, listOf("нога", "ноги", "ноге", "ногу",ногой", "о ноге")),
+        DeclineWord("нога", 1, listOf("нога", "ноги", "ноге", "ногу", "ногой", "о ноге")),
         DeclineWord("дерево", 2, listOf("дерево", "дерева", "дереву", "дерево", "деревом", "о дереве")),
         DeclineWord("солнце", 2, listOf("солнце", "солнца", "солнцу", "солнце", "солнцем", "о солнце")),
         DeclineWord("вода", 1, listOf("вода", "воды", "воде", "воду", "водой", "о воде")),
