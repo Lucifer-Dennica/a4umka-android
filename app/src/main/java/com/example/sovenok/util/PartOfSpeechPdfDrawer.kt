@@ -76,7 +76,7 @@ object PartOfSpeechPdfDrawer {
         c.drawColor(Color.WHITE)
         return bmp
     }
-        
+
     private fun fitSize(text: String, start: Float, maxWidth: Float): Float {
         var size = start
         val p = Paint().apply { typeface = sansBold }
@@ -152,7 +152,8 @@ object PartOfSpeechPdfDrawer {
                         canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
                         canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
                     }
-                                is PartOfSpeechSentence -> {
+                }
+                is PartOfSpeechSentence -> {
                     val ts = fitSize(item.text, 16f, colW - 48f)
                     val tp = Paint(wordPaint).apply { textSize = ts }
                     canvas.drawText(item.text, left + 36f, top + 35f, tp)
@@ -162,7 +163,7 @@ object PartOfSpeechPdfDrawer {
                         }
                     } else {
                         canvas.drawText("Подпиши над словами: сущ., прил., гл.", left + 36f, top + 60f, labelPaint)
-                    }   
+                    }
                 }
             }
         }
