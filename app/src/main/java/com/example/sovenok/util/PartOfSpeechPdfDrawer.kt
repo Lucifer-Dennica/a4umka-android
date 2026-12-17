@@ -58,12 +58,15 @@ object PartOfSpeechPdfDrawer {
     }
 
     private fun buildItems(config: PartOfSpeechConfig): List<Any> {
-        return if (config.taskType == PartOfSpeechTaskType.DISTRIBUTE ||
-                   config.taskType == PartOfSpeechTaskType.IN_SENTENCE ||
-                   config.taskType == PartOfSpeechTaskType.MIXED) {
-            PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
-        } else {
-            PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+        return when (config.taskType) {
+            PartOfSpeechTaskType.IDENTIFY ->
+                PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.DISTRIBUTE ->
+                PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.IN_SENTENCE ->
+                PartOfSpeechData.getRandomSentences(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.MIXED ->
+                PartOfSpeechData.getRandomMixed(config.tasksCount, config.randomSeed)
         }
     }
 
@@ -149,6 +152,17 @@ object PartOfSpeechPdfDrawer {
                         canvas.drawText("Вопрос: __________", left + 36f, top + 52f, labelPaint)
                         canvas.drawText("Часть речи: __________", left + 36f, top + 67f, labelPaint)
                     }
+                                is PartOfSpeechSentence -> {
+                    val ts = fitSize(item.text, 16f, colW - 48f)
+                    val tp = Paint(wordPaint).apply { textSize = ts }
+                    canvas.drawText(item.text, left + 36f, top + 35f, tp)
+                    if (isAnswer) {
+                        item.answers.forEachIndexed { i, ans ->
+                            canvas.drawText(ans, left + 36f, top + 60f + i * 12f, answerPaint)
+                        }
+                    } else {
+                        canvas.drawText("Подпиши над словами: сущ., прил., гл.", left + 36f, top + 60f, labelPaint)
+                    }   
                 }
             }
         }
