@@ -85,6 +85,9 @@ fun CaseGeneratorScreen(onBack: () -> Unit) {
 
                         Spacer(modifier = Modifier.height(16.dp))
                         CheckRow("Подсказка над заданием", "вопросы и слова-помощники", config.showHint) { config = config.copy(showHint = it) }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        CheckRow("Лист ответов", "один лист в конце со всеми заданиями", config.showAnswers) { config = config.copy(showAnswers = it) }
                     }
                 }
             }
