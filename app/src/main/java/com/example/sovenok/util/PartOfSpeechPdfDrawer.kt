@@ -28,53 +28,47 @@ object PartOfSpeechPdfDrawer {
 
     fun generatePreview(config: PartOfSpeechConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val items = buildItems(config)
-        val bmp1 = newBitmap()
-        drawWorksheet(Canvas(bmp1), items, config, false)
-        pages.add(bmp1)
-        if (config.showAnswers) {
-            val bmp2 = newBitmap()
-            drawWorksheet(Canvas(bmp2), items, config, true)
-            pages.add(bmp2)
+        buildPages(config).forEach { (items, isAns, n) ->
+            val bmp = newBitmap()
+            drawWorksheet(Canvas(bmp), items, config, isAns, n)
+            pages.add(bmp)
         }
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: PartOfSpeechConfig, context: Context) {
         var pageNum = 1
-        val items = buildItems(config)
-        val info1 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-        val page1 = document.startPage(info1)
-        page1.canvas.drawColor(Color.WHITE)
-        drawWorksheet(page1.canvas, items, config, false)
-        document.finishPage(page1)
-        if (config.showAnswers) {
-            val info2 = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-            val page2 = document.startPage(info2)
-            page2.canvas.drawColor(Color.WHITE)
-            drawWorksheet(page2.canvas, items, config, true)
-            document.finishPage(page2)
+        buildPages(config).forEach { (items, isAns, n) ->
+            val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val page = document.startPage(info)
+            page.canvas.drawColor(Color.WHITE)
+            drawWorksheet(page.canvas, items, config, isAns, n)
+            document.finishPage(page)
         }
+    }
+
+    private fun buildPages(config: PartOfSpeechConfig): List<Triple<List<Any>, Boolean, Int>> {
+        val list = mutableListOf<Triple<List<Any>, Boolean, Int>>()
+        for (i in 0 until config.sheetsCount) {
+            val items = buildItems(config.copy(randomSeed = config.randomSeed + i))
+            list.add(Triple(items, false, i + 1))
+            if (config.showAnswers) list.add(Triple(items, true, i + 1))
+        }
+        return list
     }
 
     private fun buildItems(config: PartOfSpeechConfig): List<Any> {
         return when (config.taskType) {
-            PartOfSpeechTaskType.IDENTIFY ->
-                PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
-            PartOfSpeechTaskType.DISTRIBUTE ->
-                PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
-            PartOfSpeechTaskType.IN_SENTENCE ->
-                PartOfSpeechData.getRandomSentences(config.tasksCount, config.randomSeed)
-            PartOfSpeechTaskType.MIXED ->
-                PartOfSpeechData.getRandomMixed(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.IDENTIFY -> PartOfSpeechData.getRandomWords(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.DISTRIBUTE -> PartOfSpeechData.getRandomTriples(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.IN_SENTENCE -> PartOfSpeechData.getRandomSentences(config.tasksCount, config.randomSeed)
+            PartOfSpeechTaskType.MIXED -> PartOfSpeechData.getRandomMixed(config.tasksCount, config.randomSeed)
         }
     }
 
     private fun newBitmap(): Bitmap {
         val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        c.drawColor(Color.WHITE)
-        return bmp
+        val c = Canvas(bmp); c.drawColor(Color.WHITE); return bmp
     }
 
     private fun fitSize(text: String, start: Float, maxWidth: Float): Float {
@@ -88,7 +82,7 @@ object PartOfSpeechPdfDrawer {
         return size
     }
 
-    private fun drawWorksheet(canvas: Canvas, items: List<Any>, config: PartOfSpeechConfig, isAnswer: Boolean) {
+    private fun drawWorksheet(canvas: Canvas, items: List<Any>, config: PartOfSpeechConfig, isAnswer: Boolean, sheetNumber: Int) {
         val margin = 40f
         drawHeader(canvas, margin, isAnswer)
 
@@ -129,11 +123,10 @@ object PartOfSpeechPdfDrawer {
 
             when (item) {
                 is PartOfSpeechTriple -> {
-                    val title = "${item.noun.word} · ${item.adjective.word} · ${item.verb.word}"
                     val avail = colW - 48f
-                    val ts = fitSize(title, 16f, avail)
+                    val ts = fitSize(item.title, 16f, avail)
                     val tp = Paint(wordPaint).apply { textSize = ts }
-                    canvas.drawText(title, left + 36f, top + 35f, tp)
+                    canvas.drawText(item.title, left + 36f, top + 35f, tp)
                     if (isAnswer) {
                         canvas.drawText("Существительное: ${item.noun.word}", left + 36f, top + 60f, answerPaint)
                         canvas.drawText("Прилагательное: ${item.adjective.word}", left + 36f, top + 72f, answerPaint)
@@ -167,6 +160,9 @@ object PartOfSpeechPdfDrawer {
                 }
             }
         }
+
+        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+        canvas.drawText("Лист $sheetNumber${if (isAnswer) " · Ответы" else ""}", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, labelPaint)
     }
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
