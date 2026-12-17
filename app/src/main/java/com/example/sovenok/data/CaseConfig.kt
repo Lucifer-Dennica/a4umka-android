@@ -18,6 +18,6 @@ data class CaseConfig(
     val printGender: Boolean = false,
     val sheetsCount: Int = 1,
     val showHint: Boolean = true,
-    val randomSeed: Long = System.currentTimeMillis()
+    val randomSeed: Long = System.currentTimeMillis(),
     val showAnswers: Boolean = true,
 )
