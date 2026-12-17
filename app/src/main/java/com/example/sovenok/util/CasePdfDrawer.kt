@@ -200,6 +200,15 @@ object CasePdfDrawer {
         "В" -> "#1565C0"; "Т" -> "#6A1B9A"; "П" -> "#AD1457"; else -> "#333333"
     }
 
+    private fun genderOf(w: DeclineWord): String = when (w.declension) {
+        3 -> "ж. р."
+        2 -> { val lw = w.word.lowercase(); if (lw.endsWith("о") || lw.endsWith("е")) "ср. р." else "м. р." }
+        else -> {
+            val masc = listOf("папа", "дедушка", "дядя", "юноша", "мужчина", "старик", "мальчик", "друг")
+            if (w.word.lowercase() in masc) "м. р." else "ж. р."
+        }
+    }
+        
     // ---------- ПОДСКАЗКА (белый фон) ----------
     private fun drawHint(canvas: Canvas, x: Float, y: Float, width: Float) {
         val rect = RectF(x, y, x + width, y + 46f)
@@ -362,25 +371,75 @@ object CasePdfDrawer {
     // ---------- ОПРЕДЕЛИ СКЛОНЕНИЕ ----------
     private fun drawGender(canvas: Canvas, items: List<*>, isAnswer: Boolean, n: Int, config: CaseConfig) {
         val margin = 40f
-        if (isAnswer) drawHeader(canvas, margin, "Ответы", "Ответы", "для взрослого — проверить себя", true)
-        else drawHeader(canvas, margin, "✏️ Склоняем", "Определи склонение", "Напиши 1, 2 или 3 склонение у каждого слова", false)
-        if (!isAnswer && config.showHint) drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
-        val top = if (!isAnswer && config.showHint) 166f else 118f
+        if (isAnswer) drawHeader(canvas, margin, "✅ Ответы", "Ответы", "для взрослого — проверить себя", true)
+        else drawHeader(canvas, margin, "🔢 Склонение", "Определи склонение", "Обведи номер склонения у каждого слова", false)
+        val top = 118f
         val bottom = PAGE_HEIGHT - 30f
         @Suppress("UNCHECKED_CAST") val list = items as List<DeclineWord>
-        val availH = bottom - top; val rows = (list.size + 1) / 2; val rowH = availH / rows
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = textColor; typeface = sansBold }
-        val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = sansBold }
-        val colW = (PAGE_WIDTH - margin * 2) / 2f
+
+        if (isAnswer) {
+            val rows3 = (list.size + 2) / 3
+            val lineH = 20f
+            val boxH = 30f + rows3 * lineH + 12f
+            val boxRect = RectF(margin, top, PAGE_WIDTH - margin, top + boxH)
+            canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+            canvas.drawRoundRect(boxRect, 12f, 12f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+            val title = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
+            canvas.drawText("Определи склонение — лист $n", margin + 16f, top + 20f, title)
+            val ansPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
+            val colW = (PAGE_WIDTH - margin * 2 - 32f) / 3f
+            list.forEachIndexed { i, w ->
+                val col = i / rows3
+                val row = i % rows3
+                val cx = margin + 16f + col * colW
+                val cy = top + 38f + row * lineH
+                canvas.drawText("${w.word} — ${w.declension} скл. (${genderOf(w)})", cx, cy, ansPaint)
+            }
+            return
+        }
+
+        var blockTop = top
+        if (config.showHint) {
+            val hintRect = RectF(margin, top, PAGE_WIDTH - margin, top + 30f)
+            canvas.drawRoundRect(hintRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+            canvas.drawRoundRect(hintRect, 8f, 8f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+            val hintPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sans; textAlign = Paint.Align.CENTER }
+            canvas.drawText("1 — ж. и м. р. на -а, -я · 2 — м. р. без окончания, ср. р. на -о, -е · 3 — ж. р. на -ь", PAGE_WIDTH / 2f, top + 19f, hintPaint)
+            blockTop = top + 30f + 14f
+        }
+
+        val cols = 2
+        val colGap = 14f
+        val colW = (PAGE_WIDTH - margin * 2 - colGap) / cols
+        val rowGap = 8f
+        val rows = (list.size + 1) / 2
+        val availH = bottom - blockTop
+        val cardH = (availH - (rows - 1) * rowGap) / rows
+
+        val cardFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val cardStroke = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = textColor; typeface = hand }
+        val circFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val circStroke = Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+        val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+
         list.forEachIndexed { i, w ->
-            val cx = margin + (i % 2) * colW
-            val cy = top + (i / 2) * rowH + rowH / 2f
-            val label = "${i + 1}. ${w.word}"
-            canvas.drawText(label, cx, cy, wordPaint)
-            val x0 = cx + wordPaint.measureText(label) + 8f
-            if (isAnswer) canvas.drawText("${w.declension} скл.", x0, cy, ansPaint)
-            else canvas.drawLine(x0, cy - 1f, cx + colW - 14f, cy - 1f, linePaint)
+            val col = i % cols
+            val row = i / cols
+            val left = margin + col * (colW + colGap)
+            val t = blockTop + row * (cardH + rowGap)
+            val cr = RectF(left, t, left + colW, t + cardH)
+            canvas.drawRoundRect(cr, 10f, 10f, cardFill)
+            canvas.drawRoundRect(cr, 10f, 10f, cardStroke)
+            val cy = t + cardH / 2f
+            canvas.drawText(w.word, left + 16f, centeredBaseline(wordPaint, cy), wordPaint)
+            val lastX = left + colW - 18f
+            for (k in 0 until 3) {
+                val ccx = lastX - (2 - k) * 24f
+                canvas.drawCircle(ccx, cy, 11f, circFill)
+                canvas.drawCircle(ccx, cy, 11f, circStroke)
+                canvas.drawText("${k + 1}", ccx, centeredBaseline(numPaint, cy), numPaint)
+            }
         }
     }
 
