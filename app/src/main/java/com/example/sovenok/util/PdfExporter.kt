@@ -220,6 +220,12 @@ object PdfExporter {
         WordTransferPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "word_transfer_${System.currentTimeMillis()}.pdf")
     }
+
+    fun exportPartOfSpeech(context: Context, config: PartOfSpeechConfig): String? {
+        val document = PdfDocument()
+        PartOfSpeechPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "part_of_speech_${System.currentTimeMillis()}.pdf")
+    }
         
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
