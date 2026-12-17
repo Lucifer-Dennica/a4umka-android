@@ -99,7 +99,6 @@ object CasePdfDrawer {
         val left = margin
         val right = PAGE_WIDTH - margin
         val tableW = right - left
-        // границы колонок (7 колонок)
         val cols = floatArrayOf(0f, 0.195f, 0.335f, 0.470f, 0.660f, 0.775f, 0.890f, 1f)
         val cx = FloatArray(cols.size) { left + cols[it] * tableW }
         val headers = arrayOf("Падеж", "Вопросы", "Слово-помощник", "Предлоги", "1 скл.", "2 скл.", "3 скл.")
@@ -108,54 +107,56 @@ object CasePdfDrawer {
         val headH = 26f
         val rowH = 42f
         val tableH = headH + CaseData.tableRows.size * rowH
+        val radius = 10f
 
-        // фон заголовка
-        canvas.drawRect(left, top, right, top + headH, Paint().apply { color = headBg; style = Paint.Style.FILL })
-        val headPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        for (i in 0 until 7) {
-            val mid = (cx[i] + cx[i + 1]) / 2f
-            canvas.drawText(headers[i], mid, top + 17f, headPaint)
-        }
+        val tablePath = Path()
+        tablePath.addRoundRect(RectF(left, top, right, top + tableH), radius, radius, Path.Direction.CW)
 
-        // строки
         val namePaint = Paint().apply { isAntiAlias = true; textSize = 11f; typeface = sansBold }
         val abbrPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = grayColor; typeface = sans }
-        val qPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
-        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = Typeface.create(sans, Typeface.ITALIC) }
-        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 8.5f; color = grayColor; typeface = sans }
-        val formPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = Typeface.create(sansBold, Typeface.ITALIC) }
+        val qPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
+        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 8.5f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+        val formPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = Typeface.create(sansBold, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
 
-        CaseData.tableRows.forEachIndexed { ri, pair ->
+        canvas.save()
+        canvas.clipPath(tablePath)
+
+        canvas.drawRect(left, top, right, top + headH, Paint().apply { color = headBg; style = Paint.Style.FILL })
+        val headPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        for (i in 0 until 7) canvas.drawText(headers[i], (cx[i] + cx[i + 1]) / 2f, top + 17f, headPaint)
+
+        val rows = CaseData.tableRows
+        rows.forEachIndexed { ri, pair ->
             val type = pair.first
             val forms = pair.second
             val rTop = top + headH + ri * rowH
+            val cy = rTop + rowH / 2f
             if (ri % 2 == 0) canvas.drawRect(left, rTop, right, rTop + rowH, Paint().apply { color = rowBg; style = Paint.Style.FILL })
-            // цветная полоса слева
             canvas.drawRect(left, rTop, left + 4f, rTop + rowH, Paint().apply { color = c(type.colorHex); style = Paint.Style.FILL })
 
             namePaint.color = c(type.colorHex)
-            canvas.drawText(type.title, cx[0] + 10f, rTop + 18f, namePaint)
-            canvas.drawText(type.abbr, cx[0] + 10f, rTop + 32f, abbrPaint)
+            canvas.drawText(type.title, cx[0] + 12f, cy - 6f, namePaint)
+            canvas.drawText(type.abbr, cx[0] + 12f, cy + 11f, abbrPaint)
 
-            canvas.drawText(type.question, cx[1] + 8f, rTop + 26f, qPaint)
-            canvas.drawText(type.helper, cx[2] + 8f, rTop + 26f, helpPaint)
-            drawWrapped(canvas, cx[3] + 6f, rTop + 18f, cx[4] - cx[3] - 12f, type.prepositions, prepPaint, 11f)
-            canvas.drawText(forms.first, cx[4] + 6f, rTop + 26f, formPaint)
-            canvas.drawText(forms.second, cx[5] + 6f, rTop + 26f, formPaint)
-            canvas.drawText(forms.third, cx[6] + 6f, rTop + 26f, formPaint)
+            canvas.drawText(type.question, (cx[1] + cx[2]) / 2f, centeredBaseline(qPaint, cy), qPaint)
+            canvas.drawText(type.helper, (cx[2] + cx[3]) / 2f, centeredBaseline(helpPaint, cy), helpPaint)
+            drawWrappedCentered(canvas, (cx[3] + cx[4]) / 2f, cy, cx[4] - cx[3] - 12f, type.prepositions, prepPaint, 11f)
+            canvas.drawText(forms.first, (cx[4] + cx[5]) / 2f, centeredBaseline(formPaint, cy), formPaint)
+            canvas.drawText(forms.second, (cx[5] + cx[6]) / 2f, centeredBaseline(formPaint, cy), formPaint)
+            canvas.drawText(forms.third, (cx[6] + cx[7]) / 2f, centeredBaseline(formPaint, cy), formPaint)
         }
 
-        // сетка
-        val gridPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f; style = Paint.Style.STROKE }
-        canvas.drawRect(left, top, right, top + tableH, gridPaint)
-        for (i in 0..7) canvas.drawLine(cx[i], top, cx[i], top + tableH, gridPaint)
+        val gridPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f }
         canvas.drawLine(left, top + headH, right, top + headH, gridPaint)
-        for (r in 1 until CaseData.tableRows.size) {
+        for (r in 1 until rows.size) {
             val yy = top + headH + r * rowH
             canvas.drawLine(left, yy, right, yy, gridPaint)
         }
+        canvas.restore()
 
-        // Запоминалка
+        canvas.drawRoundRect(RectF(left, top, right, top + tableH), radius, radius, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+
         var memY = top + tableH + 18f
         val memRect = RectF(left, memY, right, memY + 34f)
         canvas.drawRoundRect(memRect, 6f, 6f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
@@ -173,7 +174,6 @@ object CasePdfDrawer {
             mx += wordPaint.measureText(w.substring(1)) + 5f
         }
 
-        // Склонения
         var declY = memY + 34f + 14f
         val declRect = RectF(left, declY, right, declY + 66f)
         canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = ruleBgColor; style = Paint.Style.FILL })
@@ -186,7 +186,6 @@ object CasePdfDrawer {
         canvas.drawText("3 склонение — ", left + 12f, declY + 54f, dBold)
         canvas.drawText("женский род с ь на конце: мышь, ночь, тетрадь.", left + 12f + dBold.measureText("3 склонение — "), declY + 54f, dPaint)
 
-        // Как определить
         var howY = declY + 66f + 14f
         val howRect = RectF(left, howY, right, howY + 92f)
         canvas.drawRoundRect(howRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
@@ -362,6 +361,30 @@ object CasePdfDrawer {
             if (isAnswer) canvas.drawText("${w.declension} скл.", x0, cy, ansPaint)
             else canvas.drawLine(x0, cy - 1f, cx + colW - 14f, cy - 1f, linePaint)
         }
+    }
+
+    private fun centeredBaseline(paint: Paint, cy: Float): Float =
+        cy - (paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2f
+
+    private fun drawWrappedCentered(canvas: Canvas, centerX: Float, cy: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
+        val oldAlign = paint.textAlign
+        paint.textAlign = Paint.Align.CENTER
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        val cur = StringBuilder()
+        for (w in words) {
+            val test = if (cur.isEmpty()) w else "$cur $w"
+            if (cur.isEmpty() || paint.measureText(test) <= maxWidth) {
+                if (cur.isNotEmpty()) cur.append(" ")
+                cur.append(w)
+            } else {
+                lines.add(cur.toString()); cur.clear(); cur.append(w)
+            }
+        }
+        if (cur.isNotEmpty()) lines.add(cur.toString())
+        val startY = cy - (lines.size - 1) * lineH / 2f
+        lines.forEachIndexed { i, l -> canvas.drawText(l, centerX, startY + i * lineH, paint) }
+        paint.textAlign = oldAlign
     }
 
     private fun drawWrapped(canvas: Canvas, x: Float, y: Float, maxWidth: Float, text: String, paint: Paint, lineH: Float) {
