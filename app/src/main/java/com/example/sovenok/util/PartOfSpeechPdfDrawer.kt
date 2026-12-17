@@ -73,6 +73,17 @@ object PartOfSpeechPdfDrawer {
         c.drawColor(Color.WHITE)
         return bmp
     }
+        
+    private fun fitSize(text: String, start: Float, maxWidth: Float): Float {
+        var size = start
+        val p = Paint().apply { typeface = sansBold }
+        while (size > 11f) {
+            p.textSize = size
+            if (p.measureText(text) <= maxWidth) break
+            size -= 0.5f
+        }
+        return size
+    }
 
     private fun drawWorksheet(canvas: Canvas, items: List<Any>, config: PartOfSpeechConfig, isAnswer: Boolean) {
         val margin = 40f
@@ -82,7 +93,7 @@ object PartOfSpeechPdfDrawer {
         var cardTop = 120f
         if (!isAnswer && config.showMemo) {
             drawMemoBox(canvas, margin, 108f, usableWidth)
-            cardTop = 198f
+            cardTop = 182f
         }
 
         val cols = 2
@@ -116,15 +127,18 @@ object PartOfSpeechPdfDrawer {
             when (item) {
                 is PartOfSpeechTriple -> {
                     val title = "${item.noun.word} · ${item.adjective.word} · ${item.verb.word}"
-                    canvas.drawText(title, left + 36f, top + 35f, wordPaint)
+                    val avail = colW - 48f
+                    val ts = fitSize(title, 16f, avail)
+                    val tp = Paint(wordPaint).apply { textSize = ts }
+                    canvas.drawText(title, left + 36f, top + 35f, tp)
                     if (isAnswer) {
-                        canvas.drawText("Существительное: ${item.noun.word}", left + 36f, top + 52f, answerPaint)
-                        canvas.drawText("Прилагательное: ${item.adjective.word}", left + 36f, top + 64f, answerPaint)
-                        canvas.drawText("Глагол: ${item.verb.word}", left + 36f, top + 76f, answerPaint)
+                        canvas.drawText("Существительное: ${item.noun.word}", left + 36f, top + 60f, answerPaint)
+                        canvas.drawText("Прилагательное: ${item.adjective.word}", left + 36f, top + 72f, answerPaint)
+                        canvas.drawText("Глагол: ${item.verb.word}", left + 36f, top + 84f, answerPaint)
                     } else {
-                        canvas.drawText("Запиши в нужные группы:", left + 36f, top + 52f, labelPaint)
-                        canvas.drawText("Сущ.: __________ Прил.: __________", left + 36f, top + 64f, labelPaint)
-                        canvas.drawText("Гл.: __________", left + 36f, top + 76f, labelPaint)
+                        canvas.drawText("Запиши в нужные группы:", left + 36f, top + 60f, labelPaint)
+                        canvas.drawText("Сущ.: __________ Прил.: __________", left + 36f, top + 72f, labelPaint)
+                        canvas.drawText("Гл.: __________", left + 36f, top + 84f, labelPaint)
                     }
                 }
                 is PartOfSpeechWord -> {
@@ -142,16 +156,16 @@ object PartOfSpeechPdfDrawer {
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
         val border = Paint().apply { color = ruleBorderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val rect = RectF(x, y, x + width, y + 78f)
+        val rect = RectF(x, y, x + width, y + 62f)
         canvas.drawRoundRect(rect, 8f, 8f, border)
 
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
-        canvas.drawText("Памятка", x + 12f, y + 16f, titlePaint)
+        canvas.drawText("Памятка", x + 12f, y + 14f, titlePaint)
 
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = textColor; typeface = sans }
-        canvas.drawText("Сущ. — предмет: кто? что? Прил. — признак предмета: какой? какая? какое? какие? Гл. — действие: что делает?", x + 12f, y + 30f, textPaint)
-        canvas.drawText("что делал? что сделает?", x + 12f, y + 42f, textPaint)
-        canvas.drawText("Поставь вопрос к слову и проверь его значение. Части речи и члены предложения — разные понятия.", x + 12f, y + 54f, textPaint)
+        canvas.drawText("Сущ. — предмет: кто? что? Прил. — признак предмета: какой? какая? какое? какие? Гл. — действие: что делает?", x + 12f, y + 27f, textPaint)
+        canvas.drawText("что делал? что сделает?", x + 12f, y + 38f, textPaint)
+        canvas.drawText("Поставь вопрос к слову и проверь его значение. Части речи и члены предложения — разные понятия.", x + 12f, y + 49f, textPaint)
     }
 
     private fun drawHeader(canvas: Canvas, margin: Float, isAnswer: Boolean) {
