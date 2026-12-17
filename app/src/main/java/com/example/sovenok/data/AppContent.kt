@@ -56,7 +56,8 @@ object AppContent {
         TaskItem("word_structure", "Состав слова", "Разбери слово по составу, найди однокоренные", "🌱", isInteractive = false),
         TaskItem("sentence_members", "Члены предложения", "Подлежащее, сказуемое и второстепенные члены", "✏️", isInteractive = false),
         TaskItem("syn_ant", "Синонимы и антонимы", "Синонимы и антонимы: подбери или выбери слово", "🔁", isInteractive = false),
-        TaskItem("word_transfer", "Перенос слов", "Учимся переносить слова со строки на строку", "✂️", isInteractive = false)
+        TaskItem("word_transfer", "Перенос слов", "Учимся переносить слова со строки на строку", "✂️", isInteractive = false),
+        TaskItem("part_of_speech", "Части речи", "Существительное, прилагательное, глагол", "📝", isInteractive = false)
     )
 
     private val handTasks = listOf(
