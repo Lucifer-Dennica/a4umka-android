@@ -226,6 +226,12 @@ object PdfExporter {
         PartOfSpeechPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "part_of_speech_${System.currentTimeMillis()}.pdf")
     }
+
+    fun exportCase(context: Context, config: CaseConfig): String? {
+        val document = PdfDocument()
+        CasePdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "cases_${System.currentTimeMillis()}.pdf")
+    }
         
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
