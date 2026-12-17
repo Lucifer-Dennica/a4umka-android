@@ -97,11 +97,11 @@ object WordTransferPdfDrawer {
 
             if (isAnswer) {
                 val ansText = if (canMode) {
-                    if (it.validTransfers.isNotEmpty()) "можно: " + it.validTransfers.joinToString("; ") else "нельзяз"
+                    if (it.validTransfers.isNotEmpty()) "можно: " + it.validTransfers.joinToString("; ") else "Переносить нельзя"
                 } else if (write) {
                     if (it.validTransfers.isNotEmpty()) it.validTransfers.joinToString("; ") else "Переносить нельзя"
                 } else {
-                    "Правильный ответ: ${letters.getOrElse(pt.correctIndex) { '?' }}) ${it.validTransfers.firstOrNull() ?: it.word}"
+                    "Правильный ответ: ${letters.getOrElse(pt.correctIndex) { '?' }}) ${pt.options[pt.correctIndex]}"
                 }
                 canvas.drawText(ansText, margin, top + 54f, ansPaint)
             } else {
@@ -109,7 +109,7 @@ object WordTransferPdfDrawer {
                 if (!write) {
                     var cx = margin
                     pt.options.forEachIndexed { oi, opt ->
-                        val txt = "${letters.getOrElse(oi) { '?' }}) $opt"
+                        val txt = if (opt == "Переносить нельзя") "○ $opt" else "○ $opt"
                         canvas.drawText(txt, cx, top + 54f, optPaint)
                         cx += optPaint.measureText(txt) + 18f
                     }
