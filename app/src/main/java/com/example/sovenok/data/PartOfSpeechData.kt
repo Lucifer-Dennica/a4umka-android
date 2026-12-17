@@ -1,0 +1,97 @@
+package com.example.sovenok.data
+
+import kotlin.random.Random
+
+object PartOfSpeechData {
+
+    private val words = listOf(
+        // Существительные одушевлённые
+        PartOfSpeechWord("мальчик", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("лиса", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("кот", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("птица", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("ученик", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("учитель", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("врач", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("повар", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("собака", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("медведь", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        
+        // Существительные неодушевлённые
+        PartOfSpeechWord("лодка", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("звезда", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("река", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("будильник", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("поезд", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("книга", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("стол", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("дом", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("дерево", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("солнце", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("луна", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("облако", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        
+        // Прилагательные мужской род
+        PartOfSpeechWord("быстрый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("большой", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("добрый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("пушистый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("рыжий", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("новый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("старый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("умный", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        
+        // Прилагательные женский род
+        PartOfSpeechWord("рыжая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("маленькая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("новая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("добрая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("красивая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("высокая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("низкая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("тихая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        
+        // Прилагательные средний род
+        PartOfSpeechWord("спелое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("большое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("маленькое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("доброе", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("красивое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("высокое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("низкое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        PartOfSpeechWord("тихое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
+        
+        // Прилагательные множественное число
+        PartOfSpeechWord("быстрые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("большие", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("добрые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("пушистые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("рыжие", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("новые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("старые", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        PartOfSpeechWord("умные", PartOfSpeech.ADJECTIVE, gender = Gender.PLURAL),
+        
+        // Глаголы
+        PartOfSpeechWord("летает", PartOfSpeech.VERB),
+        PartOfSpeechWord("едет", PartOfSpeech.VERB),
+        PartOfSpeechWord("дует", PartOfSpeech.VERB),
+        PartOfSpeechWord("поёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("падает", PartOfSpeech.VERB),
+        PartOfSpeechWord("светит", PartOfSpeech.VERB),
+        PartOfSpeechWord("плывёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("пишет", PartOfSpeech.VERB),
+        PartOfSpeechWord("улыбается", PartOfSpeech.VERB),
+        PartOfSpeechWord("лает", PartOfSpeech.VERB),
+        PartOfSpeechWord("бежит", PartOfSpeech.VERB),
+        PartOfSpeechWord("идёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("читает", PartOfSpeech.VERB),
+        PartOfSpeechWord("рисует", PartOfSpeech.VERB)
+    )
+
+    fun getRandomWords(count: Int, seed: Long): List<PartOfSpeechWord> {
+        val random = Random(seed)
+        return words.shuffled(random).take(minOf(count, words.size))
+    }
+
+    fun countAvailable(): Int = words.size
+}
