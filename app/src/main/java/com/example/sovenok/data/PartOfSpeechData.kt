@@ -16,6 +16,9 @@ object PartOfSpeechData {
         PartOfSpeechWord("повар", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
         PartOfSpeechWord("собака", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
         PartOfSpeechWord("медведь", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("заяц", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+        PartOfSpeechWord("бабочка", PartOfSpeech.NOUN, animacy = Animacy.ANIMATE),
+    
         
         // Существительные неодушевлённые
         PartOfSpeechWord("лодка", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
@@ -29,7 +32,14 @@ object PartOfSpeechData {
         PartOfSpeechWord("дерево", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
         PartOfSpeechWord("солнце", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
         PartOfSpeechWord("луна", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
-        PartOfSpeechWord("облако", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("облако", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),        
+        PartOfSpeechWord("ветер", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("звезда", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("ручей", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("цветок", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("снег", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+        PartOfSpeechWord("яблоко", PartOfSpeech.NOUN, animacy = Animacy.INANIMATE),
+      
         
         // Прилагательные мужской род
         PartOfSpeechWord("быстрый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
@@ -40,6 +50,8 @@ object PartOfSpeechData {
         PartOfSpeechWord("новый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         PartOfSpeechWord("старый", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         PartOfSpeechWord("умный", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("весенний", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
+        PartOfSpeechWord("старательный", PartOfSpeech.ADJECTIVE, gender = Gender.MASCULINE),
         
         // Прилагательные женский род
         PartOfSpeechWord("рыжая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
@@ -50,6 +62,8 @@ object PartOfSpeechData {
         PartOfSpeechWord("высокая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
         PartOfSpeechWord("низкая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
         PartOfSpeechWord("тихая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("молодая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),
+        PartOfSpeechWord("яркая", PartOfSpeech.ADJECTIVE, gender = Gender.FEMININE),        
         
         // Прилагательные средний род
         PartOfSpeechWord("спелое", PartOfSpeech.ADJECTIVE, gender = Gender.NEUTER),
@@ -85,12 +99,41 @@ object PartOfSpeechData {
         PartOfSpeechWord("бежит", PartOfSpeech.VERB),
         PartOfSpeechWord("идёт", PartOfSpeech.VERB),
         PartOfSpeechWord("читает", PartOfSpeech.VERB),
-        PartOfSpeechWord("рисует", PartOfSpeech.VERB)
+        PartOfSpeechWord("рисует", PartOfSpeech.VERB),
+        PartOfSpeechWord("звонит", PartOfSpeech.VERB),
+        PartOfSpeechWord("растёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("течёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("улыбается", PartOfSpeech.VERB),
+        PartOfSpeechWord("мерцает", PartOfSpeech.VERB),
+        PartOfSpeechWord("лает", PartOfSpeech.VERB),
+        PartOfSpeechWord("прячется", PartOfSpeech.VERB),
+        PartOfSpeechWord("журчит", PartOfSpeech.VERB),
+        PartOfSpeechWord("плывёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("дует", PartOfSpeech.VERB),
+        PartOfSpeechWord("падает", PartOfSpeech.VERB),
+        PartOfSpeechWord("светит", PartOfSpeech.VERB),
+        PartOfSpeechWord("летает", PartOfSpeech.VERB),
+        PartOfSpeechWord("поёт", PartOfSpeech.VERB),
+        PartOfSpeechWord("смеётся", PartOfSpeech.VERB),
+        PartOfSpeechWord("мурлычет", PartOfSpeech.VERB),
+        PartOfSpeechWord("искрится", PartOfSpeech.VERB),
+        PartOfSpeechWord("прыгает", PartOfSpeech.VERB),        
     )
 
     fun getRandomWords(count: Int, seed: Long): List<PartOfSpeechWord> {
         val random = Random(seed)
         return words.shuffled(random).take(minOf(count, words.size))
+    }
+
+    fun getRandomTriples(count: Int, seed: Long): List<PartOfSpeechTriple> {
+        val random = Random(seed)
+        val nouns = words.filter { it.partOfSpeech == PartOfSpeech.NOUN }.shuffled(random)
+        val adjectives = words.filter { it.partOfSpeech == PartOfSpeech.ADJECTIVE }.shuffled(random)
+        val verbs = words.filter { it.partOfSpeech == PartOfSpeech.VERB }.shuffled(random)
+        
+        return (0 until minOf(count, nouns.size, adjectives.size, verbs.size)).map {
+            PartOfSpeechTriple(nouns[it], adjectives[it], verbs[it])
+        }
     }
 
     fun countAvailable(): Int = words.size
