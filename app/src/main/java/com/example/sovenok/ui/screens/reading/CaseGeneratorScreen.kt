@@ -78,7 +78,7 @@ fun CaseGeneratorScreen(onBack: () -> Unit) {
                         Text("Сколько листов каждого задания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (1..6).forEach { count ->
+                            (1..3).forEach { count ->
                                 FilterChip(selected = config.sheetsCount == count, onClick = { config = config.copy(sheetsCount = count) }, label = { Text("$count") })
                             }
                         }
