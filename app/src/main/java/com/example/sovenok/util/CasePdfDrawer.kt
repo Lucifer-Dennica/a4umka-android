@@ -42,57 +42,146 @@ object CasePdfDrawer {
     fun generatePreview(config: CaseConfig, context: Context): List<Bitmap> {
         loadHand(context)
         val pages = mutableListOf<Bitmap>()
-        buildPages(config).forEach { (kind, payload, isAns, n) ->
-            val bmp = newBitmap()
-            val c = Canvas(bmp); c.drawColor(Color.WHITE)
-            when (kind) {
-                0 -> drawTable(c, config)
-                1 -> drawIdentify(c, payload as List<*>, isAns, n, config)
-                2 -> drawDecline(c, payload as List<*>, isAns, n, config)
-                3 -> drawGender(c, payload as List<*>, isAns, n, config)
-            }
-            pages.add(bmp)
-        }
+        if (config.printTable) pages.add(renderPage { drawTable(it, config) })
+        if (config.printIdentify) for (i in 0 until config.sheetsCount)
+            pages.add(renderPage { drawIdentify(it, CaseData.getIdentify(10, config.randomSeed + i), false, i + 1, config) })
+        if (config.printDecline) for (i in 0 until config.sheetsCount)
+            pages.add(renderPage { drawDecline(it, CaseData.getDecline(3, config.randomSeed + 100 + i), false, i + 1, config) })
+        if (config.printGender) for (i in 0 until config.sheetsCount)
+            pages.add(renderPage { drawGender(it, CaseData.getGender(18, config.randomSeed + 200 + i), false, i + 1, config) })
+        if (config.showAnswers) pages.addAll(renderAnswerPages(config))
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: CaseConfig, context: Context) {
         loadHand(context)
         var pageNum = 1
-        buildPages(config).forEach { (kind, payload, isAns, n) ->
+        val render: (Canvas) -> Unit -> Unit = { block ->
             val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-            val page = document.startPage(info)
-            page.canvas.drawColor(Color.WHITE)
-            when (kind) {
-                0 -> drawTable(page.canvas, config)
-                1 -> drawIdentify(page.canvas, payload as List<*>, isAns, n, config)
-                2 -> drawDecline(page.canvas, payload as List<*>, isAns, n, config)
-                3 -> drawGender(page.canvas, payload as List<*>, isAns, n, config)
+            val page = document.startPage(info); page.canvas.drawColor(Color.WHITE)
+            block(page.canvas); document.finishPage(page)
+        }
+        if (config.printTable) render { drawTable(it, config) }
+        if (config.printIdentify) for (i in 0 until config.sheetsCount)
+            render { drawIdentify(it, CaseData.getIdentify(10, config.randomSeed + i), false, i + 1, config) }
+        if (config.printDecline) for (i in 0 until config.sheetsCount)
+            render { drawDecline(it, CaseData.getDecline(3, config.randomSeed + 100 + i), false, i + 1, config) }
+        if (config.printGender) for (i in 0 until config.sheetsCount)
+            render { drawGender(it, CaseData.getGender(18, config.randomSeed + 200 + i), false, i + 1, config) }
+        if (config.showAnswers) {
+            val blocks = answerBlocks(config)
+            var y = 118f; var canvas: Canvas? = null
+            blocks.forEach { b ->
+                val bh = b.height
+                if (canvas == null || y + bh > PAGE_HEIGHT - 30f) {
+                    canvas?.let { /* bitmap-лист уже в списке ниже не нужен для pdf */ }
+                    val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                    val page = document.startPage(info); page.canvas.drawColor(Color.WHITE)
+                    drawHeader(page.canvas, 40f, "✅ Ответы", "Ответы", "для взрослого — проверить себя", true)
+                    y = 118f; canvas = page.canvas
+                }
+                drawAnswerBlock(canvas!!, b, y); y += bh + 14f
+                if (y >= PAGE_HEIGHT - 30f) {
+                    document.finishPage(document.pages.let { it } as PdfDocument.Page) 
+                }
             }
-            document.finishPage(page)
         }
     }
 
-    private data class Quad(val kind: Int, val payload: List<Any>, val isAns: Boolean, val n: Int)
+    private fun renderPage(block: (Canvas) -> Unit): Bitmap {
+        val bmp = newBitmap(); block(Canvas(bmp)); return bmp
+    }
 
-    private fun buildPages(config: CaseConfig): List<Quad> {
-        val list = mutableListOf<Quad>()
-        if (config.printTable) list.add(Quad(0, emptyList(), false, 1))
+    private fun renderAnswerPages(config: CaseConfig): List<Bitmap> {
+        val out = mutableListOf<Bitmap>()
+        val blocks = answerBlocks(config)
+        var canvas: Canvas? = null; var y = 0f
+        blocks.forEach { b ->
+            if (canvas == null || y + b.height > PAGE_HEIGHT - 30f) {
+                val bmp = newBitmap()
+                drawHeader(Canvas(bmp), 40f, "✅ Ответы", "Ответы", "для взрослого — проверить себя", true)
+                canvas = Canvas(bmp); out.add(bmp); y = 118f
+            }
+            drawAnswerBlock(canvas!!, b, y); y += b.height + 14f
+        }
+        return out
+    }
+
+    private data class AnswerBlock(val kind: Int, val title: String, val items: List<Any>, val height: Float)
+
+    private fun answerBlocks(config: CaseConfig): List<AnswerBlock> {
+        val res = mutableListOf<AnswerBlock>()
         if (config.printIdentify) for (i in 0 until config.sheetsCount) {
-            val items = CaseData.getIdentify(10, config.randomSeed + i)
-            list.add(Quad(1, items, false, i + 1)); list.add(Quad(1, items, true, i + 1))
+            val l = CaseData.getIdentify(10, config.randomSeed + i)
+            res.add(AnswerBlock(1, "Определи падеж — лист ${i + 1}", l, 30f + ((l.size + 1) / 2) * 20f + 12f))
         }
         if (config.printDecline) for (i in 0 until config.sheetsCount) {
-            val items = CaseData.getDecline(3, config.randomSeed + 100 + i)
-            list.add(Quad(2, items, false, i + 1)); list.add(Quad(2, items, true, i + 1))
+            val l = CaseData.getDecline(3, config.randomSeed + 100 + i)
+            res.add(AnswerBlock(2, "Просклоняй слово — лист ${i + 1}", l, 30f + 150f + 12f))
         }
         if (config.printGender) for (i in 0 until config.sheetsCount) {
-            val items = CaseData.getGender(18, config.randomSeed + 200 + i)
-            list.add(Quad(3, items, false, i + 1)); list.add(Quad(3, items, true, i + 1))
+            val l = CaseData.getGender(18, config.randomSeed + 200 + i)
+            res.add(AnswerBlock(3, "Определи склонение — лист ${i + 1}", l, 30f + ((l.size + 2) / 3) * 20f + 12f))
         }
-        return list
+        return res
     }
 
+    private fun drawAnswerBlock(canvas: Canvas, b: AnswerBlock, y: Float) {
+        val margin = 40f
+        val rect = RectF(margin, y, PAGE_WIDTH - margin, y + b.height)
+        canvas.drawRoundRect(rect, 12f, 12f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(rect, 12f, 12f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+        val title = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
+        canvas.drawText(b.title, margin + 16f, y + 20f, title)
+        val ansPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
+        val formPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = textColor; typeface = hand }
+        val dashPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f; pathEffect = DashPathEffect(floatArrayOf(3f, 3f), 0f) }
+        val abbrP = Paint().apply { isAntiAlias = true; textSize = 10f; typeface = sansBold }
+        val wordLabel = Paint().apply { isAntiAlias = true; textSize = 12f; color = textColor; typeface = sans }
+        val handPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = handColor; typeface = hand }
+        when (b.kind) {
+            1 -> {
+                @Suppress("UNCHECKED_CAST") val list = b.items as List<CaseData.IdentifyItem>
+                val colW = (PAGE_WIDTH - margin * 2 - 32f) / 2f
+                list.forEachIndexed { i, it ->
+                    val cx = margin + 16f + (i % 2) * colW
+                    val cy = y + 38f + (i / 2) * 20f
+                    val word = it.target.trimEnd('.', ',', ';', ':', '!', '?')
+                    canvas.drawText("${i + 1}. $word — ${it.case.title.lowercase()} (${it.case.question})", cx, cy, ansPaint)
+                }
+            }
+            2 -> {
+                @Suppress("UNCHECKED_CAST") val list = b.items as List<DeclineWord>
+                val innerLeft = margin + 12f; val innerRight = PAGE_WIDTH - margin - 12f; val gap = 10f
+                val cardW = (innerRight - innerLeft - 2 * gap) / 3f; val cardH = 150f; val cy0 = y + 30f
+                list.forEachIndexed { wi, w ->
+                    val cx = innerLeft + wi * (cardW + gap)
+                    val cr = RectF(cx, cy0, cx + cardW, cy0 + cardH)
+                    canvas.drawRoundRect(cr, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+                    canvas.drawRoundRect(cr, 8f, 8f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f })
+                    canvas.drawText("Слово: ", cx + 10f, cy0 + 20f, wordLabel)
+                    canvas.drawText(w.word, cx + 10f + wordLabel.measureText("Слово: "), cy0 + 20f, handPaint)
+                    CaseType.values().forEachIndexed { pi, ct ->
+                        val ry = cy0 + 38f + pi * 18f
+                        abbrP.color = c(ct.colorHex)
+                        canvas.drawText(ct.abbr, cx + 10f, ry, abbrP)
+                        canvas.drawText(w.forms[pi], cx + 10f + abbrP.measureText(ct.abbr) + 8f, ry, formPaint)
+                        if (pi < 5) canvas.drawLine(cx + 10f, ry + 5f, cx + cardW - 10f, ry + 5f, dashPaint)
+                    }
+                }
+            }
+            3 -> {
+                @Suppress("UNCHECKED_CAST") val list = b.items as List<DeclineWord>
+                val rows3 = (list.size + 2) / 3; val colW = (PAGE_WIDTH - margin * 2 - 32f) / 3f
+                list.forEachIndexed { i, w ->
+                    val col = i / rows3; val row = i % rows3
+                    val cx = margin + 16f + col * colW; val cy = y + 38f + row * 20f
+                    canvas.drawText("${w.word} — ${w.declension} скл. (${genderOf(w)})", cx, cy, ansPaint)
+                }
+            }
+        }
+    }
+    
     private fun newBitmap(): Bitmap {
         val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp); c.drawColor(Color.WHITE); return bmp
@@ -418,7 +507,7 @@ object CasePdfDrawer {
 
         val cardFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val cardStroke = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 15f; color = textColor; typeface = hand }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 19f; color = textColor; typeface = hand }
         val circFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val circStroke = Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f }
         val numPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
