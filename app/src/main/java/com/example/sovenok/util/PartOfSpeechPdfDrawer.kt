@@ -161,8 +161,8 @@ object PartOfSpeechPdfDrawer {
             }
         }
 
-        val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Лист $sheetNumber${if (isAnswer) " · Ответы" else ""}", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, labelPaint)
+        val footerLabelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+        canvas.drawText("Лист $sheetNumber${if (isAnswer) " · Ответы" else ""}", PAGE_WIDTH / 2f, PAGE_HEIGHT - 12f, footerLabelPaint)
     }
 
     private fun drawMemoBox(canvas: Canvas, x: Float, y: Float, width: Float) {
