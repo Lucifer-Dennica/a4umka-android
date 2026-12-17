@@ -12,8 +12,8 @@ enum class CaseType(val title: String, val abbr: String, val question: String, v
 data class CaseConfig(
     val printTable: Boolean = true,
     val printIdentify: Boolean = true,
-    val printDecline: Boolean = true,
-    val printGender: Boolean = true,
+    val printDecline: Boolean = false,
+    val printGender: Boolean = false,
     val sheetsCount: Int = 1,
     val showHint: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
