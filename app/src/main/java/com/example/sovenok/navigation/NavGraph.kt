@@ -119,6 +119,7 @@ fun NavGraph() {
                 categoryId == "reading" && taskId == "crossword" -> CrosswordGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "sentence_members" -> SentenceMembersGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "word_transfer" -> WordTransferGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading" && taskId == "part_of_speech" -> PartOfSpeechGeneratorScreen(onBack = { navController.popBackStack() })
                 
                 categoryId == "reading" && taskId == "custom_crossword" -> CustomCrosswordGeneratorScreen(
                     onBack = { navController.popBackStack() },
