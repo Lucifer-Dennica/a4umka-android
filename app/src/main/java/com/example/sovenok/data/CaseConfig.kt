@@ -9,6 +9,8 @@ enum class CaseType(val title: String, val abbr: String, val question: String, v
     PREPOSITIONAL("Предложный", "П. п.", "о ком? о чём?", "думаю о", "о, об, в, на, при", "#AD1457")
 }
 
+data class DeclineWord(val word: String, val declension: Int, val forms: List<String>)
+
 data class CaseConfig(
     val printTable: Boolean = true,
     val printIdentify: Boolean = true,
