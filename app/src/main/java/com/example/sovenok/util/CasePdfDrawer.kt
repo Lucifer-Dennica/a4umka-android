@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -23,6 +22,7 @@ object CasePdfDrawer {
     private val ruleBorderColor = Color.parseColor("#81C784")
     private val grayColor = Color.GRAY
     private val headBg = Color.parseColor("#F5F0E1")
+    private val rowBg = Color.parseColor("#FAF7EF")
     private val dashed = Color.parseColor("#C8A97A")
 
     private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -61,10 +61,11 @@ object CasePdfDrawer {
         }
     }
 
-    // kind: 0 table, 1 identify, 2 decline, 3 gender
+    private data class Quad(val kind: Int, val payload: List<Any>, val isAns: Boolean, val n: Int)
+
     private fun buildPages(config: CaseConfig): List<Quad> {
         val list = mutableListOf<Quad>()
-        if (config.printTable) list.add(Quad(0, emptyList<Any>(), false, 1))
+        if (config.printTable) list.add(Quad(0, emptyList(), false, 1))
         if (config.printIdentify) for (i in 0 until config.sheetsCount) {
             val items = CaseData.getIdentify(10, config.randomSeed + i)
             list.add(Quad(1, items, false, i + 1))
@@ -83,8 +84,6 @@ object CasePdfDrawer {
         return list
     }
 
-    private data class Quad(val kind: Int, val payload: List<Any>, val isAns: Boolean, val n: Int)
-
     private fun newBitmap(): Bitmap {
         val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp); c.drawColor(Color.WHITE); return bmp
@@ -98,80 +97,86 @@ object CasePdfDrawer {
         drawHeader(canvas, margin, "Таблица", "Падежи русского языка", "вопросы, слова-помощники, предлоги и примеры для трёх склонений", false)
 
         val left = margin
-        val cols = floatArrayOf(0f, 100f, 185f, 255f, 365f, 425f, 485f, 535f)
+        val right = PAGE_WIDTH - margin
+        val tableW = right - left
+        // границы колонок (7 колонок)
+        val cols = floatArrayOf(0f, 0.195f, 0.335f, 0.470f, 0.660f, 0.775f, 0.890f, 1f)
+        val cx = FloatArray(cols.size) { left + cols[it] * tableW }
         val headers = arrayOf("Падеж", "Вопросы", "Слово-помощник", "Предлоги", "1 скл.", "2 скл.", "3 скл.")
 
-        var y = 118f
-        val rowH = 40f
-        val headH = 24f
+        val top = 118f
+        val headH = 26f
+        val rowH = 42f
+        val tableH = headH + CaseData.tableRows.size * rowH
 
-        val tablePaint = Paint().apply { color = Color.parseColor("#EDE7D8"); style = Paint.Style.FILL }
-        canvas.drawRect(left, y, left + 535f, y + headH, tablePaint)
+        // фон заголовка
+        canvas.drawRect(left, top, right, top + headH, Paint().apply { color = headBg; style = Paint.Style.FILL })
         val headPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         for (i in 0 until 7) {
-            val cx = left + (cols[i] + cols[i + 1]) / 2f
-            canvas.drawText(headers[i], cx, y + 16f, headPaint)
+            val mid = (cx[i] + cx[i + 1]) / 2f
+            canvas.drawText(headers[i], mid, top + 17f, headPaint)
         }
-        y += headH
 
-        val namePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
+        // строки
+        val namePaint = Paint().apply { isAntiAlias = true; textSize = 11f; typeface = sansBold }
         val abbrPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = grayColor; typeface = sans }
         val qPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
-        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = sansBold }
-        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 9f; color = grayColor; typeface = sans }
-        val formPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
+        val helpPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = numBgColor; typeface = Typeface.create(sans, Typeface.ITALIC) }
+        val prepPaint = Paint().apply { isAntiAlias = true; textSize = 8.5f; color = grayColor; typeface = sans }
+        val formPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = Typeface.create(sansBold, Typeface.ITALIC) }
 
-        val rows = CaseData.tableRows
-        rows.forEachIndexed { ri, (type, forms) ->
-            val top = y + ri * rowH
-            // чередующийся фон
-            if (ri % 2 == 0) {
-                canvas.drawRect(left, top, left + 535f, top + rowH, Paint().apply { color = Color.parseColor("#FAF7EF"); style = Paint.Style.FILL })
-            }
-            // цветная полоса
-            canvas.drawRect(left, top, left + 4f, top + rowH, Paint().apply { color = c(type.colorHex); style = Paint.Style.FILL })
+        CaseData.tableRows.forEachIndexed { ri, pair ->
+            val type = pair.first
+            val forms = pair.second
+            val rTop = top + headH + ri * rowH
+            if (ri % 2 == 0) canvas.drawRect(left, rTop, right, rTop + rowH, Paint().apply { color = rowBg; style = Paint.Style.FILL })
+            // цветная полоса слева
+            canvas.drawRect(left, rTop, left + 4f, rTop + rowH, Paint().apply { color = c(type.colorHex); style = Paint.Style.FILL })
 
-            val nameP = Paint(namePaint).apply { color = c(type.colorHex) }
-            canvas.drawText(type.title, left + cols[0] + 10f, top + 17f, nameP)
-            canvas.drawText(type.abbr, left + cols[0] + 10f, top + 31f, abbrPaint)
+            namePaint.color = c(type.colorHex)
+            canvas.drawText(type.title, cx[0] + 10f, rTop + 18f, namePaint)
+            canvas.drawText(type.abbr, cx[0] + 10f, rTop + 32f, abbrPaint)
 
-            canvas.drawText(type.question, left + cols[1] + 8f, top + 24f, qPaint)
-            canvas.drawText(type.helper, left + cols[2] + 8f, top + 24f, helpPaint)
-            drawWrapped(canvas, left + cols[3] + 6f, top + 16f, cols[4] - cols[3] - 10f, type.prepositions, prepPaint, 11f)
-            canvas.drawText(forms.first, left + cols[4] + 6f, top + 24f, formPaint)
-            canvas.drawText(forms.second, left + cols[5] + 6f, top + 24f, formPaint)
-            canvas.drawText(forms.third, left + cols[6] + 6f, top + 24f, formPaint)
+            canvas.drawText(type.question, cx[1] + 8f, rTop + 26f, qPaint)
+            canvas.drawText(type.helper, cx[2] + 8f, rTop + 26f, helpPaint)
+            drawWrapped(canvas, cx[3] + 6f, rTop + 18f, cx[4] - cx[3] - 12f, type.prepositions, prepPaint, 11f)
+            canvas.drawText(forms.first, cx[4] + 6f, rTop + 26f, formPaint)
+            canvas.drawText(forms.second, cx[5] + 6f, rTop + 26f, formPaint)
+            canvas.drawText(forms.third, cx[6] + 6f, rTop + 26f, formPaint)
         }
-        val tableBottom = y + rows.size * rowH
+
         // сетка
-        val gridPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f }
-        canvas.drawRect(left, 118f, left + 535f, tableBottom, gridPaint)
-        for (i in 0 until 7) canvas.drawLine(left + cols[i], 118f, left + cols[i], tableBottom, gridPaint)
-        for (r in 0..rows.size) canvas.drawLine(left, 118f + headH + r * rowH, left + 535f, 118f + headH + r * rowH, gridPaint)
+        val gridPaint = Paint().apply { color = borderColor; strokeWidth = 0.8f; style = Paint.Style.STROKE }
+        canvas.drawRect(left, top, right, top + tableH, gridPaint)
+        for (i in 0..7) canvas.drawLine(cx[i], top, cx[i], top + tableH, gridPaint)
+        canvas.drawLine(left, top + headH, right, top + headH, gridPaint)
+        for (r in 1 until CaseData.tableRows.size) {
+            val yy = top + headH + r * rowH
+            canvas.drawLine(left, yy, right, yy, gridPaint)
+        }
 
         // Запоминалка
-        var memY = tableBottom + 18f
-        val memRect = RectF(left, memY, left + 535f, memY + 34f)
-        val memBorder = Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 3f), 0f) }
-        canvas.drawRoundRect(memRect, 6f, 6f, memBorder)
+        var memY = top + tableH + 18f
+        val memRect = RectF(left, memY, right, memY + 34f)
+        canvas.drawRoundRect(memRect, 6f, 6f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(memRect, 6f, 6f, Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 3f), 0f) })
         val memLabel = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
-        canvas.drawText("Запоминалка:", left + 12f, memY + 21f, memLabel)
+        canvas.drawText("Запоминалка:", left + 14f, memY + 22f, memLabel)
         val wordPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = textColor; typeface = sansBold }
         val memWords = listOf("Иван" to "И", "Родил" to "Р", "Девочку," to "Д", "Велел" to "В", "Тащить" to "Т", "Пёлёнку." to "П")
-        var mx = left + 12f + memLabel.measureText("Запоминалка:") + 8f
+        var mx = left + 14f + memLabel.measureText("Запоминалка:") + 8f
         memWords.forEach { (w, letter) ->
             val lp = Paint(wordPaint).apply { color = c(colorForLetter(letter)) }
-            canvas.drawText(letter, mx, memY + 21f, lp)
+            canvas.drawText(letter, mx, memY + 22f, lp)
             mx += lp.measureText(letter)
-            canvas.drawText(w.substring(1), mx, memY + 21f, wordPaint)
+            canvas.drawText(w.substring(1), mx, memY + 22f, wordPaint)
             mx += wordPaint.measureText(w.substring(1)) + 5f
         }
 
         // Склонения
         var declY = memY + 34f + 14f
-        val declBox = Paint().apply { color = ruleBgColor; style = Paint.Style.FILL }
-        val declRect = RectF(left, declY, left + 535f, declY + 66f)
-        canvas.drawRoundRect(declRect, 8f, 8f, declBox)
+        val declRect = RectF(left, declY, right, declY + 66f)
+        canvas.drawRoundRect(declRect, 8f, 8f, Paint().apply { color = ruleBgColor; style = Paint.Style.FILL })
         val dPaint = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sans }
         val dBold = Paint().apply { isAntiAlias = true; textSize = 9.5f; color = textColor; typeface = sansBold }
         canvas.drawText("1 склонение — ", left + 12f, declY + 18f, dBold)
@@ -183,7 +188,7 @@ object CasePdfDrawer {
 
         // Как определить
         var howY = declY + 66f + 14f
-        val howRect = RectF(left, howY, left + 535f, howY + 92f)
+        val howRect = RectF(left, howY, right, howY + 92f)
         canvas.drawRoundRect(howRect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
         canvas.drawRoundRect(howRect, 8f, 8f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
         val howTitle = Paint().apply { isAntiAlias = true; textSize = 11f; color = numBgColor; typeface = sansBold }
@@ -246,6 +251,7 @@ object CasePdfDrawer {
 
         var top = if (!isAnswer && config.showHint) 166f else 118f
         val bottom = PAGE_HEIGHT - 30f
+        @Suppress("UNCHECKED_CAST")
         val list = items as List<CaseData.IdentifyItem>
 
         if (isAnswer) {
@@ -279,7 +285,6 @@ object CasePdfDrawer {
             canvas.drawCircle(margin + 14f, ty + 18f, 11f, numBg)
             canvas.drawText("${i + 1}", margin + 14f, ty + 21.5f, numT)
             canvas.drawText(it.sentence, margin + 34f, ty + 18f, sentPaint)
-            // подчёркивание target
             val sIdx = it.sentence.indexOf(it.target)
             if (sIdx >= 0) {
                 val x0 = margin + 34f + sentPaint.measureText(it.sentence.substring(0, sIdx))
@@ -287,21 +292,13 @@ object CasePdfDrawer {
                 canvas.drawLine(x0, ty + 22f, x1, ty + 22f, underPaint)
             }
             val fy = ty + 38f
+            val halfW = (PAGE_WIDTH - margin * 2 - 34f - 12f) / 2f
             canvas.drawText("вопрос:", margin + 34f, fy, fieldPaint)
-            canvas.drawLine(margin + 34f + fieldPaint.measureText("вопрос:") + 4f, fy - 2f, margin + 34f + colWFor(margin), fy - 2f, linePaint)
-            canvas.drawText("падеж:", margin + 34f + colWFor(margin) + 12f, fy, fieldPaint)
-            canvas.drawLine(margin + 34f + colWFor(margin) + 12f + fieldPaint.measureText("падеж:") + 4f, fy - 2f, PAGE_WIDTH - margin - 10f, fy - 2f, linePaint)
+            canvas.drawLine(margin + 34f + fieldPaint.measureText("вопрос:") + 4f, fy - 2f, margin + 34f + halfW, fy - 2f, linePaint)
+            canvas.drawText("падеж:", margin + 34f + halfW + 12f, fy, fieldPaint)
+            canvas.drawLine(margin + 34f + halfW + 12f + fieldPaint.measureText("падеж:") + 4f, fy - 2f, PAGE_WIDTH - margin - 10f, fy - 2f, linePaint)
             if (i < list.size - 1) canvas.drawLine(margin + 10f, ty + rowH - 4f, PAGE_WIDTH - margin - 10f, ty + rowH - 4f, dashPaint)
         }
-    }
-
-    private fun colWFor(margin: Float): Float {
-        val total = PAGE_WIDTH - margin * 2 - 34f - 12f - fieldPaintW() - 10f
-        return total / 2f
-    }
-    private fun fieldPaintW(): Float {
-        val p = Paint().apply { textSize = 10f; typeface = sans }
-        return p.measureText("падеж:") + 4f
     }
 
     // ---------- ПРОСКЛОНЯЙ СЛОВО ----------
@@ -312,6 +309,7 @@ object CasePdfDrawer {
         if (!isAnswer && config.showHint) drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
         var top = if (!isAnswer && config.showHint) 166f else 118f
         val bottom = PAGE_HEIGHT - 30f
+        @Suppress("UNCHECKED_CAST")
         val list = items as List<DeclineWord>
         val availH = bottom - top
         val blockH = availH / list.size
@@ -345,6 +343,7 @@ object CasePdfDrawer {
         if (!isAnswer && config.showHint) drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
         var top = if (!isAnswer && config.showHint) 166f else 118f
         val bottom = PAGE_HEIGHT - 30f
+        @Suppress("UNCHECKED_CAST")
         val list = items as List<DeclineWord>
         val availH = bottom - top
         val rows = (list.size + 1) / 2
