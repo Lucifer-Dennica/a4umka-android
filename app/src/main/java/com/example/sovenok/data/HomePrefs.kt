@@ -14,24 +14,45 @@ object HomePrefs {
     private val KEY_HIDDEN = stringPreferencesKey("hidden")
     private val KEY_FAV = stringPreferencesKey("favorites")
     private val KEY_STYLE = stringPreferencesKey("icon_style")
+    private val KEY_TASK_ORDER = stringPreferencesKey("task_order")
+    private val KEY_HIDDEN_TASKS = stringPreferencesKey("hidden_tasks")
+    private val KEY_COMPACT_TASKS = stringPreferencesKey("compact_tasks")
 
-    fun read(context: Context): Flow<HomeLayout> = context.homeDataStore.data.map { prefs ->
+    fun read(context: Context): Flow<HomeLayout> = context.homeDataStore.data.map { p ->
         val known = AppContent.categories.map { it.id }
-        val rawOrder = prefs[KEY_ORDER]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+        val rawOrder = p[KEY_ORDER]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
         val order = rawOrder.filter { it in known } + known.filterNot { it in rawOrder }
-        val hidden = (prefs[KEY_HIDDEN]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet())
+        val hidden = (p[KEY_HIDDEN]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet())
             .filter { it in known }.toSet()
-        val favorites = prefs[KEY_FAV]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
-        val style = if (prefs[KEY_STYLE] == "compact") IconStyle.COMPACT else IconStyle.NORMAL
-        HomeLayout(order, hidden, favorites, style)
+        val favorites = p[KEY_FAV]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+        val style = if (p[KEY_STYLE] == "compact") IconStyle.COMPACT else IconStyle.NORMAL
+        val taskOrder = decodeMap(p[KEY_TASK_ORDER] ?: "")
+        val hiddenTasks = decodeMap(p[KEY_HIDDEN_TASKS] ?: "").mapValues { it.value.toSet() }
+        val compact = p[KEY_COMPACT_TASKS] == "1"
+        HomeLayout(order, hidden, favorites, style, taskOrder, hiddenTasks, compact)
     }
 
-    suspend fun write(context: Context, layout: HomeLayout) {
-        context.homeDataStore.edit { prefs ->
-            prefs[KEY_ORDER] = layout.order.joinToString(",")
-            prefs[KEY_HIDDEN] = layout.hidden.joinToString(",")
-            prefs[KEY_FAV] = layout.favorites.joinToString(",")
-            prefs[KEY_STYLE] = if (layout.iconStyle == IconStyle.COMPACT) "compact" else "normal"
+    suspend fun write(context: Context, l: HomeLayout) {
+        context.homeDataStore.edit { p ->
+            p[KEY_ORDER] = l.order.joinToString(",")
+            p[KEY_HIDDEN] = l.hidden.joinToString(",")
+            p[KEY_FAV] = l.favorites.joinToString(",")
+            p[KEY_STYLE] = if (l.iconStyle == IconStyle.COMPACT) "compact" else "normal"
+            p[KEY_TASK_ORDER] = encodeMap(l.taskOrder)
+            p[KEY_HIDDEN_TASKS] = encodeMap(l.hiddenTasks.mapValues { it.value.toList() })
+            p[KEY_COMPACT_TASKS] = if (l.compactTasks) "1" else "0"
         }
+    }
+
+    private fun encodeMap(map: Map<String, List<String>>): String =
+        map.entries.joinToString(";") { (k, v) -> "$k:${v.joinToString(",")}" }
+
+    private fun decodeMap(s: String): Map<String, List<String>> {
+        if (s.isBlank()) return emptyMap()
+        return s.split(";").mapNotNull { part ->
+            val idx = part.indexOf(':')
+            if (idx < 0) null
+            else part.substring(0, idx) to part.substring(idx + 1).split(",").filter { it.isNotBlank() }
+        }.toMap()
     }
 }
