@@ -232,7 +232,7 @@ object CasePdfDrawer {
     // ---------- ПОДСКАНКА (скрин 4) ----------
     private fun drawHint(canvas: Canvas, x: Float, y: Float, width: Float) {
         val rect = RectF(x, y, x + width, y + 46f)
-        canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+        canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = headBg; style = Paint.Style.FILL })
         canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
         val colW = width / 3f
         val abbr = Paint().apply { isAntiAlias = true; textSize = 9f; typeface = sansBold }
@@ -268,15 +268,20 @@ object CasePdfDrawer {
             drawHint(canvas, margin, 108f, PAGE_WIDTH - margin * 2)
         }
 
-        var top = if (!isAnswer && config.showHint) 166f else 118f
+        val top = if (!isAnswer && config.showHint) 166f else 118f
         val bottom = PAGE_HEIGHT - 30f
         @Suppress("UNCHECKED_CAST")
         val list = items as List<CaseData.IdentifyItem>
 
+        val boxFill = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
+        val boxStroke = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f }
+
         if (isAnswer) {
-            val boxRect = RectF(margin, top, PAGE_WIDTH - margin, bottom)
-            canvas.drawRoundRect(boxRect, 10f, 10f, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
-            canvas.drawRoundRect(boxRect, 10f, 10f, Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1.2f })
+            val rows = (list.size + 1) / 2
+            val boxH = 44f + rows * 26f + 14f
+            val boxRect = RectF(margin, top, PAGE_WIDTH - margin, top + boxH)
+            canvas.drawRoundRect(boxRect, 12f, 12f, boxFill)
+            canvas.drawRoundRect(boxRect, 12f, 12f, boxStroke)
             val title = Paint().apply { isAntiAlias = true; textSize = 12f; color = numBgColor; typeface = sansBold }
             canvas.drawText("Определи падеж", margin + 16f, top + 22f, title)
             val ansPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sans }
@@ -284,13 +289,20 @@ object CasePdfDrawer {
             list.forEachIndexed { i, it ->
                 val cx = margin + 16f + (i % 2) * colW
                 val cy = top + 44f + (i / 2) * 26f
-                canvas.drawText("${i + 1}. ${it.target.trimEnd('.')} — ${it.case.title.lowercase()} (${it.case.question})", cx, cy, ansPaint)
+                val word = it.target.trimEnd('.', ',', ';', ':', '!', '?')
+                canvas.drawText("${i + 1}. $word — ${it.case.title.lowercase()} (${it.case.question})", cx, cy, ansPaint)
             }
             return
         }
 
-        val availH = bottom - top
-        val rowH = availH / list.size
+        val boxRect = RectF(margin, top, PAGE_WIDTH - margin, bottom)
+        canvas.drawRoundRect(boxRect, 12f, 12f, boxFill)
+        canvas.drawRoundRect(boxRect, 12f, 12f, boxStroke)
+
+        val pad = 14f
+        val innerTop = top + pad
+        val innerBottom = bottom - pad
+        val rowH = (innerBottom - innerTop) / list.size
         val numBg = Paint().apply { color = numBgColor; style = Paint.Style.FILL }
         val numT = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.WHITE; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val sentPaint = Paint().apply { isAntiAlias = true; textSize = 13f; color = textColor; typeface = sansBold }
@@ -300,23 +312,24 @@ object CasePdfDrawer {
         val underPaint = Paint().apply { color = textColor; strokeWidth = 1.2f }
 
         list.forEachIndexed { i, it ->
-            val ty = top + i * rowH
-            canvas.drawCircle(margin + 14f, ty + 18f, 11f, numBg)
-            canvas.drawText("${i + 1}", margin + 14f, ty + 21.5f, numT)
-            canvas.drawText(it.sentence, margin + 34f, ty + 18f, sentPaint)
-            val sIdx = it.sentence.indexOf(it.target)
+            val ty = innerTop + i * rowH
+            canvas.drawCircle(margin + 22f, ty + 18f, 11f, numBg)
+            canvas.drawText("${i + 1}", margin + 22f, ty + 21.5f, numT)
+            canvas.drawText(it.sentence, margin + 42f, ty + 18f, sentPaint)
+            val clean = it.target.trimEnd('.', ',', ';', ':', '!', '?')
+            val sIdx = it.sentence.indexOf(clean)
             if (sIdx >= 0) {
-                val x0 = margin + 34f + sentPaint.measureText(it.sentence.substring(0, sIdx))
-                val x1 = x0 + sentPaint.measureText(it.target)
+                val x0 = margin + 42f + sentPaint.measureText(it.sentence.substring(0, sIdx))
+                val x1 = x0 + sentPaint.measureText(clean)
                 canvas.drawLine(x0, ty + 22f, x1, ty + 22f, underPaint)
             }
             val fy = ty + 38f
-            val halfW = (PAGE_WIDTH - margin * 2 - 34f - 12f) / 2f
-            canvas.drawText("вопрос:", margin + 34f, fy, fieldPaint)
-            canvas.drawLine(margin + 34f + fieldPaint.measureText("вопрос:") + 4f, fy - 2f, margin + 34f + halfW, fy - 2f, linePaint)
-            canvas.drawText("падеж:", margin + 34f + halfW + 12f, fy, fieldPaint)
-            canvas.drawLine(margin + 34f + halfW + 12f + fieldPaint.measureText("падеж:") + 4f, fy - 2f, PAGE_WIDTH - margin - 10f, fy - 2f, linePaint)
-            if (i < list.size - 1) canvas.drawLine(margin + 10f, ty + rowH - 4f, PAGE_WIDTH - margin - 10f, ty + rowH - 4f, dashPaint)
+            val halfW = (PAGE_WIDTH - margin * 2 - 42f - 12f) / 2f
+            canvas.drawText("вопрос:", margin + 42f, fy, fieldPaint)
+            canvas.drawLine(margin + 42f + fieldPaint.measureText("вопрос:") + 4f, fy - 2f, margin + 42f + halfW, fy - 2f, linePaint)
+            canvas.drawText("падеж:", margin + 42f + halfW + 12f, fy, fieldPaint)
+            canvas.drawLine(margin + 42f + halfW + 12f + fieldPaint.measureText("падеж:") + 4f, fy - 2f, PAGE_WIDTH - margin - 14f, fy - 2f, linePaint)
+            if (i < list.size - 1) canvas.drawLine(margin + 18f, ty + rowH - 4f, PAGE_WIDTH - margin - 18f, ty + rowH - 4f, dashPaint)
         }
     }
 
