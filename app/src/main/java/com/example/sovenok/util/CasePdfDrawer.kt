@@ -1,6 +1,8 @@
 package com.example.sovenok.util
 
 import android.content.Context
+import android.graphics.Path
+import android.graphics.DashPathEffect
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
