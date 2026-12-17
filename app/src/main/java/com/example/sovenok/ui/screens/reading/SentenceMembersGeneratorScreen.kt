@@ -99,12 +99,18 @@ fun SentenceMembersGeneratorScreen(onBack: () -> Unit) {
                             expanded = expanded,
                             onExpandedChange = { expanded = !expanded }
                         ) {
-                            TextField(
+                            OutlinedTextField(
                                 value = config.taskType.title,
                                 onValueChange = {},
                                 readOnly = true,
                                 modifier = Modifier.menuAnchor().fillMaxWidth(),
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.White,
+                                    unfocusedContainerColor = Color.White,
+                                    disabledContainerColor = Color.White,
+                                    errorContainerColor = Color.White
+                                )
                             )
                             ExposedDropdownMenu(
                                 expanded = expanded,
