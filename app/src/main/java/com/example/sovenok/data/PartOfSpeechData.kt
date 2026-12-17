@@ -125,6 +125,8 @@ object PartOfSpeechData {
         return words.shuffled(random).take(minOf(count, words.size))
     }
 
+    fun countAvailable(): Int = words.size
+
     fun getRandomTriples(count: Int, seed: Long): List<PartOfSpeechTriple> {
         val random = Random(seed)
         val nouns = words.filter { it.partOfSpeech == PartOfSpeech.NOUN }.shuffled(random)
@@ -135,6 +137,4 @@ object PartOfSpeechData {
             PartOfSpeechTriple(nouns[it], adjectives[it], verbs[it])
         }
     }
-
-    fun countAvailable(): Int = words.size
 }
