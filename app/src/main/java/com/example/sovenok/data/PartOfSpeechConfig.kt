@@ -59,3 +59,19 @@ data class PartOfSpeechTriple(
     val adjective: PartOfSpeechWord,
     val verb: PartOfSpeechWord
 )
+
+data class PartOfSpeechSentence(
+    val adjective: PartOfSpeechWord,
+    val noun: PartOfSpeechWord,
+    val verb: PartOfSpeechWord
+) {
+    val text: String
+        get() = "${adjective.word.replaceFirstChar { it.uppercase() }} ${noun.word} ${verb.word}."
+
+    val answers: List<String>
+        get() = listOf(
+            "${adjective.word} — прилагательное",
+            "${noun.word} — существительное",
+            "${verb.word} — глагол"
+        )
+}
