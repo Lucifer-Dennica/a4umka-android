@@ -56,34 +56,25 @@ object CasePdfDrawer {
     fun drawDocument(document: PdfDocument, config: CaseConfig, context: Context) {
         loadHand(context)
         var pageNum = 1
-        val render: (Canvas) -> Unit -> Unit = { block ->
+        fun start(): Canvas {
             val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-            val page = document.startPage(info); page.canvas.drawColor(Color.WHITE)
-            block(page.canvas); document.finishPage(page)
+            val page = document.startPage(info); page.canvas.drawColor(Color.WHITE); return page.canvas
         }
-        if (config.printTable) render { drawTable(it, config) }
+        if (config.printTable) drawTable(start(), config)
         if (config.printIdentify) for (i in 0 until config.sheetsCount)
-            render { drawIdentify(it, CaseData.getIdentify(10, config.randomSeed + i), false, i + 1, config) }
+            drawIdentify(start(), CaseData.getIdentify(10, config.randomSeed + i), false, i + 1, config)
         if (config.printDecline) for (i in 0 until config.sheetsCount)
-            render { drawDecline(it, CaseData.getDecline(3, config.randomSeed + 100 + i), false, i + 1, config) }
+            drawDecline(start(), CaseData.getDecline(3, config.randomSeed + 100 + i), false, i + 1, config)
         if (config.printGender) for (i in 0 until config.sheetsCount)
-            render { drawGender(it, CaseData.getGender(18, config.randomSeed + 200 + i), false, i + 1, config) }
+            drawGender(start(), CaseData.getGender(18, config.randomSeed + 200 + i), false, i + 1, config)
         if (config.showAnswers) {
             val blocks = answerBlocks(config)
-            var y = 118f; var canvas: Canvas? = null
+            var canvas: Canvas? = null; var y = 0f
             blocks.forEach { b ->
-                val bh = b.height
-                if (canvas == null || y + bh > PAGE_HEIGHT - 30f) {
-                    canvas?.let { /* bitmap-лист уже в списке ниже не нужен для pdf */ }
-                    val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                    val page = document.startPage(info); page.canvas.drawColor(Color.WHITE)
-                    drawHeader(page.canvas, 40f, "✅ Ответы", "Ответы", "для взрослого — проверить себя", true)
-                    y = 118f; canvas = page.canvas
+                if (canvas == null || y + b.height > PAGE_HEIGHT - 30f) {
+                    canvas = start(); drawHeader(canvas!!, 40f, "✅ Ответы", "Ответы", "для взрослого — проверить себя", true); y = 118f
                 }
-                drawAnswerBlock(canvas!!, b, y); y += bh + 14f
-                if (y >= PAGE_HEIGHT - 30f) {
-                    document.finishPage(document.pages.let { it } as PdfDocument.Page) 
-                }
+                drawAnswerBlock(canvas!!, b, y); y += b.height + 14f
             }
         }
     }
