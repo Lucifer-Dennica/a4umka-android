@@ -101,8 +101,8 @@ object WordStructurePdfDrawer {
             val rect = RectF(left, top, left + colW, top + cardH)
             canvas.drawRoundRect(rect, 8f, 8f, Paint().apply { color = cardColor; style = Paint.Style.FILL })
             canvas.drawRoundRect(rect, 8f, 8f, cardBorder)
-            canvas.drawCircle(left + 12f, top + 16f, 9f, numBgPaint)
-            canvas.drawText("${index + 1}", left + 12f, top + 19.3f, numCircleText)
+            canvas.drawCircle(left + 20f, top + 16f, 9f, numBgPaint)
+            canvas.drawText("${index + 1}", left + 20f, top + 19.3f, numCircleText)
 
             when (task) {
                 is WordMorpheme -> {
