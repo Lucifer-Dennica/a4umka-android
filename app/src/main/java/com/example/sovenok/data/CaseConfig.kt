@@ -19,4 +19,5 @@ data class CaseConfig(
     val sheetsCount: Int = 1,
     val showHint: Boolean = true,
     val randomSeed: Long = System.currentTimeMillis()
+    val showAnswers: Boolean = true,
 )
