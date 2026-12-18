@@ -185,7 +185,7 @@ fun CategoryScreen(
                                     onDragCancel = { dragId = null },
                                     onDrag = { change, _ ->
                                         change.consume()
-                                        dragPosInBox = change.positionInRoot() - boxOffsetInRoot
+                                        dragPosInBox = change.position
                                         val idx = draftOrder.indexOf(task.id)
                                         if (idx >= 0) handleDragMove(idx)
                                     }
@@ -198,7 +198,6 @@ fun CategoryScreen(
                 }
             }
 
-            // призрак под пальцем
             dragId?.let { id ->
                 val task = visibleTasks.find { it.id == id }
                 if (task != null && ghostSize.width > 0) {
@@ -230,9 +229,8 @@ private fun EditableTaskTile(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 90.dp)
-            .animateItem()
-            .then(dragModifier)
-            .graphicsLayer { alpha = if (isDragging) 0.3f else 1f },
+            .graphicsLayer { alpha = if (isDragging) 0.3f else 1f }
+            .then(dragModifier),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(
             containerColor = if (hidden) MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
