@@ -26,8 +26,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,9 +64,13 @@ fun CategoryScreen(
     var draftHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val gridState = rememberLazyGridState()
+    val density = LocalDensity.current
+
     var dragId by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
-    var dragStartScrollOffset by remember { mutableFloatStateOf(0f) }
+    var dragPosInBox by remember { mutableStateOf(Offset.Zero) }
+    var ghostSize by remember { mutableStateOf(IntSize.Zero) }
+    var boxOffsetInRoot by remember { mutableStateOf(Offset.Zero) }
+    var gridOffsetInBox by remember { mutableStateOf(Offset.Zero) }
 
     val visibleTasks: List<TaskItem> = if (editing) {
         draftOrder.mapNotNull { id -> allTasks.find { it.id == id } }
@@ -79,18 +88,20 @@ fun CategoryScreen(
         editing = true
     }
 
-    fun handleDragMove(info: List<LazyGridItemInfo>, draggedIndex: Int, offset: Offset) {
-        val dragged = info.firstOrNull { it.index == draggedIndex } ?: return
-        val centerX = dragged.offset.x + dragged.size.width / 2 + offset.x
-        val centerY = dragged.offset.y + dragged.size.height / 2 + offset.y
-        val target = info.firstOrNull { it.index != draggedIndex &&
-            centerX >= it.offset.x && centerX <= it.offset.x + it.size.width &&
-            centerY >= it.offset.y && centerY <= it.offset.y + it.size.height } ?: return
-        val targetIndex = target.index
-        if (targetIndex == draggedIndex) return
+    fun itemInfoFor(index: Int): LazyGridItemInfo? =
+        gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+
+    fun handleDragMove(draggedIndex: Int) {
+        val dragged = itemInfoFor(draggedIndex) ?: return
+        // центр пальца в координатах viewport сетки
+        val centerInGrid = dragPosInBox - gridOffsetInBox
+        val target = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index != draggedIndex &&
+            centerInGrid.x >= it.offset.x && centerInGrid.x <= it.offset.x + it.size.width &&
+            centerInGrid.y >= it.offset.y && centerInGrid.y <= it.offset.y + it.size.height } ?: return
+        if (target.index == draggedIndex) return
         val list = draftOrder.toMutableList()
         val item = list.removeAt(draggedIndex)
-        list.add(targetIndex, item)
+        list.add(target.index, item)
         draftOrder = list
     }
 
@@ -127,55 +138,80 @@ fun CategoryScreen(
             )
         }
     ) { padding ->
-        if (editing) {
-            Text(
-                "Зажми карточку и перетащи. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
-        LazyVerticalGrid(
-            state = gridState,
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            modifier = Modifier.fillMaxSize().padding(padding),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .onGloballyPositioned { boxOffsetInRoot = it.positionInRoot() }
         ) {
-            itemsIndexed(visibleTasks, key = { _, t -> t.id }) { index, task ->
-                val isDragging = dragId == task.id
-                if (editing) {
-                    EditableTaskTile(
+            if (editing) {
+                Text(
+                    "Зажми карточку и перетащи. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+            LazyVerticalGrid(
+                state = gridState,
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(top = if (editing) 44.dp else 16.dp, start = 16.dp, end = 16.dp, bottom = 16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { gridOffsetInBox = it.positionInRoot() - boxOffsetInRoot },
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                itemsIndexed(visibleTasks, key = { _, t -> t.id }) { index, task ->
+                    val isDragging = dragId == task.id
+                    if (editing) {
+                        EditableTaskTile(
+                            task = task,
+                            hidden = task.id in draftHidden,
+                            isDragging = isDragging,
+                            onToggleHide = {
+                                draftHidden = if (task.id in draftHidden) draftHidden - task.id else draftHidden + task.id
+                            },
+                            dragModifier = Modifier.pointerInput(task.id) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = { startOffset ->
+                                        dragId = task.id
+                                        val info = itemInfoFor(index)
+                                        if (info != null) {
+                                            ghostSize = info.size
+                                            dragPosInBox = gridOffsetInBox + Offset(info.offset.x.toFloat(), info.offset.y.toFloat()) + startOffset
+                                        }
+                                    },
+                                    onDragEnd = { dragId = null },
+                                    onDragCancel = { dragId = null },
+                                    onDrag = { change, _ ->
+                                        change.consume()
+                                        dragPosInBox = change.positionInRoot() - boxOffsetInRoot
+                                        val idx = draftOrder.indexOf(task.id)
+                                        if (idx >= 0) handleDragMove(idx)
+                                    }
+                                )
+                            }
+                        )
+                    } else {
+                        TaskTile(task = task, compact = compact, onClick = { onTaskClick(task.id) })
+                    }
+                }
+            }
+
+            // призрак под пальцем
+            dragId?.let { id ->
+                val task = visibleTasks.find { it.id == id }
+                if (task != null && ghostSize.width > 0) {
+                    val wPx = with(density) { ghostSize.width.toDp() }
+                    val hPx = with(density) { ghostSize.height.toDp() }
+                    GhostCard(
                         task = task,
-                        hidden = task.id in draftHidden,
-                        isDragging = isDragging,
-                        dragOffset = if (isDragging) dragOffset else Offset.Zero,
-                        onToggleHide = {
-                            draftHidden = if (task.id in draftHidden) draftHidden - task.id else draftHidden + task.id
-                        },
-                        dragModifier = Modifier.pointerInput(task.id) {
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = {
-                                    dragId = task.id
-                                    dragOffset = Offset.Zero
-                                    dragStartScrollOffset = gridState.firstVisibleItemScrollOffset.toFloat()
-                                },
-                                onDragEnd = { dragId = null; dragOffset = Offset.Zero },
-                                onDragCancel = { dragId = null; dragOffset = Offset.Zero },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    val currentScroll = gridState.firstVisibleItemScrollOffset.toFloat()
-                                    val scrollDelta = currentScroll - dragStartScrollOffset
-                                    dragOffset += amount
-                                    val info = gridState.layoutInfo.visibleItemsInfo
-                                    val idx = draftOrder.indexOf(task.id)
-                                    if (idx >= 0) handleDragMove(info, idx, dragOffset - Offset(0f, scrollDelta))
-                                }
-                            )
-                        }
+                        modifier = Modifier
+                            .offset { IntOffset((dragPosInBox.x - ghostSize.width / 2).toInt(), (dragPosInBox.y - ghostSize.height / 2).toInt()) }
+                            .width(wPx)
+                            .height(hPx)
+                            .shadow(16.dp, MaterialTheme.shapes.medium, clip = false)
                     )
-                } else {
-                    TaskTile(task = task, compact = compact, onClick = { onTaskClick(task.id) })
                 }
             }
         }
@@ -187,25 +223,17 @@ private fun EditableTaskTile(
     task: TaskItem,
     hidden: Boolean,
     isDragging: Boolean,
-    dragOffset: Offset,
     onToggleHide: () -> Unit,
     dragModifier: Modifier
 ) {
-    val shape = MaterialTheme.shapes.medium
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 90.dp)
+            .animateItem()
             .then(dragModifier)
-            .graphicsLayer {
-                if (isDragging) {
-                    translationX = dragOffset.x
-                    translationY = dragOffset.y
-                    scaleX = 1.05f; scaleY = 1.05f; alpha = 0.9f
-                }
-            }
-            .shadow(if (isDragging) 12.dp else 0.dp, shape, clip = false),
-        shape = shape,
+            .graphicsLayer { alpha = if (isDragging) 0.3f else 1f },
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(
             containerColor = if (hidden) MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
             else MaterialTheme.colorScheme.surface
@@ -218,7 +246,7 @@ private fun EditableTaskTile(
                     Text(task.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                if (!hidden && task.description.isNotEmpty()) {
+                if (task.description.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(task.description, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -240,6 +268,35 @@ private fun EditableTaskTile(
                 Icon(if (hidden) Icons.Default.Add else Icons.Default.Remove,
                     contentDescription = if (hidden) "Вернуть" else "Скрыть",
                     modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun GhostCard(task: TaskItem, modifier: Modifier = Modifier) {
+    OutlinedCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Box(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (task.emoji.isNotEmpty()) Text(task.emoji, fontSize = 16.sp, modifier = Modifier.padding(end = 6.dp))
+                    Text(task.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (task.description.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(task.description, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                }
+            }
+            if (task.isInteractive) {
+                Icon(Icons.Default.PhoneAndroid, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.TopEnd).size(16.dp))
             }
         }
     }
