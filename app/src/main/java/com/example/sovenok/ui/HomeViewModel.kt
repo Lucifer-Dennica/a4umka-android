@@ -25,7 +25,6 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { HomePrefs.write(getApplication(), new) }
     }
 
-    // --- категории (главный экран) ---
     fun toggleStyle() = save(
         _layout.value.copy(iconStyle = if (_layout.value.iconStyle == IconStyle.NORMAL) IconStyle.COMPACT else IconStyle.NORMAL)
     )
@@ -41,6 +40,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleCompactTasks() = save(_layout.value.copy(compactTasks = !_layout.value.compactTasks))
+    fun toggleSearchEnabled() = save(_layout.value.copy(searchEnabled = !_layout.value.searchEnabled))
 
     fun applyTaskDraft(categoryId: String, order: List<String>, hidden: Set<String>) {
         save(
@@ -50,7 +50,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             )
         )
     }
-    
+
     fun toggleFavorite(id: String) {
         val cur = _layout.value.favorites
         save(_layout.value.copy(favorites = if (id in cur) cur - id else cur + id))
