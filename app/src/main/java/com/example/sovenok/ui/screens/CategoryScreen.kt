@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -17,6 +16,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ViewCompact
 import androidx.compose.material.icons.filled.ViewDay
 import androidx.compose.material3.*
@@ -56,6 +56,8 @@ fun CategoryScreen(
     var editing by remember { mutableStateOf(false) }
     var draftOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     var draftHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
+    
+    // Поиск
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
 
@@ -126,6 +128,7 @@ fun CategoryScreen(
             )
         }
     ) { padding ->
+        // Поле поиска
         if (showSearch && !editing) {
             OutlinedTextField(
                 value = searchQuery,
@@ -143,6 +146,7 @@ fun CategoryScreen(
                 }
             )
         }
+        
         if (editing) {
             Text(
                 "Стрелки — переместить иконку. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
@@ -204,7 +208,7 @@ private fun EditableTaskTile(
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(end = 70.dp) // место под блок стрелок
+                        modifier = Modifier.padding(end = 70.dp)
                     )
                 }
                 if (task.description.isNotEmpty()) {
@@ -227,7 +231,6 @@ private fun EditableTaskTile(
                     modifier = Modifier.align(Alignment.TopEnd).size(16.dp)
                 )
             }
-            // Блок 4 стрелок 2x2 в правом верхнем углу
             Column(
                 modifier = Modifier.align(Alignment.TopEnd),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -257,7 +260,6 @@ private fun EditableTaskTile(
                     )
                 }
             }
-            // Кнопка скрытия/возврата в правом нижнем углу
             FilledIconButton(
                 onClick = onToggleHide,
                 modifier = Modifier.size(30.dp).align(Alignment.BottomEnd),
