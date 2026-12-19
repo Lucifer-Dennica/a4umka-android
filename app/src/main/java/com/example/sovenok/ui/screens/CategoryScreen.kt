@@ -49,6 +49,7 @@ fun CategoryScreen(
     val allTasks = remember(categoryId) { AppContent.tasksFor(categoryId) }
     val layout by vm.layout.collectAsState()
     val compact = layout.compactTasks
+    val searchEnabled = layout.searchEnabled
 
     val savedOrder = layout.taskOrder[categoryId] ?: emptyList()
     val savedHidden = layout.hiddenTasks[categoryId] ?: emptySet()
@@ -56,8 +57,6 @@ fun CategoryScreen(
     var editing by remember { mutableStateOf(false) }
     var draftOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     var draftHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
-    
-    // Поиск
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
 
@@ -98,83 +97,68 @@ fun CategoryScreen(
                 },
                 actions = {
                     if (editing) {
-                        IconButton(onClick = { editing = false }) {
-                            Icon(Icons.Default.Close, contentDescription = "Отмена")
-                        }
-                        IconButton(onClick = {
-                            vm.applyTaskDraft(categoryId, draftOrder, draftHidden)
-                            editing = false
-                        }) {
+                        IconButton(onClick = { editing = false }) { Icon(Icons.Default.Close, contentDescription = "Отмена") }
+                        IconButton(onClick = { vm.applyTaskDraft(categoryId, draftOrder, draftHidden); editing = false }) {
                             Icon(Icons.Default.Check, contentDescription = "Сохранить")
                         }
                     } else {
-                        IconButton(onClick = { showSearch = !showSearch }) {
-                            Icon(
-                                if (showSearch) Icons.Default.Close else Icons.Default.Search,
-                                contentDescription = "Поиск"
-                            )
+                        if (searchEnabled) {
+                            IconButton(onClick = { showSearch = !showSearch }) {
+                                Icon(if (showSearch) Icons.Default.Close else Icons.Default.Search, contentDescription = "Поиск")
+                            }
                         }
                         IconButton(onClick = { vm.toggleCompactTasks() }) {
-                            Icon(
-                                if (compact) Icons.Default.ViewDay else Icons.Default.ViewCompact,
-                                contentDescription = "Компактные карточки"
-                            )
+                            Icon(if (compact) Icons.Default.ViewDay else Icons.Default.ViewCompact, contentDescription = "Компактные карточки")
                         }
-                        IconButton(onClick = { startEdit() }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Редактировать")
-                        }
+                        IconButton(onClick = { startEdit() }) { Icon(Icons.Default.Edit, contentDescription = "Редактировать") }
                     }
                 }
             )
         }
     ) { padding ->
-        // Поле поиска
-        if (showSearch && !editing) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Поиск по названию...") },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Очистить")
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (showSearch && !editing && searchEnabled) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    placeholder = { Text("Поиск по названию...") },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, contentDescription = "Очистить") }
                         }
                     }
-                }
-            )
-        }
-        
-        if (editing) {
-            Text(
-                "Стрелки — переместить иконку. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            modifier = Modifier.fillMaxSize().padding(padding),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            itemsIndexed(visibleTasks, key = { _, t -> t.id }) { index, task ->
-                if (editing) {
-                    EditableTaskTile(
-                        task = task,
-                        index = index,
-                        total = visibleTasks.size,
-                        hidden = task.id in draftHidden,
-                        onMove = { delta -> moveTask(index, index + delta) },
-                        onToggleHide = {
-                            draftHidden = if (task.id in draftHidden) draftHidden - task.id else draftHidden + task.id
-                        }
-                    )
-                } else {
-                    TaskTile(task = task, compact = compact, onClick = { onTaskClick(task.id) })
+                )
+            }
+            if (editing) {
+                Text(
+                    "Стрелки — переместить иконку. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(16.dp),
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                itemsIndexed(visibleTasks, key = { _, t -> t.id }) { index, task ->
+                    if (editing) {
+                        EditableTaskTile(
+                            task = task,
+                            index = index,
+                            total = visibleTasks.size,
+                            hidden = task.id in draftHidden,
+                            onMove = { delta -> moveTask(index, index + delta) },
+                            onToggleHide = { draftHidden = if (task.id in draftHidden) draftHidden - task.id else draftHidden + task.id }
+                        )
+                    } else {
+                        TaskTile(task = task, compact = compact, onClick = { onTaskClick(task.id) })
+                    }
                 }
             }
         }
@@ -194,85 +178,46 @@ private fun EditableTaskTile(
         modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(
-            containerColor = if (hidden) MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
-            else MaterialTheme.colorScheme.surface
+            containerColor = if (hidden) MaterialTheme.colorScheme.surface.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface
         )
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(10.dp)) {
             Column(modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (task.emoji.isNotEmpty()) Text(task.emoji, fontSize = 16.sp, modifier = Modifier.padding(end = 6.dp))
-                    Text(
-                        task.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(end = 70.dp)
-                    )
+                    Text(task.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 70.dp))
                 }
                 if (task.description.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        task.description,
-                        style = MaterialTheme.typography.bodySmall,
+                    Text(task.description, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        fontSize = 11.sp
-                    )
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
                 }
             }
             if (task.isInteractive) {
-                Icon(
-                    Icons.Default.PhoneAndroid,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.align(Alignment.TopEnd).size(16.dp)
-                )
+                Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopEnd).size(16.dp))
             }
-            Column(
-                modifier = Modifier.align(Alignment.TopEnd),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            Column(modifier = Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    ArrowButton(
-                        icon = Icons.Default.KeyboardArrowUp,
-                        enabled = index >= 2,
-                        onClick = { onMove(-2) }
-                    )
-                    ArrowButton(
-                        icon = Icons.Default.KeyboardArrowRight,
-                        enabled = index % 2 == 0 && index + 1 < total,
-                        onClick = { onMove(1) }
-                    )
+                    ArrowButton(icon = Icons.Default.KeyboardArrowUp, enabled = index >= 2, onClick = { onMove(-2) })
+                    ArrowButton(icon = Icons.Default.KeyboardArrowRight, enabled = index % 2 == 0 && index + 1 < total, onClick = { onMove(1) })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    ArrowButton(
-                        icon = Icons.Default.KeyboardArrowLeft,
-                        enabled = index % 2 == 1 && index - 1 >= 0,
-                        onClick = { onMove(-1) }
-                    )
-                    ArrowButton(
-                        icon = Icons.Default.KeyboardArrowDown,
-                        enabled = index + 2 < total,
-                        onClick = { onMove(2) }
-                    )
+                    ArrowButton(icon = Icons.Default.KeyboardArrowLeft, enabled = index % 2 == 1 && index - 1 >= 0, onClick = { onMove(-1) })
+                    ArrowButton(icon = Icons.Default.KeyboardArrowDown, enabled = index + 2 < total, onClick = { onMove(2) })
                 }
             }
             FilledIconButton(
                 onClick = onToggleHide,
                 modifier = Modifier.size(30.dp).align(Alignment.BottomEnd),
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = if (hidden) GreenCircle else RedCircle,
-                    contentColor = Color.White
+                    containerColor = if (hidden) GreenCircle else RedCircle, contentColor = Color.White
                 )
             ) {
-                Icon(
-                    if (hidden) Icons.Default.Add else Icons.Default.Remove,
-                    contentDescription = if (hidden) "Вернуть" else "Скрыть",
-                    modifier = Modifier.size(18.dp)
-                )
+                Icon(if (hidden) Icons.Default.Add else Icons.Default.Remove,
+                    contentDescription = if (hidden) "Вернуть" else "Скрыть", modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -284,17 +229,9 @@ private fun ArrowButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(26.dp)
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (enabled) MaterialTheme.colorScheme.primary else ArrowDisabled
-        )
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(26.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp),
+            tint = if (enabled) MaterialTheme.colorScheme.primary else ArrowDisabled)
     }
 }
 
@@ -308,59 +245,29 @@ private fun TaskTile(task: TaskItem, compact: Boolean, onClick: () -> Unit) {
         onClick = onClick
     ) {
         if (compact) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (task.emoji.isNotEmpty()) Text(task.emoji, fontSize = 18.sp, modifier = Modifier.padding(end = 8.dp))
-                Text(
-                    task.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (task.isInteractive) {
-                    Icon(
-                        Icons.Default.PhoneAndroid,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (task.isInteractive) Icon(Icons.Default.PhoneAndroid, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
             }
         } else {
             Box(modifier = Modifier.fillMaxSize().padding(12.dp)) {
                 if (task.isInteractive) {
-                    Icon(
-                        Icons.Default.PhoneAndroid,
-                        contentDescription = "Можно играть на телефоне",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.align(Alignment.TopEnd).size(20.dp)
-                    )
+                    Icon(Icons.Default.PhoneAndroid, contentDescription = "Можно играть на телефоне",
+                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.TopEnd).size(20.dp))
                 }
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(end = if (task.isInteractive) 24.dp else 0.dp)) {
                         if (task.emoji.isNotEmpty()) Text(task.emoji, fontSize = 18.sp, modifier = Modifier.padding(end = 6.dp, top = 2.dp))
-                        Text(
-                            task.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            lineHeight = 18.sp
-                        )
+                        Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 18.sp)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        task.description,
-                        style = MaterialTheme.typography.bodySmall,
+                    Text(task.description, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                        lineHeight = 14.sp
-                    )
+                        maxLines = 4, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
                 }
             }
         }
