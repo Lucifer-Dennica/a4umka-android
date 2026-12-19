@@ -17,6 +17,7 @@ object HomePrefs {
     private val KEY_TASK_ORDER = stringPreferencesKey("task_order")
     private val KEY_HIDDEN_TASKS = stringPreferencesKey("hidden_tasks")
     private val KEY_COMPACT_TASKS = stringPreferencesKey("compact_tasks")
+    private val KEY_SEARCH = stringPreferencesKey("search_enabled")
 
     fun read(context: Context): Flow<HomeLayout> = context.homeDataStore.data.map { p ->
         val known = AppContent.categories.map { it.id }
@@ -29,7 +30,8 @@ object HomePrefs {
         val taskOrder = decodeMap(p[KEY_TASK_ORDER] ?: "")
         val hiddenTasks = decodeMap(p[KEY_HIDDEN_TASKS] ?: "").mapValues { it.value.toSet() }
         val compact = p[KEY_COMPACT_TASKS] == "1"
-        HomeLayout(order, hidden, favorites, style, taskOrder, hiddenTasks, compact)
+        val search = p[KEY_SEARCH] != "0"
+        HomeLayout(order, hidden, favorites, style, taskOrder, hiddenTasks, compact, search)
     }
 
     suspend fun write(context: Context, l: HomeLayout) {
@@ -41,6 +43,7 @@ object HomePrefs {
             p[KEY_TASK_ORDER] = encodeMap(l.taskOrder)
             p[KEY_HIDDEN_TASKS] = encodeMap(l.hiddenTasks.mapValues { it.value.toList() })
             p[KEY_COMPACT_TASKS] = if (l.compactTasks) "1" else "0"
+            p[KEY_SEARCH] = if (l.searchEnabled) "1" else "0"
         }
     }
 
