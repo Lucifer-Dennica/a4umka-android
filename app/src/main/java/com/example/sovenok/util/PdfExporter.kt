@@ -232,6 +232,12 @@ object PdfExporter {
         CasePdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "cases_${System.currentTimeMillis()}.pdf")
     }
+
+    fun exportVocab(context: Context, config: VocabConfig): String? {
+        val document = PdfDocument()
+        VocabPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "vocab_${System.currentTimeMillis()}.pdf")
+    }
         
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
