@@ -19,7 +19,6 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var rotation by remember { mutableStateOf(0f) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -30,10 +29,9 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                     .fillMaxWidth()
                     .height(400.dp)
                     .pointerInput(Unit) {
-                        detectTransformGestures { _, pan, zoom, rotate ->
+                        detectTransformGestures { _, pan, zoom, _ ->
                             scale = (scale * zoom).coerceIn(1f, 5f)
                             offset += pan
-                            rotation += rotate
                         }
                     }
             ) {
@@ -45,6 +43,11 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                                     file.outputStream().use { output -> input.copyTo(output) }
                                 }
                             }
+                        },
+                        builder = {
+                            crossfade(true)
+                            // загружаем в полном разрешении
+                            size(coil.size.Size.ORIGINAL)
                         }
                     ),
                     contentDescription = "Выпуск 2016",
@@ -54,15 +57,14 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                             scaleX = scale,
                             scaleY = scale,
                             translationX = offset.x,
-                            translationY = offset.y,
-                            rotationZ = rotation
+                            translationY = offset.y
                         )
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                scale = 1f; offset = Offset.Zero; rotation = 0f
+                scale = 1f; offset = Offset.Zero
                 onDismiss()
             }) { Text("Закрыть") }
         }
