@@ -56,72 +56,51 @@ fun SettingsScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Показывать подписи разделов", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Если выключено, на главном экране останутся только иконки",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text("Если выключено, на главном экране останутся только иконки", style = MaterialTheme.typography.bodySmall)
                 }
-                Switch(
-                    checked = showLabels,
-                    onCheckedChange = { value ->
-                        scope.launch { repository.setShowLabels(value) }
-                    }
-                )
+                Switch(checked = showLabels, onCheckedChange = { value -> scope.launch { repository.setShowLabels(value) } })
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Компактные иконки разделов", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "На главном экране карточки станут компактнее",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text("На главном экране карточки станут компактнее", style = MaterialTheme.typography.bodySmall)
                 }
-                Switch(
-                    checked = layout.iconStyle == IconStyle.COMPACT,
-                    onCheckedChange = { vm.toggleStyle() }
-                )
+                Switch(checked = layout.iconStyle == IconStyle.COMPACT, onCheckedChange = { vm.toggleStyle() })
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Компактные карточки заданий", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Внутри разделов показывать только название",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text("Внутри разделов показывать только название", style = MaterialTheme.typography.bodySmall)
                 }
-                Switch(
-                    checked = layout.compactTasks,
-                    onCheckedChange = { vm.toggleCompactTasks() }
-                )
+                Switch(checked = layout.compactTasks, onCheckedChange = { vm.toggleCompactTasks() })
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Строка поиска в разделах", style = MaterialTheme.typography.bodyLarge)
+                    Text("Показывать поле поиска по названию задания", style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = layout.searchEnabled, onCheckedChange = { vm.toggleSearchEnabled() })
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
-            TextButton(onClick = { vm.reset() }) {
-                Text("Вернуть всё по умолчанию")
-            }
+            TextButton(onClick = { vm.reset() }) { Text("Вернуть всё по умолчанию") }
 
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
