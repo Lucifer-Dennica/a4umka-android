@@ -42,10 +42,15 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleCompactTasks() = save(_layout.value.copy(compactTasks = !_layout.value.compactTasks))
 
-    fun applyTaskDraft(categoryId: String, hidden: Set<String>) {
-        save(_layout.value.copy(hiddenTasks = _layout.value.hiddenTasks + (categoryId to hidden)))
+    fun applyTaskDraft(categoryId: String, order: List<String>, hidden: Set<String>) {
+        save(
+            _layout.value.copy(
+                taskOrder = _layout.value.taskOrder + (categoryId to order),
+                hiddenTasks = _layout.value.hiddenTasks + (categoryId to hidden)
+            )
+        )
     }
-
+    
     fun toggleFavorite(id: String) {
         val cur = _layout.value.favorites
         save(_layout.value.copy(favorites = if (id in cur) cur - id else cur + id))
