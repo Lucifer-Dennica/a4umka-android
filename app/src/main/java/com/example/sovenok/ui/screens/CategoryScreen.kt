@@ -3,15 +3,18 @@ package com.example.sovenok.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ViewCompact
 import androidx.compose.material.icons.filled.ViewDay
 import androidx.compose.material3.*
@@ -30,6 +33,7 @@ import com.example.sovenok.ui.HomeViewModel
 
 private val RedCircle = Color(0xFFD32F2F)
 private val GreenCircle = Color(0xFF2E7D32)
+private val ArrowDisabled = Color(0xFFBDBDBD)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,19 +48,35 @@ fun CategoryScreen(
     val layout by vm.layout.collectAsState()
     val compact = layout.compactTasks
 
+    val savedOrder = layout.taskOrder[categoryId] ?: emptyList()
     val savedHidden = layout.hiddenTasks[categoryId] ?: emptySet()
 
     var editing by remember { mutableStateOf(false) }
-    var draftHidden by remember { mutableStateOf<Set<String>>(savedHidden) }
+    var draftOrder by remember { mutableStateOf<List<String>>(emptyList()) }
+    var draftHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    // вне редактирования — только видимые; в режиме правки — видимые сверху, скрытые затемнённые снизу
-    val visibleTasks = allTasks.filterNot { it.id in savedHidden }
-    val hiddenTasks = allTasks.filter { it.id in savedHidden }
-    val shownTasks = if (editing) visibleTasks + hiddenTasks else visibleTasks
+    val visibleTasks: List<TaskItem> = if (editing) {
+        draftOrder.mapNotNull { id -> allTasks.find { it.id == id } }
+    } else {
+        val ordered = savedOrder.mapNotNull { id -> allTasks.find { it.id == id } }
+        val rest = allTasks.filterNot { it.id in savedOrder }
+        (ordered + rest).filterNot { it.id in savedHidden }
+    }
 
     fun startEdit() {
+        val ordered = savedOrder.mapNotNull { id -> allTasks.find { it.id == id } }
+        val rest = allTasks.filterNot { it.id in savedOrder }
+        draftOrder = (ordered + rest).map { it.id }
         draftHidden = savedHidden
         editing = true
+    }
+
+    fun moveTask(fromIndex: Int, toIndex: Int) {
+        if (toIndex < 0 || toIndex >= draftOrder.size || fromIndex == toIndex) return
+        val list = draftOrder.toMutableList()
+        val item = list.removeAt(fromIndex)
+        list.add(toIndex, item)
+        draftOrder = list
     }
 
     Scaffold(
@@ -74,7 +94,7 @@ fun CategoryScreen(
                             Icon(Icons.Default.Close, contentDescription = "Отмена")
                         }
                         IconButton(onClick = {
-                            vm.applyTaskDraft(categoryId, draftHidden)
+                            vm.applyTaskDraft(categoryId, draftOrder, draftHidden)
                             editing = false
                         }) {
                             Icon(Icons.Default.Check, contentDescription = "Сохранить")
@@ -96,7 +116,7 @@ fun CategoryScreen(
     ) { padding ->
         if (editing) {
             Text(
-                "Красный круг — скрыть иконку, зелёный — вернуть. Сохрани галочкой.",
+                "Стрелки — переместить иконку. Красный круг — скрыть, зелёный — вернуть. Сохрани галочкой.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             )
@@ -108,11 +128,14 @@ fun CategoryScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(shownTasks, key = { it.id }) { task ->
+            itemsIndexed(visibleTasks, key = { _, t -> t.id }) { index, task ->
                 if (editing) {
                     EditableTaskTile(
                         task = task,
+                        index = index,
+                        total = visibleTasks.size,
                         hidden = task.id in draftHidden,
+                        onMove = { delta -> moveTask(index, index + delta) },
                         onToggleHide = {
                             draftHidden = if (task.id in draftHidden) draftHidden - task.id else draftHidden + task.id
                         }
@@ -128,11 +151,14 @@ fun CategoryScreen(
 @Composable
 private fun EditableTaskTile(
     task: TaskItem,
+    index: Int,
+    total: Int,
     hidden: Boolean,
+    onMove: (Int) -> Unit,
     onToggleHide: () -> Unit
 ) {
     OutlinedCard(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(
             containerColor = if (hidden) MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
@@ -148,7 +174,8 @@ private fun EditableTaskTile(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(end = 70.dp) // место под блок стрелок
                     )
                 }
                 if (task.description.isNotEmpty()) {
@@ -171,6 +198,37 @@ private fun EditableTaskTile(
                     modifier = Modifier.align(Alignment.TopEnd).size(16.dp)
                 )
             }
+            // Блок 4 стрелок 2x2 в правом верхнем углу
+            Column(
+                modifier = Modifier.align(Alignment.TopEnd),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ArrowButton(
+                        icon = Icons.Default.KeyboardArrowUp,
+                        enabled = index >= 2,
+                        onClick = { onMove(-2) }
+                    )
+                    ArrowButton(
+                        icon = Icons.Default.KeyboardArrowRight,
+                        enabled = index % 2 == 0 && index + 1 < total,
+                        onClick = { onMove(1) }
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ArrowButton(
+                        icon = Icons.Default.KeyboardArrowLeft,
+                        enabled = index % 2 == 1 && index - 1 >= 0,
+                        onClick = { onMove(-1) }
+                    )
+                    ArrowButton(
+                        icon = Icons.Default.KeyboardArrowDown,
+                        enabled = index + 2 < total,
+                        onClick = { onMove(2) }
+                    )
+                }
+            }
+            // Кнопка скрытия/возврата в правом нижнем углу
             FilledIconButton(
                 onClick = onToggleHide,
                 modifier = Modifier.size(30.dp).align(Alignment.BottomEnd),
@@ -186,6 +244,26 @@ private fun EditableTaskTile(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ArrowButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(26.dp)
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = if (enabled) MaterialTheme.colorScheme.primary else ArrowDisabled
+        )
     }
 }
 
