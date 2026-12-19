@@ -12,6 +12,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
+import coil.size.Size
 import java.io.File
 
 @Composable
@@ -19,6 +21,24 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+
+    val imageFile = remember {
+        File(context.filesDir, "81.jpg").also { file ->
+            if (!file.exists()) {
+                context.assets.open("81.jpg").use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+        }
+    }
+
+    val painter = rememberAsyncImagePainter(
+        model = ImageRequest.Builder(context)
+            .data(imageFile)
+            .size(Size.ORIGINAL)
+            .crossfade(true)
+            .build()
+    )
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -36,20 +56,7 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                     }
             ) {
                 Image(
-                    painter = rememberAsyncImagePainter(
-                        model = File(context.filesDir, "81.jpg").also { file ->
-                            if (!file.exists()) {
-                                context.assets.open("81.jpg").use { input ->
-                                    file.outputStream().use { output -> input.copyTo(output) }
-                                }
-                            }
-                        },
-                        builder = {
-                            crossfade(true)
-                            // загружаем в полном разрешении
-                            size(coil.size.Size.ORIGINAL)
-                        }
-                    ),
+                    painter = painter,
                     contentDescription = "Выпуск 2016",
                     modifier = Modifier
                         .fillMaxSize()
