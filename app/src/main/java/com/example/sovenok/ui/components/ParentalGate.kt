@@ -19,6 +19,12 @@ fun ParentalGate(
     val answer = a + b
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
+    var showEasterEgg by remember { mutableStateOf(false) }
+
+    if (showEasterEgg) {
+        EasterEggDialog(onDismiss = { showEasterEgg = false })
+        return
+    }
 
     AlertDialog(
         onDismissRequest = onCancel,
@@ -32,12 +38,17 @@ fun ParentalGate(
                 OutlinedTextField(
                     value = input,
                     onValueChange = { newValue ->
-                        input = newValue.filter { c -> c.isDigit() }.take(3)
+                        input = newValue.take(20) // увеличил лимит для текста
                         error = false
+                        // пасхалка
+                        if (newValue.trim() == "Выпуск 2016") {
+                            showEasterEgg = true
+                            input = ""
+                        }
                     },
                     isError = error,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
                 )
                 if (error) {
                     Spacer(modifier = Modifier.height(4.dp))
