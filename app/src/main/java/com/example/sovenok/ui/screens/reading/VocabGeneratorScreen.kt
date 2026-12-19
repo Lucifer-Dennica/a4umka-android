@@ -1,0 +1,233 @@
+package com.example.sovenok.ui.screens.reading
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.sovenok.data.*
+import com.example.sovenok.ui.components.ZoomableImage
+import com.example.sovenok.util.PdfExporter
+import com.example.sovenok.util.VocabPdfDrawer
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VocabGeneratorScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var config by remember { mutableStateOf(VocabConfig()) }
+    var showInfoSheet by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
+
+    var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
+    LaunchedEffect(config, refreshTrigger) {
+        delay(300)
+        previewPages = VocabPdfDrawer.generatePreview(config, context)
+    }
+    val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
+
+    val availableWords = VocabData.getWords(config)
+    val selectedCount = config.selectedWords.count { id -> availableWords.any { it.word == id } }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Словарные слова") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад") } },
+                actions = {
+                    IconButton(onClick = { config = config.copy(randomSeed = System.currentTimeMillis()); refreshTrigger++ }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
+                    IconButton(onClick = { showInfoSheet = true }) { Icon(Icons.Default.Info, contentDescription = "Справка") }
+                    IconButton(onClick = {
+                        val result = PdfExporter.exportVocab(context, config)
+                        scope.launch { snackbarHostState.showSnackbar(if (result != null) "Сохранено: $result" else "Ошибка") }
+                    }) { Icon(Icons.Default.Save, contentDescription = "Сохранить в PDF") }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item {
+                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("1. Какой лист сделать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        VocabSheetType.values().forEach { type ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = type == config.sheetType, onClick = { config = config.copy(sheetType = type) })
+                                Column {
+                                    Text(type.title, fontWeight = FontWeight.Bold)
+                                    Text(type.desc, fontSize = 12.sp, color = Color.Gray)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("2. Какие слова повторить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row {
+                            RadioButton(selected = !config.useCustomWords, onClick = { config = config.copy(useCustomWords = false) })
+                            Text("Готовые подборки", modifier = Modifier.padding(end = 16.dp))
+                            RadioButton(selected = config.useCustomWords, onClick = { config = config.copy(useCustomWords = true) })
+                            Text("Свои слова")
+                        }
+
+                        if (!config.useCustomWords) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Класс", fontSize = 12.sp)
+                                    var expanded by remember { mutableStateOf(false) }
+                                    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+                                        TextField(value = config.clazz.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                            VocabClass.values().forEach { c -> DropdownMenuItem(text = { Text(c.title) }, onClick = { config = config.copy(clazz = c); expanded = false }) }
+                                        }
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Тема", fontSize = 12.sp)
+                                    var expanded by remember { mutableStateOf(false) }
+                                    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+                                        TextField(value = config.theme.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                            VocabTheme.values().forEach { t -> DropdownMenuItem(text = { Text(t.title) }, onClick = { config = config.copy(theme = t); expanded = false }) }
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(value = config.searchQuery, onValueChange = { config = config.copy(searchQuery = it) },
+                                modifier = Modifier.fillMaxWidth(), placeholder = { Text("Найти слово") }, singleLine = true, fontSize = 14.sp)
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { config = config.copy(selectedWords = availableWords.map { it.word }.toSet()) }) { Text("Выбрать показанные") }
+                                TextButton(onClick = { config = config.copy(selectedWords = emptySet()) }) { Text("Снять показанные") }
+                                Checkbox(checked = config.onlyConfusing, onCheckedChange = { config = config.copy(onlyConfusing = it) })
+                                Text("Только «Ещё путаю»")
+                            }
+                            Text("Выбрано слов: $selectedCount", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LazyColumn(modifier = Modifier.height(200.dp)) {
+                                items(availableWords) { w ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = w.word in config.selectedWords, onCheckedChange = {
+                                            config = config.copy(selectedWords = if (it) config.selectedWords + w.word else config.selectedWords - w.word)
+                                        })
+                                        Text(w.word, modifier = Modifier.weight(1f))
+                                        IconButton(onClick = {
+                                            config = config.copy(confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word)
+                                        }) {
+                                            Text(if (w.word in config.confusingWords) "★" else "☆", color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray)
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
+                            Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            OutlinedTextField(value = config.customWordsText, onValueChange = { config = config.copy(customWordsText = it) },
+                                modifier = Modifier.fillMaxWidth().height(150.dp), placeholder = { Text("м[о]локо\nс[о]бака") })
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(onClick = { /* парсинг происходит автоматически при генерации */ }) { Text("Добавить слова") }
+                        }
+                    }
+                }
+            }
+
+            item {
+                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("3. Оформление и печать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Слов на странице", fontSize = 12.sp)
+                                var expanded by remember { mutableStateOf(false) }
+                                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+                                    TextField(value = config.wordsPerPage.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                        VocabWordsPerPage.values().forEach { v -> DropdownMenuItem(text = { Text(v.title) }, onClick = { config = config.copy(wordsPerPage = v); expanded = false }) }
+                                    }
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Заголовок", fontSize = 12.sp)
+                                OutlinedTextField(value = config.title, onValueChange = { config = config.copy(title = it) }, modifier = Modifier.fillMaxWidth(), singleLine = true, fontSize = 14.sp)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Имя на листе", fontSize = 12.sp)
+                                OutlinedTextField(value = config.nameOnSheet, onValueChange = { config = config.copy(nameOnSheet = it) }, modifier = Modifier.fillMaxWidth(), singleLine = true, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row { Checkbox(checked = config.showImages, onCheckedChange = { config = config.copy(showImages = it) }); Text("Картинки-подсказки") }
+                        Row { Checkbox(checked = config.bwPrint, onCheckedChange = { config = config.copy(bwPrint = it) }); Text("Чёрно-белая печать") }
+                        Row { Checkbox(checked = config.shuffle, onCheckedChange = { config = config.copy(shuffle = it) }); Text("Перемешать порядок слов") }
+                        Row { Checkbox(checked = config.showDate, onCheckedChange = { config = config.copy(showDate = it) }); Text("Поле для даты") }
+                    }
+                }
+            }
+
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    if (previewPages.size > 1) Text("Стр. ${pagerState.currentPage + 1} из ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                }
+            }
+
+            item {
+                if (previewPages.isNotEmpty()) {
+                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().aspectRatio(VocabPdfDrawer.PAGE_WIDTH / VocabPdfDrawer.PAGE_HEIGHT)) { page ->
+                        if (page < previewPages.size) ZoomableImage(bitmap = previewPages[page], modifier = Modifier.fillMaxSize())
+                    }
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
+        }
+
+        if (showInfoSheet) {
+            ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text("Словарные слова", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Соберите свои слова для повторения: карточки, диктант с пропусками, лист для письма по памяти или плакат. Выделяем только выбранные буквы.", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Text("Как выделять буквы в своих словах", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Пиши буквы, которые нужно запомнить, в квадратных скобках: м[о]локо, к[а]р[а]ндаш. Для знакомых слов возьмём разметку из банка.", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
+        }
+    }
+}
