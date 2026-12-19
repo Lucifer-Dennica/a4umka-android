@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -55,13 +56,17 @@ fun CategoryScreen(
     var editing by remember { mutableStateOf(false) }
     var draftOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     var draftHidden by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showSearch by remember { mutableStateOf(false) }
 
     val visibleTasks: List<TaskItem> = if (editing) {
         draftOrder.mapNotNull { id -> allTasks.find { it.id == id } }
     } else {
         val ordered = savedOrder.mapNotNull { id -> allTasks.find { it.id == id } }
         val rest = allTasks.filterNot { it.id in savedOrder }
-        (ordered + rest).filterNot { it.id in savedHidden }
+        val base = (ordered + rest).filterNot { it.id in savedHidden }
+        if (searchQuery.isBlank()) base
+        else base.filter { it.title.contains(searchQuery, ignoreCase = true) || it.description.contains(searchQuery, ignoreCase = true) }
     }
 
     fun startEdit() {
@@ -101,6 +106,12 @@ fun CategoryScreen(
                             Icon(Icons.Default.Check, contentDescription = "Сохранить")
                         }
                     } else {
+                        IconButton(onClick = { showSearch = !showSearch }) {
+                            Icon(
+                                if (showSearch) Icons.Default.Close else Icons.Default.Search,
+                                contentDescription = "Поиск"
+                            )
+                        }
                         IconButton(onClick = { vm.toggleCompactTasks() }) {
                             Icon(
                                 if (compact) Icons.Default.ViewDay else Icons.Default.ViewCompact,
