@@ -58,7 +58,8 @@ object AppContent {
         TaskItem("syn_ant", "Синонимы и антонимы", "Синонимы и антонимы: подбери или выбери слово", "🔁", isInteractive = false),
         TaskItem("word_transfer", "Перенос слов", "Учимся переносить слова со строки на строку", "✂️", isInteractive = false),
         TaskItem("part_of_speech", "Части речи", "Существительное, прилагательное, глагол", "📝", isInteractive = false),
-        TaskItem("cases", "Падежи", "Таблица падежей и задания к ней", "📋", isInteractive = false)
+        TaskItem("cases", "Падежи", "Таблица падежей и задания к ней", "📋", isInteractive = false),
+        TaskItem("vocab", "Словарные слова", "Карточки и диктанты со словарными словами", "📒", isInteractive = false)
     )
 
     private val handTasks = listOf(
