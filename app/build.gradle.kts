@@ -47,6 +47,6 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.8.4")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
-    // Yandex Mobile Ads SDK (пока не используется, оставляем на будущее)
+    implementation("io.coil-kt:coil-compose:2.5.0")
     implementation("com.yandex.android:mobileads:7.11.0")
 }
