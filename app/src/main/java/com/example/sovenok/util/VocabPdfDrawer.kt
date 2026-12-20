@@ -194,26 +194,67 @@ object VocabPdfDrawer {
             canvas.drawLine(left, top + (i + 1) * rowH - 4f, right, top + (i + 1) * rowH - 4f, linePaint)
         }
     }
-
     private fun drawMemory(canvas: Canvas, words: List<VocabWord>, config: VocabConfig, page: Int, total: Int) {
-        drawCards(canvas, words, config, page, total)
+        val margin = 40f
+        drawHeader(canvas, margin, "Лист $page из $total", "Посмотри — закрой — напиши",
+            "Прочитай слово. Закрой первую колонку, напиши по памяти и проверь. Повтори ещё раз.", config)
+
+        val left = margin; val right = PAGE_WIDTH - margin
+        val width = right - left
+        val dividerX = left + width * 0.34f
+        val col2x1 = dividerX + 20f; val col2x2 = left + width * 0.80f
+        val col3x1 = left + width * 0.82f; val col3x2 = right - 26f
+        val checkCx = right - 12f
+
+        val top = 130f
+        val headY = 152f
+        val rowsTop = 168f
+        val bottom = PAGE_HEIGHT - 20f
+        val n = words.size
+        val rowH = (bottom - rowsTop) / n
+
+        val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
+        val writeLine = Paint().apply { color = Color.parseColor("#B0A890"); strokeWidth = 1.2f }
+        val dashVert = Paint().apply { color = borderColor; strokeWidth = 1f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f) }
+        val headPaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = titleColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = (rowH * 0.30f).coerceIn(16f, 26f); color = titleColor; typeface = sansBold }
+        val markedPaint = Paint().apply { isAntiAlias = true; textSize = (rowH * 0.30f).coerceIn(16f, 26f); color = markedColor; typeface = sansBold }
+        val checkPaint = Paint().apply { color = Color.parseColor("#7A9B76"); style = Paint.Style.STROKE; strokeWidth = 1.5f }
+
+        // шапка таблицы
+        canvas.drawText("Посмотри и закрой", (left + dividerX) / 2f, headY, headPaint)
+        canvas.drawText("Напиши по памяти", (col2x1 + col2x2) / 2f, headY, headPaint)
+        canvas.drawText("Ещё раз", (col3x1 + col3x2) / 2f, headY, headPaint)
+        canvas.drawText("✓", checkCx, headY, headPaint)
+        canvas.drawLine(left, rowsTop - 8f, right, rowsTop - 8f, linePaint)
+
+        // вертикальный пунктир
+        canvas.drawLine(dividerX, rowsTop - 8f, dividerX, bottom, dashVert)
+
+        words.forEachIndexed { i, w ->
+            val cy = rowsTop + i * rowH + rowH / 2f
+            val baseline = cy - (wordPaint.fontMetrics.ascent + wordPaint.fontMetrics.descent) / 2f
+            drawWordPartsLeft(canvas, w, left + 8f, baseline, wordPaint, markedPaint)
+            val ul = wordPaint.textSize * 0.18f
+            canvas.drawLine(col2x1, cy + ul, col2x2, cy + ul, writeLine)
+            canvas.drawLine(col3x1, cy + ul, col3x2, cy + ul, writeLine)
+            val s = 12f
+            canvas.drawRect(checkCx - s, cy - s, checkCx + s, cy + s, checkPaint)
+            canvas.drawLine(left, rowsTop + (i + 1) * rowH, right, rowsTop + (i + 1) * rowH, linePaint)
+        }
     }
 
-    private fun drawPoster(canvas: Canvas, words: List<VocabWord>, config: VocabConfig, page: Int, total: Int) {
-        val margin = 30f
-        drawHeader(canvas, margin, "Лист $page из $total", "Плакат-памятка", "Крупные слова для стены", config)
-        val cols = 2; val gap = 20f
-        val left = margin; val right = PAGE_WIDTH - margin
-        val colW = (right - left - (cols - 1) * gap) / cols
-        val rows = (words.size + cols - 1) / cols
-        val top = 130f; val bottom = PAGE_HEIGHT - 20f
-        val rowH = (bottom - top - (rows - 1) * gap) / rows
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val markedPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        words.forEachIndexed { i, w ->
-            val col = i % cols; val row = i / cols
-            val cx = left + col * (colW + gap); val cy = top + row * (rowH + gap)
-            drawWordParts(canvas, w, cx + colW / 2f, cy + rowH / 2f, wordPaint, markedPaint)
+    private fun drawWordPartsLeft(canvas: Canvas, word: VocabWord, x0: Float, baseline: Float, normal: Paint, marked: Paint) {
+        var x = x0
+        val ul = marked.textSize * 0.18f
+        word.displayParts.forEach { (text, isMarked) ->
+            val p = if (isMarked) marked else normal
+            canvas.drawText(text, x, baseline, p)
+            if (isMarked) {
+                val linePaint = Paint().apply { color = markedColor; strokeWidth = 2f }
+                canvas.drawLine(x, baseline + ul, x + p.measureText(text), baseline + ul, linePaint)
+            }
+            x += p.measureText(text)
         }
     }
 
