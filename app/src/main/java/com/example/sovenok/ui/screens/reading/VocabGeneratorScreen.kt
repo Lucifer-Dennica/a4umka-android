@@ -57,7 +57,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
         focusedIndicatorColor = Color.Transparent,
         unfocusedIndicatorColor = Color.Transparent
     )
-    val anchorBorder = Modifier.border(1.5.dp, Color(0xFF333333), RoundedCornerShape(8.dp))
+    val anchorBorder = Modifier.border(1.dp, Color(0xFF9E9E9E), RoundedCornerShape(8.dp))
 
     Scaffold(
         topBar = {
@@ -282,15 +282,15 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         Text("3. Оформление и печать", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.width(110.dp)) {
                                 Text("Слов на странице", fontSize = 12.sp)
                                 var expanded by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                     TextField(
-                                        value = config.clazz.title,
+                                        value = config.wordsPerPage.title,
                                         onValueChange = {},
                                         readOnly = true,
-                                        modifier = Modifier.menuAnchor().then(anchorBorder),
+                                        modifier = Modifier.menuAnchor().fillMaxWidth().then(anchorBorder),
                                         textStyle = TextStyle(fontSize = 14.sp),
                                         colors = whiteField,
                                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
@@ -316,18 +316,18 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     onValueChange = { t -> config = config.copy(title = t) },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
-                                    placeholder = { Text("Необязательно") },
+                                    placeholder = { Text("Необязательно", fontSize = 12.sp) },
                                     textStyle = TextStyle(fontSize = 14.sp)
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Имя на листе", fontSize = 12.sp)
                                 OutlinedTextField(
-                                    value = config.title,
-                                    onValueChange = { t -> config = config.copy(title = t) },
+                                    value = config.nameOnSheet,
+                                    onValueChange = { n -> config = config.copy(nameOnSheet = n) },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
-                                    placeholder = { Text("Необязательно") },
+                                    placeholder = { Text("Необязательно", fontSize = 12.sp) },
                                     textStyle = TextStyle(fontSize = 14.sp)
                                 )
                             }
