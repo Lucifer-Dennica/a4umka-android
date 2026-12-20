@@ -12,11 +12,11 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,22 +52,35 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Словарные слова") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    }
+                },
                 actions = {
                     IconButton(onClick = { config = config.copy(randomSeed = System.currentTimeMillis()); refreshTrigger++ }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Обновить")
                     }
-                    IconButton(onClick = { showInfoSheet = true }) { Icon(Icons.Default.Info, contentDescription = "Справка") }
+                    IconButton(onClick = { showInfoSheet = true }) {
+                        Icon(Icons.Default.Info, contentDescription = "Справка")
+                    }
                     IconButton(onClick = {
                         val result = PdfExporter.exportVocab(context, config)
                         scope.launch { snackbarHostState.showSnackbar(if (result != null) "Сохранено: $result" else "Ошибка") }
-                    }) { Icon(Icons.Default.Save, contentDescription = "Сохранить в PDF") }
+                    }) {
+                        Icon(Icons.Default.Save, contentDescription = "Сохранить в PDF")
+                    }
                 }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Блок 1: тип листа
             item {
                 OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -76,7 +89,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         VocabSheetType.values().forEach { type ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = type == config.sheetType, onClick = { config = config.copy(sheetType = type) })
-                                Column {
+                                Column(modifier = Modifier.padding(start = 8.dp)) {
                                     Text(type.title, fontWeight = FontWeight.Bold)
                                     Text(type.desc, fontSize = 12.sp, color = Color.Gray)
                                 }
@@ -86,12 +99,13 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
+            // Блок 2: выбор слов
             item {
                 OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("2. Какие слова повторить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = !config.useCustomWords, onClick = { config = config.copy(useCustomWords = false) })
                             Text("Готовые подборки", modifier = Modifier.padding(end = 16.dp))
                             RadioButton(selected = config.useCustomWords, onClick = { config = config.copy(useCustomWords = true) })
@@ -105,33 +119,63 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     Text("Класс", fontSize = 12.sp)
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                                        TextField(value = config.clazz.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
+                                        TextField(
+                                            value = config.clazz.title,
+                                            onValueChange = {},
+                                            readOnly = true,
+                                            modifier = Modifier.menuAnchor(),
+                                            textStyle = TextStyle(fontSize = 14.sp)
+                                        )
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabClass.values().forEach { c ->
-                                                DropdownMenuItem(text = { Text(c.title) }, onClick = { config = config.copy(clazz = c); expanded = false })
+                                            VocabClass.values().forEach { vc ->
+                                                DropdownMenuItem(
+                                                    text = { Text(vc.title) },
+                                                    onClick = { config = config.copy(clazz = vc); expanded = false }
+                                                )
                                             }
+                                        }
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("Тема", fontSize = 12.sp)
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                                        TextField(value = config.theme.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
+                                        TextField(
+                                            value = config.theme.title,
+                                            onValueChange = {},
+                                            readOnly = true,
+                                            modifier = Modifier.menuAnchor(),
+                                            textStyle = TextStyle(fontSize = 14.sp)
+                                        )
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabTheme.values().forEach { t ->
-                                                DropdownMenuItem(text = { Text(t.title) }, onClick = { config = config.copy(theme = t); expanded = false })
+                                            VocabTheme.values().forEach { vt ->
+                                                DropdownMenuItem(
+                                                    text = { Text(vt.title) },
+                                                    onClick = { config = config.copy(theme = vt); expanded = false }
+                                                )
                                             }
+                                        }
                                     }
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(value = config.searchQuery, onValueChange = { query -> config = config.copy(searchQuery = query) },
-                                modifier = Modifier.fillMaxWidth(), placeholder = { Text("Найти слово") }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
+                            OutlinedTextField(
+                                value = config.searchQuery,
+                                onValueChange = { q -> config = config.copy(searchQuery = q) },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = { Text("Найти слово") },
+                                singleLine = true,
+                                textStyle = TextStyle(fontSize = 14.sp)
+                            )
 
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { config = config.copy(selectedWords = availableWords.map { it.word }.toSet()) }) { Text("Выбрать показанные") }
-                                TextButton(onClick = { config = config.copy(selectedWords = emptySet()) }) { Text("Снять показанные") }
+                                TextButton(onClick = { config = config.copy(selectedWords = availableWords.map { it.word }.toSet()) }) {
+                                    Text("Выбрать показанные")
+                                }
+                                TextButton(onClick = { config = config.copy(selectedWords = emptySet()) }) {
+                                    Text("Снять показанные")
+                                }
                                 Checkbox(checked = config.onlyConfusing, onCheckedChange = { config = config.copy(onlyConfusing = it) })
                                 Text("Только «Ещё путаю»")
                             }
@@ -141,14 +185,24 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                             LazyColumn(modifier = Modifier.height(200.dp)) {
                                 items(availableWords) { w ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(checked = w.word in config.selectedWords, onCheckedChange = {
-                                            config = config.copy(selectedWords = if (it) config.selectedWords + w.word else config.selectedWords - w.word)
-                                        })
+                                        Checkbox(
+                                            checked = w.word in config.selectedWords,
+                                            onCheckedChange = { checked ->
+                                                config = config.copy(
+                                                    selectedWords = if (checked) config.selectedWords + w.word else config.selectedWords - w.word
+                                                )
+                                            }
+                                        )
                                         Text(w.word, modifier = Modifier.weight(1f))
                                         IconButton(onClick = {
-                                            config = config.copy(confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word)
+                                            config = config.copy(
+                                                confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word
+                                            )
                                         }) {
-                                            Text(if (w.word in config.confusingWords) "★" else "☆", color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray)
+                                            Text(
+                                                if (w.word in config.confusingWords) "★" else "☆",
+                                                color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray
+                                            )
                                         }
                                     }
                                 }
@@ -158,15 +212,18 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                             Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
                             Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
                             Spacer(modifier = Modifier.height(4.dp))
-                            OutlinedTextField(value = config.customWordsText, onValueChange = { text -> config = config.copy(customWordsText = text) },
-                                modifier = Modifier.fillMaxWidth().height(150.dp), placeholder = { Text("м[о]локо\nс[о]бака") })
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Button(onClick = { /* парсинг происходит автоматически при генерации */ }) { Text("Добавить слова") }
+                            OutlinedTextField(
+                                value = config.customWordsText,
+                                onValueChange = { t -> config = config.copy(customWordsText = t) },
+                                modifier = Modifier.fillMaxWidth().height(150.dp),
+                                placeholder = { Text("м[о]локо\nс[о]бака") }
+                            )
                         }
                     }
                 }
             }
 
+            // Блок 3: оформление
             item {
                 OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -177,41 +234,84 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 Text("Слов на странице", fontSize = 12.sp)
                                 var expanded by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                                    TextField(value = config.wordsPerPage.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                    TextField(
+                                        value = config.wordsPerPage.title,
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        modifier = Modifier.menuAnchor(),
+                                        textStyle = TextStyle(fontSize = 14.sp)
+                                    )
                                     ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                        VocabWordsPerPage.values().forEach { v -> DropdownMenuItem(text = { Text(v.title) }, onClick = { config = config.copy(wordsPerPage = v); expanded = false }) }
+                                        VocabWordsPerPage.values().forEach { v ->
+                                            DropdownMenuItem(
+                                                text = { Text(v.title) },
+                                                onClick = { config = config.copy(wordsPerPage = v); expanded = false }
+                                            )
+                                        }
                                     }
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Заголовок", fontSize = 12.sp)
-                                OutlinedTextField(value = config.title, onValueChange = { t -> config = config.copy(title = t) }, modifier = Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
+                                OutlinedTextField(
+                                    value = config.title,
+                                    onValueChange = { t -> config = config.copy(title = t) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    textStyle = TextStyle(fontSize = 14.sp)
+                                )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Имя на листе", fontSize = 12.sp)
-                                OutlinedTextField(value = config.nameOnSheet, onValueChange = { n -> config = config.copy(nameOnSheet = n) }, modifier = Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
+                                OutlinedTextField(
+                                    value = config.nameOnSheet,
+                                    onValueChange = { n -> config = config.copy(nameOnSheet = n) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    textStyle = TextStyle(fontSize = 14.sp)
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row { Checkbox(checked = config.showImages, onCheckedChange = { config = config.copy(showImages = it) }); Text("Картинки-подсказки") }
-                        Row { Checkbox(checked = config.bwPrint, onCheckedChange = { config = config.copy(bwPrint = it) }); Text("Чёрно-белая печать") }
-                        Row { Checkbox(checked = config.shuffle, onCheckedChange = { config = config.copy(shuffle = it) }); Text("Перемешать порядок слов") }
-                        Row { Checkbox(checked = config.showDate, onCheckedChange = { config = config.copy(showDate = it) }); Text("Поле для даты") }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.showImages, onCheckedChange = { config = config.copy(showImages = it) })
+                            Text("Картинки-подсказки")
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.bwPrint, onCheckedChange = { config = config.copy(bwPrint = it) })
+                            Text("Чёрно-белая печать")
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.shuffle, onCheckedChange = { config = config.copy(shuffle = it) })
+                            Text("Перемешать порядок слов")
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config.showDate, onCheckedChange = { config = config.copy(showDate = it) })
+                            Text("Поле для даты")
+                        }
+                    }
+                }
+            }
+
+            // Предпросмотр
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    if (previewPages.size > 1) {
+                        Text("Стр. ${pagerState.currentPage + 1} из ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                     }
                 }
             }
 
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    if (previewPages.size > 1) Text("Стр. ${pagerState.currentPage + 1} из ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
-                }
-            }
-
-            item {
                 if (previewPages.isNotEmpty()) {
-                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().aspectRatio(VocabPdfDrawer.PAGE_WIDTH / VocabPdfDrawer.PAGE_HEIGHT)) { page ->
-                        if (page < previewPages.size) ZoomableImage(bitmap = previewPages[page], modifier = Modifier.fillMaxSize())
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(VocabPdfDrawer.PAGE_WIDTH / VocabPdfDrawer.PAGE_HEIGHT)
+                    ) { page ->
+                        if (page < previewPages.size) {
+                            ZoomableImage(bitmap = previewPages[page], modifier = Modifier.fillMaxSize())
+                        }
                     }
                     Spacer(modifier = Modifier.height(32.dp))
                 }
