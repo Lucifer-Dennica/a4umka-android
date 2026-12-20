@@ -63,6 +63,8 @@ data class VocabConfig(
     val bwPrint: Boolean = false,
     val shuffle: Boolean = true,
     val showDate: Boolean = true,
+    val printAnswers: Boolean = true,
+    val skipAllMarked: Boolean = true,
     val selectedWords: Set<String> = emptySet(), 
     val confusingWords: Set<String> = emptySet(), 
     val randomSeed: Long = System.currentTimeMillis()
