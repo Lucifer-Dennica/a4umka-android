@@ -84,12 +84,17 @@ object VocabPdfDrawer {
         val bottom = PAGE_HEIGHT - 20f
         val rowH = (bottom - top - (rows - 1) * gap) / rows
 
+        // динамические размеры шрифта от высоты карточки
+        val wordSize = (rowH * 0.21f).coerceIn(18f, 36f)
+        val emojiSize = (rowH * 0.30f).coerceIn(24f, 52f)
+        val subSize = (rowH * 0.065f).coerceIn(8f, 11f)
+
         val dashPaint = Paint().apply { color = dashed; style = Paint.Style.STROKE; strokeWidth = 1.2f;
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f, 4f), 0f) }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val markedPaint = Paint().apply { isAntiAlias = true; textSize = 28f; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 40f; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val markedPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val subPaint = Paint().apply { isAntiAlias = true; textSize = subSize; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = emojiSize; textAlign = Paint.Align.CENTER }
 
         words.forEachIndexed { i, w ->
             val col = i % cols; val row = i / cols
@@ -99,15 +104,16 @@ object VocabPdfDrawer {
             canvas.drawRoundRect(rect, 8f, 8f, dashPaint)
 
             val centerX = cx + colW / 2f
-            val centerY = cy + rowH / 2f
 
             if (config.showImages && w.emoji != null) {
-                canvas.drawText(w.emoji, centerX, centerY - 30f, emojiPaint)
-                drawWordParts(canvas, w, centerX, centerY + 10f, wordPaint, markedPaint)
+                // эмодзи сверху, слово по центру, подпись снизу
+                canvas.drawText(w.emoji, centerX, cy + rowH * 0.34f, emojiPaint)
+                drawWordParts(canvas, w, centerX, cy + rowH * 0.66f, wordPaint, markedPaint)
+                canvas.drawText("Запомни выделенные буквы", centerX, cy + rowH * 0.90f, subPaint)
             } else {
-                drawWordParts(canvas, w, centerX, centerY - 5f, wordPaint, markedPaint)
+                drawWordParts(canvas, w, centerX, cy + rowH * 0.52f, wordPaint, markedPaint)
+                canvas.drawText("Запомни выделенные буквы", centerX, cy + rowH * 0.82f, subPaint)
             }
-            canvas.drawText("Запомни выделенные буквы", centerX, cy + rowH - 18f, subPaint)
         }
     }
 
@@ -117,13 +123,14 @@ object VocabPdfDrawer {
         parts.forEach { (text, isMarked) -> totalW += (if (isMarked) marked else normal).measureText(text) }
         var x = cx - totalW / 2f
         val baseline = cy
+        val underlineOffset = marked.textSize * 0.18f
         parts.forEach { (text, isMarked) ->
             val p = if (isMarked) marked else normal
             canvas.drawText(text, x + p.measureText(text) / 2f, baseline, p)
             if (isMarked) {
                 val w = p.measureText(text)
                 val linePaint = Paint().apply { color = markedColor; strokeWidth = 2f }
-                canvas.drawLine(x, baseline + 6f, x + w, baseline + 6f, linePaint)
+                canvas.drawLine(x, baseline + underlineOffset, x + w, baseline + underlineOffset, linePaint)
             }
             x += p.measureText(text)
         }
