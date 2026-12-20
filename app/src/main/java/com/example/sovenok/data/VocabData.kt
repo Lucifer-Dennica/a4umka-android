@@ -145,6 +145,8 @@ object VocabData {
 
     fun parseCustomWords(text: String): List<VocabWord> {
         val result = mutableListOf<VocabWord>()
+        val open = setOf('[', '(', '{', '<')
+        val close = setOf(']', ')', '}', '>')
         text.lines().forEach { line ->
             val cleaned = line.trim().removeSuffix(",").removeSuffix(";").trim()
             if (cleaned.isEmpty()) return@forEach
@@ -154,8 +156,8 @@ object VocabData {
             var inBracket = false
             while (i < cleaned.length) {
                 val c = cleaned[i]
-                if (c == '[') { inBracket = true; i++; continue }
-                if (c == ']') { inBracket = false; i++; continue }
+                if (c in open) { inBracket = true; i++; continue }
+                if (c in close) { inBracket = false; i++; continue }
                 if (inBracket) {
                     indices.add(sb.length)
                     sb.append(c)
