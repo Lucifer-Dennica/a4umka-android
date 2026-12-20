@@ -30,7 +30,7 @@ object VocabPdfDrawer {
         val words = VocabData.getSelectedAndShuffled(config)
         val perPage = config.wordsPerPage.count
         val pagesCount = (words.size + perPage - 1) / perPage
-        for (p in 0 until maxOf(1, pagesCount)) {
+        for (p in 0 until pagesCount) {
             val pageWords = words.drop(p * perPage).take(perPage)
             val bmp = newBitmap()
             val c = Canvas(bmp); c.drawColor(Color.WHITE)
@@ -50,7 +50,7 @@ object VocabPdfDrawer {
         val words = VocabData.getSelectedAndShuffled(config)
         val perPage = config.wordsPerPage.count
         val pagesCount = (words.size + perPage - 1) / perPage
-        for (p in 0 until maxOf(1, pagesCount)) {
+        for (p in 0 until pagesCount) {
             val pageWords = words.drop(p * perPage).take(perPage)
             val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(info)
