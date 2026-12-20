@@ -354,6 +354,16 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                             Checkbox(checked = config.showDate, onCheckedChange = { config = config.copy(showDate = it) })
                             Text("Поле для даты")
                         }
+                        if (config.sheetType == VocabSheetType.DICTATION) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = config.printAnswers, onCheckedChange = { config = config.copy(printAnswers = it) })
+                                Text("Отдельный лист ответов")
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = config.skipAllMarked, onCheckedChange = { config = config.copy(skipAllMarked = it) })
+                                Text("Пропустить все отмеченные буквы")
+                            }
+                        }
                     }
                 }
             }
