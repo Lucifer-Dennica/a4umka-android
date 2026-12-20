@@ -205,10 +205,17 @@ object VocabPdfDrawer {
         val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
 
-        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxPaint)
-        canvas.drawRoundRect(RectF(margin, 25f, margin + 120f, 45f), 5f, 5f, boxBorder)
-        canvas.drawText("Дата:", margin + 5f, 38f, labelPaint)
-        canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
+        // левый box: дата (если вкл) или название раздела
+        val leftRect = RectF(margin, 25f, margin + 120f, 45f)
+        canvas.drawRoundRect(leftRect, 5f, 5f, boxPaint)
+        canvas.drawRoundRect(leftRect, 5f, 5f, boxBorder)
+        if (config.showDate) {
+            canvas.drawText("Дата:", margin + 5f, 38f, labelPaint)
+            canvas.drawLine(margin + 30f, 40f, margin + 110f, 40f, linePaint)
+        } else {
+            val namePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans; textAlign = Paint.Align.CENTER }
+            canvas.drawText("Словарные слова", margin + 60f, 38f, namePaint)
+        }
 
         val centerBg = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
         val chipPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = titleColor; typeface = sansBold }
@@ -218,13 +225,20 @@ object VocabPdfDrawer {
         canvas.drawRoundRect(centerRect, 5f, 5f, boxBorder)
         canvas.drawText(chip, PAGE_WIDTH / 2f, 38f, Paint(chipPaint).apply { textAlign = Paint.Align.CENTER })
 
-        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxPaint)
-        canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, boxBorder)
-        canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
-        canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
+        val rightRect = RectF(PAGE_WIDTH - margin - 120f, 25f, PAGE_WIDTH - margin, 45f)
+        canvas.drawRoundRect(rightRect, 5f, 5f, boxPaint)
+        canvas.drawRoundRect(rightRect, 5f, 5f, boxBorder)
+        if (config.nameOnSheet.isNotBlank()) {
+            val namePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.RIGHT }
+            canvas.drawText(config.nameOnSheet, PAGE_WIDTH - margin - 10f, 38f, namePaint)
+        } else {
+            canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
+            canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
+        }
 
+        val finalTitle = if (config.title.isNotBlank()) config.title else title
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = 26f; color = titleColor; typeface = cursive; textAlign = Paint.Align.CENTER }
-        canvas.drawText(title, PAGE_WIDTH / 2f, 78f, titlePaint)
+        canvas.drawText(finalTitle, PAGE_WIDTH / 2f, 78f, titlePaint)
         val subPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = Typeface.create(sans, Typeface.ITALIC); textAlign = Paint.Align.CENTER }
         canvas.drawText(sub, PAGE_WIDTH / 2f, 94f, subPaint)
     }
