@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -104,9 +105,9 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     Text("Класс", fontSize = 12.sp)
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                                        TextField(value = config.clazz.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                        TextField(value = config.clazz.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabClass.values().forEach { c -> DropdownMenuItem(text = { Text(c.title) }, onClick = { config = config.copy(clazz = c); expanded = false }) }
+                                            VocabClass.values().forEach { c -> DropdownMenuItem(text = { Text(clazz.title) }, onClick = { config = config.copy(clazz = clazz); expanded = false }) }
                                         }
                                     }
                                 }
@@ -114,16 +115,16 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     Text("Тема", fontSize = 12.sp)
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                                        TextField(value = config.theme.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), fontSize = 14.sp)
+                                        TextField(value = config.theme.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabTheme.values().forEach { t -> DropdownMenuItem(text = { Text(t.title) }, onClick = { config = config.copy(theme = t); expanded = false }) }
+                                            VocabTheme.values().forEach { t -> DropdownMenuItem(text = { Text(theme.title) }, onClick = { config = config.copy(theme = theme); expanded = false }) }
                                         }
                                     }
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(value = config.searchQuery, onValueChange = { config = config.copy(searchQuery = it) },
-                                modifier = Modifier.fillMaxWidth(), placeholder = { Text("Найти слово") }, singleLine = true, fontSize = 14.sp)
+                            OutlinedTextField(value = config.searchQuery, onValueChange = { query -> config = config.copy(searchQuery = query) },
+                                modifier = Modifier.fillMaxWidth(), placeholder = { Text("Найти слово") }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
 
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -155,7 +156,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                             Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
                             Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
                             Spacer(modifier = Modifier.height(4.dp))
-                            OutlinedTextField(value = config.customWordsText, onValueChange = { config = config.copy(customWordsText = it) },
+                            OutlinedTextField(value = config.customWordsText, onValueChange = { text -> config = config.copy(customWordsText = text) },
                                 modifier = Modifier.fillMaxWidth().height(150.dp), placeholder = { Text("м[о]локо\nс[о]бака") })
                             Spacer(modifier = Modifier.height(8.dp))
                             Button(onClick = { /* парсинг происходит автоматически при генерации */ }) { Text("Добавить слова") }
@@ -182,11 +183,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Заголовок", fontSize = 12.sp)
-                                OutlinedTextField(value = config.title, onValueChange = { config = config.copy(title = it) }, modifier = Modifier.fillMaxWidth(), singleLine = true, fontSize = 14.sp)
+                                OutlinedTextField(value = config.title, onValueChange = { t -> config = config.copy(title = t) }, modifier = Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Имя на листе", fontSize = 12.sp)
-                                OutlinedTextField(value = config.nameOnSheet, onValueChange = { config = config.copy(nameOnSheet = it) }, modifier = Modifier.fillMaxWidth(), singleLine = true, fontSize = 14.sp)
+                                OutlinedTextField(value = config.nameOnSheet, onValueChange = { n -> config = config.copy(nameOnSheet = n) }, modifier = Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(fontSize = 14.sp))
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
