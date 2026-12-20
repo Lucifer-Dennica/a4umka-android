@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
@@ -52,9 +54,10 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
         focusedContainerColor = Color.White,
         unfocusedContainerColor = Color.White,
         disabledContainerColor = Color.White,
-        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-        unfocusedIndicatorColor = Color(0xFFBDBDBD)
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent
     )
+    val anchorBorder = Modifier.border(1.5.dp, Color(0xFF333333), RoundedCornerShape(8.dp))
 
     Scaffold(
         topBar = {
@@ -131,9 +134,10 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                             value = config.clazz.title,
                                             onValueChange = {},
                                             readOnly = true,
-                                            modifier = Modifier.menuAnchor(),
+                                            modifier = Modifier.menuAnchor().then(anchorBorder),
                                             textStyle = TextStyle(fontSize = 14.sp),
-                                            colors = whiteField
+                                            colors = whiteField,
+                                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
                                         )
                                         ExposedDropdownMenu(
                                             expanded = expanded,
@@ -154,12 +158,13 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                         TextField(
-                                            value = config.theme.title,
+                                            value = config.clazz.title,
                                             onValueChange = {},
                                             readOnly = true,
-                                            modifier = Modifier.menuAnchor(),
+                                            modifier = Modifier.menuAnchor().then(anchorBorder),
                                             textStyle = TextStyle(fontSize = 14.sp),
-                                            colors = whiteField
+                                            colors = whiteField,
+                                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
                                         )
                                         ExposedDropdownMenu(
                                             expanded = expanded,
@@ -282,12 +287,13 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 var expanded by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                     TextField(
-                                        value = config.wordsPerPage.title,
+                                        value = config.clazz.title,
                                         onValueChange = {},
                                         readOnly = true,
-                                        modifier = Modifier.menuAnchor(),
+                                        modifier = Modifier.menuAnchor().then(anchorBorder),
                                         textStyle = TextStyle(fontSize = 14.sp),
-                                        colors = whiteField
+                                        colors = whiteField,
+                                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
                                     )
                                     ExposedDropdownMenu(
                                         expanded = expanded,
@@ -310,16 +316,18 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     onValueChange = { t -> config = config.copy(title = t) },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
+                                    placeholder = { Text("Необязательно") },
                                     textStyle = TextStyle(fontSize = 14.sp)
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Имя на листе", fontSize = 12.sp)
                                 OutlinedTextField(
-                                    value = config.nameOnSheet,
-                                    onValueChange = { n -> config = config.copy(nameOnSheet = n) },
+                                    value = config.title,
+                                    onValueChange = { t -> config = config.copy(title = t) },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
+                                    placeholder = { Text("Необязательно") },
                                     textStyle = TextStyle(fontSize = 14.sp)
                                 )
                             }
