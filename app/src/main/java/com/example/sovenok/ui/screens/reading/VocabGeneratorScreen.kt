@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.*
@@ -48,6 +47,14 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
 
     val availableWords = VocabData.getWords(config)
     val selectedCount = config.selectedWords.count { id -> availableWords.any { it.word == id } }
+
+    val whiteField = TextFieldDefaults.colors(
+        focusedContainerColor = Color.White,
+        unfocusedContainerColor = Color.White,
+        disabledContainerColor = Color.White,
+        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+        unfocusedIndicatorColor = Color(0xFFBDBDBD)
+    )
 
     Scaffold(
         topBar = {
@@ -125,7 +132,8 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                             onValueChange = {},
                                             readOnly = true,
                                             modifier = Modifier.menuAnchor(),
-                                            textStyle = TextStyle(fontSize = 14.sp)
+                                            textStyle = TextStyle(fontSize = 14.sp),
+                                            colors = whiteField
                                         )
                                         ExposedDropdownMenu(
                                             expanded = expanded,
@@ -150,7 +158,8 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                             onValueChange = {},
                                             readOnly = true,
                                             modifier = Modifier.menuAnchor(),
-                                            textStyle = TextStyle(fontSize = 14.sp)
+                                            textStyle = TextStyle(fontSize = 14.sp),
+                                            colors = whiteField
                                         )
                                         ExposedDropdownMenu(
                                             expanded = expanded,
@@ -173,27 +182,30 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 OutlinedTextField(
                                     value = config.searchQuery,
                                     onValueChange = { q -> config = config.copy(searchQuery = q) },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(0.72f),
                                     placeholder = { Text("Найти слово") },
                                     singleLine = true,
                                     textStyle = TextStyle(fontSize = 14.sp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(
                                         checked = config.onlyConfusing,
                                         onCheckedChange = { config = config.copy(onlyConfusing = it) }
                                     )
-                                    Text(
-                                        "Только\n«Ещё путаю»",
-                                        fontSize = 10.sp,
-                                        textAlign = TextAlign.Center
-                                    )
+                                    Column {
+                                        Text("Только", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text("«Ещё путаю»", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 TextButton(onClick = { config = config.copy(selectedWords = availableWords.map { it.word }.toSet()) }) {
                                     Text("Выбрать показанные")
                                 }
@@ -202,6 +214,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                             Text("Выбрано слов: $selectedCount", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                "Звёздочка ☆ отмечает «Ещё путаю». В своих словах нажимайте на буквы, которые нужно запомнить.",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
 
                             Spacer(modifier = Modifier.height(8.dp))
                             LazyColumn(modifier = Modifier.height(240.dp)) {
@@ -269,7 +286,8 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                         onValueChange = {},
                                         readOnly = true,
                                         modifier = Modifier.menuAnchor(),
-                                        textStyle = TextStyle(fontSize = 14.sp)
+                                        textStyle = TextStyle(fontSize = 14.sp),
+                                        colors = whiteField
                                     )
                                     ExposedDropdownMenu(
                                         expanded = expanded,
@@ -310,10 +328,6 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.showImages, onCheckedChange = { config = config.copy(showImages = it) })
                             Text("Картинки-подсказки")
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.bwPrint, onCheckedChange = { config = config.copy(bwPrint = it) })
-                            Text("Чёрно-белая печать")
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.shuffle, onCheckedChange = { config = config.copy(shuffle = it) })
