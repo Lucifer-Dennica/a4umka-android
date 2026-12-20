@@ -171,15 +171,10 @@ object VocabData {
         return result
     }
 
-    fun getWords(config: VocabConfig): List<VocabWord> {
-        if (config.useCustomWords) {
-            return parseCustomWords(config.customWordsText)
-        }
-        return allWords.filter { w ->
-            w.clazz == config.clazz &&
-            (config.theme == VocabTheme.ALL || w.theme == config.theme) &&
-            (config.searchQuery.isBlank() || w.word.contains(config.searchQuery, ignoreCase = true))
-        }
+    fun getSelectedAndShuffled(config: VocabConfig): List<VocabWord> {
+        val base = getWords(config)
+        val selected = base.filter { it.word in config.selectedWords }
+        return if (config.shuffle) selected.shuffled(Random(config.randomSeed)) else selected
     }
 
     fun getSelectedAndShuffled(config: VocabConfig): List<VocabWord> {
