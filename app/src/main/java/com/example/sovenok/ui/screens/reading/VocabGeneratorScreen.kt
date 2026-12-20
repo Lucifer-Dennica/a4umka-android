@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.*
@@ -166,6 +167,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     }
                                 }
                             }
+
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 OutlinedTextField(
@@ -178,8 +180,15 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Checkbox(checked = config.onlyConfusing, onCheckedChange = { config = config.copy(onlyConfusing = it) })
-                                    Text("Только\n«Ещё путаю»", fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    Checkbox(
+                                        checked = config.onlyConfusing,
+                                        onCheckedChange = { config = config.copy(onlyConfusing = it) }
+                                    )
+                                    Text(
+                                        "Только\n«Ещё путаю»",
+                                        fontSize = 10.sp,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
                             }
 
@@ -227,7 +236,8 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                         if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
-                            } else {
+                            }
+                        } else {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
                             Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
