@@ -126,7 +126,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                             modifier = Modifier.menuAnchor(),
                                             textStyle = TextStyle(fontSize = 14.sp)
                                         )
-                                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                        ExposedDropdownMenu(
+                                            expanded = expanded,
+                                            onDismissRequest = { expanded = false },
+                                            containerColor = Color.White
+                                        ) {
                                             VocabClass.values().forEach { vc ->
                                                 DropdownMenuItem(
                                                     text = { Text(vc.title) },
@@ -147,7 +151,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                             modifier = Modifier.menuAnchor(),
                                             textStyle = TextStyle(fontSize = 14.sp)
                                         )
-                                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                        ExposedDropdownMenu(
+                                            expanded = expanded,
+                                            onDismissRequest = { expanded = false },
+                                            containerColor = Color.White
+                                        ) {
                                             VocabTheme.values().forEach { vt ->
                                                 DropdownMenuItem(
                                                     text = { Text(vt.title) },
@@ -159,16 +167,23 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = config.searchQuery,
-                                onValueChange = { q -> config = config.copy(searchQuery = q) },
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("Найти слово") },
-                                singleLine = true,
-                                textStyle = TextStyle(fontSize = 14.sp)
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedTextField(
+                                    value = config.searchQuery,
+                                    onValueChange = { q -> config = config.copy(searchQuery = q) },
+                                    modifier = Modifier.weight(1f),
+                                    placeholder = { Text("Найти слово") },
+                                    singleLine = true,
+                                    textStyle = TextStyle(fontSize = 14.sp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Checkbox(checked = config.onlyConfusing, onCheckedChange = { config = config.copy(onlyConfusing = it) })
+                                    Text("Только\n«Ещё путаю»", fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                }
+                            }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { config = config.copy(selectedWords = availableWords.map { it.word }.toSet()) }) {
                                     Text("Выбрать показанные")
@@ -176,38 +191,43 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                 TextButton(onClick = { config = config.copy(selectedWords = emptySet()) }) {
                                     Text("Снять показанные")
                                 }
-                                Checkbox(checked = config.onlyConfusing, onCheckedChange = { config = config.copy(onlyConfusing = it) })
-                                Text("Только «Ещё путаю»")
                             }
                             Text("Выбрано слов: $selectedCount", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
 
                             Spacer(modifier = Modifier.height(8.dp))
-                            LazyColumn(modifier = Modifier.height(200.dp)) {
-                                items(availableWords) { w ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = w.word in config.selectedWords,
-                                            onCheckedChange = { checked ->
-                                                config = config.copy(
-                                                    selectedWords = if (checked) config.selectedWords + w.word else config.selectedWords - w.word
+                            LazyColumn(modifier = Modifier.height(240.dp)) {
+                                items(availableWords.chunked(2)) { pair ->
+                                    Row(modifier = Modifier.fillMaxWidth()) {
+                                        pair.forEach { w ->
+                                            Row(
+                                                modifier = Modifier.weight(1f),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Checkbox(
+                                                    checked = w.word in config.selectedWords,
+                                                    onCheckedChange = { checked ->
+                                                        config = config.copy(
+                                                            selectedWords = if (checked) config.selectedWords + w.word else config.selectedWords - w.word
+                                                        )
+                                                    }
                                                 )
+                                                Text(w.word, modifier = Modifier.weight(1f), fontSize = 14.sp)
+                                                IconButton(onClick = {
+                                                    config = config.copy(
+                                                        confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word
+                                                    )
+                                                }) {
+                                                    Text(
+                                                        if (w.word in config.confusingWords) "★" else "☆",
+                                                        color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray
+                                                    )
+                                                }
                                             }
-                                        )
-                                        Text(w.word, modifier = Modifier.weight(1f))
-                                        IconButton(onClick = {
-                                            config = config.copy(
-                                                confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word
-                                            )
-                                        }) {
-                                            Text(
-                                                if (w.word in config.confusingWords) "★" else "☆",
-                                                color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray
-                                            )
                                         }
+                                        if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
-                            }
-                        } else {
+                            } else {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
                             Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
@@ -241,7 +261,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                         modifier = Modifier.menuAnchor(),
                                         textStyle = TextStyle(fontSize = 14.sp)
                                     )
-                                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                    ExposedDropdownMenu(
+                                        expanded = expanded,
+                                        onDismissRequest = { expanded = false },
+                                        containerColor = Color.White
+                                    ) {
                                         VocabWordsPerPage.values().forEach { v ->
                                             DropdownMenuItem(
                                                 text = { Text(v.title) },
