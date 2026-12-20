@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 object VocabData {
 
-    // Формат: "слово|индексы выделенных букв через запятую|emoji|класс|тема"
+    // "слово|индексы выделенных букв через запятую|emoji|класс|тема"
     // Индексы с 0. Пример: "пенал|1||ONE|SCHOOL" → пЕнал
     private val rawWords = listOf(
         // 1 класс
@@ -171,16 +171,21 @@ object VocabData {
         return result
     }
 
-    fun getSelectedAndShuffled(config: VocabConfig): List<VocabWord> {
-        val base = getWords(config)
-        val selected = base.filter { it.word in config.selectedWords }
-        return if (config.shuffle) selected.shuffled(Random(config.randomSeed)) else selected
+    fun getWords(config: VocabConfig): List<VocabWord> {
+        if (config.useCustomWords) {
+            return parseCustomWords(config.customWordsText)
+        }
+        return allWords.filter { w ->
+            w.clazz == config.clazz &&
+            (config.theme == VocabTheme.ALL || w.theme == config.theme) &&
+            (config.searchQuery.isBlank() || w.word.contains(config.searchQuery, ignoreCase = true)) &&
+            (!config.onlyConfusing || w.word in config.confusingWords)
+        }
     }
 
     fun getSelectedAndShuffled(config: VocabConfig): List<VocabWord> {
         val base = getWords(config)
-        val selected = if (config.selectedWords.isEmpty()) base
-        else base.filter { it.word in config.selectedWords }
+        val selected = base.filter { it.word in config.selectedWords }
         return if (config.shuffle) selected.shuffled(Random(config.randomSeed)) else selected
     }
 }
