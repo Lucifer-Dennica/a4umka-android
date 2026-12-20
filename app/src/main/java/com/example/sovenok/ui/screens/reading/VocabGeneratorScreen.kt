@@ -370,6 +370,18 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         }
                     }
                     Spacer(modifier = Modifier.height(32.dp))
+                } else {
+                    OutlinedCard(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                "Выберите хотя бы одно слово,\nчтобы появился лист",
+                                textAlign = TextAlign.Center,
+                                color = Color.Gray,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
         }
