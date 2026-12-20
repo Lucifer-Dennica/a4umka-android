@@ -229,8 +229,13 @@ object VocabPdfDrawer {
         canvas.drawRoundRect(rightRect, 5f, 5f, boxPaint)
         canvas.drawRoundRect(rightRect, 5f, 5f, boxBorder)
         if (config.nameOnSheet.isNotBlank()) {
-            val namePaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold; textAlign = Paint.Align.RIGHT }
-            canvas.drawText(config.nameOnSheet, PAGE_WIDTH - margin - 10f, 38f, namePaint)
+            val labelPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = grayColor; typeface = sans }
+            val valPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = textColor; typeface = sansBold }
+            val label = "Имя: "
+            val totalW = labelPaint.measureText(label) + valPaint.measureText(config.nameOnSheet)
+            val startX = (rightRect.left + rightRect.right) / 2f - totalW / 2f
+            canvas.drawText(label, startX, 38f, labelPaint)
+            canvas.drawText(config.nameOnSheet, startX + labelPaint.measureText(label), 38f, valPaint)
         } else {
             canvas.drawText("Имя:", PAGE_WIDTH - margin - 115f, 38f, labelPaint)
             canvas.drawLine(PAGE_WIDTH - margin - 85f, 40f, PAGE_WIDTH - margin - 10f, 40f, linePaint)
