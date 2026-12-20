@@ -112,7 +112,11 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(8.dp))
                         VocabSheetType.values().forEach { type ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = type == config.sheetType, onClick = { config = config.copy(sheetType = type) })
+                                RadioButton(selected = type == config.sheetType, onClick = {
+                                    config = if (type == VocabSheetType.MEMORY)
+                                        config.copy(sheetType = type, showImages = true)
+                                    else config.copy(sheetType = type)
+                                })
                                 Column(modifier = Modifier.padding(start = 8.dp)) {
                                     Text(type.title, fontWeight = FontWeight.Bold)
                                     Text(type.desc, fontSize = 12.sp, color = Color.Gray)
@@ -343,7 +347,12 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config.showImages, onCheckedChange = { config = config.copy(showImages = it) })
+                            val isMemory = config.sheetType == VocabSheetType.MEMORY
+                            Checkbox(
+                                checked = if (isMemory) true else config.showImages,
+                                enabled = !isMemory,
+                                onCheckedChange = { config = config.copy(showImages = it) }
+                            )
                             Text("Картинки-подсказки")
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -353,6 +362,14 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.showDate, onCheckedChange = { config = config.copy(showDate = it) })
                             Text("Поле для даты")
+                        }
+                        if (config.sheetType == VocabSheetType.MEMORY) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                "На листе для письма по памяти картинок нет: образец находится в первой колонке. Прикройте её полоской бумаги.",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
                         }
                         if (config.sheetType == VocabSheetType.DICTATION) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
