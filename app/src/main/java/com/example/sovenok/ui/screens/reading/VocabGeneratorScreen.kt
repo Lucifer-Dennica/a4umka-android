@@ -29,6 +29,7 @@ import com.example.sovenok.util.PdfExporter
 import com.example.sovenok.util.VocabPdfDrawer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +48,17 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
         previewPages = VocabPdfDrawer.generatePreview(config, context)
     }
     val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
+
+    LaunchedEffect(Unit) {
+        val saved = VocabPrefs.readConfusingOnce(context)
+        if (saved.isNotEmpty()) config = config.copy(confusingWords = saved)
+    }
+
+    fun toggleConfusing(word: String) {
+        val newSet = if (word in config.confusingWords) config.confusingWords - word else config.confusingWords + word
+        config = config.copy(confusingWords = newSet)
+        scope.launch { VocabPrefs.writeConfusing(context, newSet) }
+    }
 
     val availableWords = VocabData.getWords(config)
     val selectedCount = config.selectedWords.count { id -> availableWords.any { it.word == id } }
@@ -244,11 +256,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                                     }
                                                 )
                                                 Text(w.word, modifier = Modifier.weight(1f), fontSize = 14.sp)
-                                                IconButton(onClick = {
-                                                    config = config.copy(
-                                                        confusingWords = if (w.word in config.confusingWords) config.confusingWords - w.word else config.confusingWords + w.word
-                                                    )
-                                                }) {
+                                                IconButton(onClick = { toggleConfusing(w.word) }) {
                                                     Text(
                                                         if (w.word in config.confusingWords) "★" else "☆",
                                                         color = if (w.word in config.confusingWords) Color(0xFFFFC107) else Color.Gray
@@ -263,7 +271,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                         } else {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text("Слова — по одному на строке, через запятую или точку с запятой", fontSize = 12.sp)
-                            Text("Выделяй буквы в скобках: м[о]локо", fontSize = 12.sp, color = Color.Gray)
+                            Text("Выделяй буквы в скобках: м[о]локо, м(о)локо или м{о}локо", fontSize = 12.sp, color = Color.Gray)
                             Spacer(modifier = Modifier.height(4.dp))
                             OutlinedTextField(
                                 value = config.customWordsText,
