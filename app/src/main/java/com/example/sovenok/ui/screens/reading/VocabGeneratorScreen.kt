@@ -107,8 +107,9 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                         TextField(value = config.clazz.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabClass.values().forEach { c -> DropdownMenuItem(text = { Text(clazz.title) }, onClick = { config = config.copy(clazz = clazz); expanded = false }) }
-                                        }
+                                            VocabClass.values().forEach { c ->
+                                                DropdownMenuItem(text = { Text(c.title) }, onClick = { config = config.copy(clazz = c); expanded = false })
+                                            }
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
@@ -117,8 +118,9 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                         TextField(value = config.theme.title, onValueChange = {}, readOnly = true, modifier = Modifier.menuAnchor(), textStyle = TextStyle(fontSize = 14.sp))
                                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                            VocabTheme.values().forEach { t -> DropdownMenuItem(text = { Text(theme.title) }, onClick = { config = config.copy(theme = theme); expanded = false }) }
-                                        }
+                                            VocabTheme.values().forEach { t ->
+                                                DropdownMenuItem(text = { Text(t.title) }, onClick = { config = config.copy(theme = t); expanded = false })
+                                            }
                                     }
                                 }
                             }
