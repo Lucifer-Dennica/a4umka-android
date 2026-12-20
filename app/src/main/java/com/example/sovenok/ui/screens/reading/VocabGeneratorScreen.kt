@@ -158,7 +158,7 @@ fun VocabGeneratorScreen(onBack: () -> Unit) {
                                     var expanded by remember { mutableStateOf(false) }
                                     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                                         TextField(
-                                            value = config.clazz.title,
+                                            value = config.theme.title,
                                             onValueChange = {},
                                             readOnly = true,
                                             modifier = Modifier.menuAnchor().then(anchorBorder),
