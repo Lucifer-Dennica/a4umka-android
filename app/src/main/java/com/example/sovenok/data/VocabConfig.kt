@@ -21,9 +21,9 @@ enum class VocabTheme(val title: String) {
 }
 
 enum class VocabWordsPerPage(val title: String, val count: Int) {
-    LARGE("6 — крупно", 6),
-    MEDIUM("8", 8),
-    SMALL("12 — компактно", 12)
+    LARGE("6", 6),
+    MEDIUM("9", 9),
+    SMALL("12", 12)
 }
 
 data class VocabWord(
