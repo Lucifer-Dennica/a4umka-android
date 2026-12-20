@@ -163,11 +163,10 @@ object VocabPdfDrawer {
             val cy = top + i * rowH + rowH / 2f
             val baseline = cy - (wordPaint.fontMetrics.ascent + wordPaint.fontMetrics.descent) / 2f
             canvas.drawText("${i + 1}", left + 6f, cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f, numPaint)
-            var x = left + 34f
             if (config.showImages && w.emoji != null) {
-                canvas.drawText(w.emoji, left + 34f, cy - (emojiPaint.fontMetrics.ascent + emojiPaint.fontMetrics.descent) / 2f, emojiPaint)
-                x = left + 70f
+                canvas.drawText(w.emoji, left + 52f, cy - (emojiPaint.fontMetrics.ascent + emojiPaint.fontMetrics.descent) / 2f, emojiPaint)
             }
+            var x = left + 70f
             val blanks = if (showAnswers) w.markedIndices.toSet()
             else if (config.skipAllMarked) w.markedIndices.toSet()
             else w.markedIndices.take(1).toSet()
