@@ -271,19 +271,32 @@ object VocabPdfDrawer {
         val rows = (words.size + cols - 1) / cols
         val top = 130f; val bottom = PAGE_HEIGHT - 20f
         val rowH = (bottom - top - (rows - 1) * gap) / rows
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
-        val markedPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val wordSize = 36f
+        val emojiSize = (rowH * 0.28f).coerceIn(32f, 52f)
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val markedPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = emojiSize; textAlign = Paint.Align.CENTER }
         val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
 
         words.forEachIndexed { i, w ->
             val col = i % cols; val row = i / cols
-            val cx = left + col * (colW + gap); val cy = top + row * (rowH + gap)
-            drawWordParts(canvas, w, cx + colW / 2f, cy + rowH / 2f, wordPaint, markedPaint)
+            val cx = left + col * (colW + gap)
+            val cy = top + row * (rowH + gap)
+            val centerX = cx + colW / 2f
+            if (config.showImages && w.emoji != null) {
+                canvas.drawText(w.emoji!!, centerX, cy + rowH * 0.34f, emojiPaint)
+                drawWordParts(canvas, w, centerX, cy + rowH * 0.66f, wordPaint, markedPaint)
+            } else {
+                drawWordParts(canvas, w, centerX, cy + rowH * 0.5f, wordPaint, markedPaint)
+            }
         }
 
         for (row in 0 until rows) {
             val lineY = top + (row + 1) * rowH + row * gap
-            canvas.drawLine(left, lineY, right, lineY, linePaint)
+            for (col in 0 until cols) {
+                val cx = left + col * (colW + gap)
+                canvas.drawLine(cx + 16f, lineY, cx + colW - 16f, lineY, linePaint)
+            }
         }
     }
 
