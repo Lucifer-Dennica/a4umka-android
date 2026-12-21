@@ -138,7 +138,6 @@ object BookletPdfDrawer {
         val centerX = left + width / 2f
         val isBW = config.isBlackAndWhite
         val tf = titleTypeface(context, config.titleFont)
-        // ★ ИСПРАВЛЕНО: titlePaint теперь использует tf и ts()
         val titlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 14f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
         val bodyPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT; textAlign = Paint.Align.CENTER }
         val linePaint = Paint().apply { color = lineColor; strokeWidth = 1f }
@@ -153,12 +152,18 @@ object BookletPdfDrawer {
                 BookletCharacter.GIRL -> "2"
                 else -> null
             }
-            if (charFile == null) {
-                val boxRect = RectF(left + 10f, endY + 10f, right - 10f, bottom - 50f)
-                val boxPaint = Paint().apply { color = if (isBW) Color.LTGRAY else lineColor; style = Paint.Style.STROKE; strokeWidth = 1f; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
-                canvas.drawRect(boxRect, boxPaint)
-            }
-            if (charFile != null) {
+            if (config.customCoverImage != null) {
+                val customFile = File(context.filesDir, config.customCoverImage)
+                if (customFile.exists()) {
+                    val bmp = BitmapFactory.decodeFile(customFile.absolutePath)
+                    if (bmp != null) {
+                        val imgSize = width * 0.6f
+                        val imgLeft = centerX - imgSize / 2f
+                        val imgTop = bottom - 50f - imgSize
+                        canvas.drawBitmap(bmp, null, RectF(imgLeft, imgTop, imgLeft + imgSize, bottom - 50f), null)
+                    }
+                }
+            } else if (charFile != null) {
                 val bmp = loadImageFromAssets(context, charFile)
                 if (bmp != null) {
                     val imgSize = width * 0.6f
@@ -166,6 +171,10 @@ object BookletPdfDrawer {
                     val imgTop = bottom - 50f - imgSize
                     canvas.drawBitmap(bmp, null, RectF(imgLeft, imgTop, imgLeft + imgSize, bottom - 50f), null)
                 }
+            } else {
+                val boxRect = RectF(left + 10f, endY + 10f, right - 10f, bottom - 50f)
+                val boxPaint = Paint().apply { color = if (isBW) Color.LTGRAY else lineColor; style = Paint.Style.STROKE; strokeWidth = 1f; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
+                canvas.drawRect(boxRect, boxPaint)
             }
             val authorStr = if (config.author.isNotBlank()) config.author else "Автор:"
             canvas.drawText(authorStr, centerX, bottom - 20f, bodyPaint)
