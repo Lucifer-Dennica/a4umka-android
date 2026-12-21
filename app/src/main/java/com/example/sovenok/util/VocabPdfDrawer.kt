@@ -202,9 +202,13 @@ object VocabPdfDrawer {
         val left = margin; val right = PAGE_WIDTH - margin
         val width = right - left
         val dividerX = left + width * 0.34f
-        val col2x1 = dividerX + 20f; val col2x2 = left + width * 0.80f
-        val col3x1 = left + width * 0.82f; val col3x2 = right - 26f
-        val checkCx = right - 12f
+        val checkCx = right - 14f
+        val col3x2 = checkCx - 14f
+        val lineArea = col3x2 - (dividerX + 20f)
+        val gapL = 16f
+        val lineW = (lineArea - gapL) / 2f
+        val col2x1 = dividerX + 20f; val col2x2 = col2x1 + lineW
+        val col3x1 = col2x2 + gapL; val col3x2 = col3x1 + lineW
 
         val top = 130f
         val headY = 152f
@@ -221,24 +225,22 @@ object VocabPdfDrawer {
         val markedPaint = Paint().apply { isAntiAlias = true; textSize = (rowH * 0.30f).coerceIn(16f, 26f); color = markedColor; typeface = sansBold }
         val checkPaint = Paint().apply { color = Color.parseColor("#7A9B76"); style = Paint.Style.STROKE; strokeWidth = 1.5f }
 
-        // шапка таблицы
         canvas.drawText("Посмотри и закрой", (left + dividerX) / 2f, headY, headPaint)
         canvas.drawText("Напиши по памяти", (col2x1 + col2x2) / 2f, headY, headPaint)
         canvas.drawText("Ещё раз", (col3x1 + col3x2) / 2f, headY, headPaint)
         canvas.drawText("✓", checkCx, headY, headPaint)
         canvas.drawLine(left, rowsTop - 8f, right, rowsTop - 8f, linePaint)
 
-        // вертикальный пунктир
         canvas.drawLine(dividerX, rowsTop - 8f, dividerX, bottom, dashVert)
 
         words.forEachIndexed { i, w ->
             val cy = rowsTop + i * rowH + rowH / 2f
             val baseline = cy - (wordPaint.fontMetrics.ascent + wordPaint.fontMetrics.descent) / 2f
             drawWordPartsLeft(canvas, w, left + 8f, baseline, wordPaint, markedPaint)
-            val ul = wordPaint.textSize * 0.18f
-            canvas.drawLine(col2x1, cy + ul, col2x2, cy + ul, writeLine)
-            canvas.drawLine(col3x1, cy + ul, col3x2, cy + ul, writeLine)
-            val s = 12f
+            val lineY = cy + rowH * 0.30f
+            canvas.drawLine(col2x1, lineY, col2x2, lineY, writeLine)
+            canvas.drawLine(col3x1, lineY, col3x2, lineY, writeLine)
+            val s = 6f
             canvas.drawRect(checkCx - s, cy - s, checkCx + s, cy + s, checkPaint)
             canvas.drawLine(left, rowsTop + (i + 1) * rowH, right, rowsTop + (i + 1) * rowH, linePaint)
         }
