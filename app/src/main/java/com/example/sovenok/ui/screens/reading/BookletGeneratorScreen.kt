@@ -191,7 +191,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }, onValueChange = {}, readOnly = true,
                                     label = { Text("Герой") },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
-                                    modifier = Modifier.menuAnchor().weight(1f)
+                                    modifier = Modifier.menuAnchor().width(140.dp)
                                 )
                                 ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
                                     listOf(
@@ -203,8 +203,11 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }
                                 }
                             }
-                            OutlinedButton(onClick = { coverPicker.launch("image/*") }) {
-                                Text("Своя картинка")
+                            OutlinedButton(
+                                onClick = { coverPicker.launch("image/*") },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Своя картинка", maxLines = 1)
                             }
                             if (config.customCoverImage != null) {
                                 IconButton(onClick = { config = config.copy(customCoverImage = null) }) {
