@@ -15,6 +15,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -180,7 +181,10 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
                             var charExpanded by remember { mutableStateOf(false) }
                             ExposedDropdownMenuBox(expanded = charExpanded, onExpandedChange = { charExpanded = it }) {
                                 OutlinedTextField(
@@ -191,7 +195,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }, onValueChange = {}, readOnly = true,
                                     label = { Text("Герой") },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
-                                    modifier = Modifier.menuAnchor().width(140.dp)
+                                    modifier = Modifier.menuAnchor().weight(1f).height(56.dp)
                                 )
                                 ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
                                     listOf(
@@ -205,13 +209,24 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             }
                             OutlinedButton(
                                 onClick = { coverPicker.launch("image/*") },
-                                modifier = Modifier.weight(1f)
+                                shape = RectangleShape,
+                                modifier = Modifier.weight(1f).height(56.dp)
                             ) {
-                                Text("Своя картинка", maxLines = 1)
+                                Text(
+                                    "Своя картинка",
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
-                            if (config.customCoverImage != null) {
-                                IconButton(onClick = { config = config.copy(customCoverImage = null) }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Убрать картинку")
+                        }
+                        if (config.customCoverImage != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Картинка загружена", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { config = config.copy(customCoverImage = null) }) {
+                                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Убрать")
                                 }
                             }
                         }
