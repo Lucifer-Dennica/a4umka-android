@@ -39,7 +39,7 @@ object FunnyStoryPdfDrawer {
         for (story in config.currentStories) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            canvas.drawColor(Color.WHITE)
+            page.canvas.drawColor(Color.WHITE)
             drawPage(page.canvas, config, story)
             document.finishPage(page)
         }
@@ -50,7 +50,6 @@ object FunnyStoryPdfDrawer {
         val textColor = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#33691E")
         val isChild = config.writer == FunnyStoryWriter.CHILD
 
-        // ★ размеры зависят от режима
         val qSize = if (isChild) 17f else 14f
         val bodySize = if (isChild) 17f else 14f
         val lineHeight = if (isChild) 32f else 26f
@@ -68,7 +67,6 @@ object FunnyStoryPdfDrawer {
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText(FunnyStoryData.themeSubtitle(story.theme), PAGE_WIDTH / 2f, 80f, subtitlePaint)
 
-        // Рамка-предупреждение
         val boxPaint = Paint().apply {
             color = if (config.isBlackAndWhite) Color.BLACK else Color.parseColor("#E57373")
             style = Paint.Style.STROKE; strokeWidth = 1.5f
@@ -82,14 +80,12 @@ object FunnyStoryPdfDrawer {
         val stepPaint = Paint().apply { isAntiAlias = true; textSize = 16f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD }
         canvas.drawText("1. Спросите слова", margin, 180f, stepPaint)
 
-        // Блок вопросов
         val qPaint = Paint().apply { isAntiAlias = true; textSize = qSize; color = Color.BLACK; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
         var currentY = 210f
         for (i in questions.indices) {
             val qText = "${i + 1}. ${questions[i]}"
             canvas.drawText(qText, margin, currentY, qPaint)
-            // ★ у взрослого линия выровнена в колонку, у ребёнка — сразу за текстом
             val textEnd = margin + qPaint.measureText(qText) + 12f
             val startX = if (isChild) textEnd else maxOf(margin + 140f, textEnd)
             if (startX < PAGE_WIDTH - margin) {
@@ -98,7 +94,6 @@ object FunnyStoryPdfDrawer {
             currentY += qSpacing
         }
 
-        // Блок истории
         currentY += 16f
         canvas.drawText("2. Впишите их в историю и прочитайте вслух", margin, currentY, stepPaint)
         currentY += 30f
@@ -110,7 +105,6 @@ object FunnyStoryPdfDrawer {
 
         val pieces = tokenize(story.template, spaceW)
 
-        // Перенос по словам с учётом линий-пропусков
         val lines = mutableListOf<List<Piece>>()
         var line = mutableListOf<Piece>()
         var lineWidth = 0f
@@ -147,7 +141,6 @@ object FunnyStoryPdfDrawer {
             currentY += lineHeight
         }
 
-        // Рамка для рисунка
         currentY += 20f
         if (currentY < PAGE_HEIGHT - 120f) {
             val framePaint = Paint().apply {
