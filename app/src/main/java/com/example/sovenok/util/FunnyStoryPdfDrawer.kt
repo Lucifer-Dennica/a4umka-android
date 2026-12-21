@@ -27,7 +27,7 @@ object FunnyStoryPdfDrawer {
         for (story in config.currentStories) {
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(if (config.isBlackAndWhite) Color.WHITE else Color.parseColor("#FAFAFA"))
+            canvas.drawColor(Color.WHITE)
             drawPage(canvas, config, story)
             pages.add(bmp)
         }
@@ -39,7 +39,7 @@ object FunnyStoryPdfDrawer {
         for (story in config.currentStories) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(if (config.isBlackAndWhite) Color.WHITE else Color.parseColor("#FAFAFA"))
+            canvas.drawColor(Color.WHITE)
             drawPage(page.canvas, config, story)
             document.finishPage(page)
         }
