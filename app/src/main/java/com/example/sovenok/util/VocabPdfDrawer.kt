@@ -263,7 +263,8 @@ object VocabPdfDrawer {
     // ---------- ПЛАКАТ ----------
     private fun drawPoster(canvas: Canvas, words: List<VocabWord>, config: VocabConfig, page: Int, total: Int) {
         val margin = 30f
-        drawHeader(canvas, margin, "Лист $page из $total", "Плакат-памятка", "Крупные слова для стены или рабочего стола", config)
+        drawHeader(canvas, margin, "Лист $page из $total", "Слова для запоминания",
+            "Прочитай слова. Обрати внимание на выделенные буквы.", config)
         val cols = 2; val gap = 20f
         val left = margin; val right = PAGE_WIDTH - margin
         val colW = (right - left - (cols - 1) * gap) / cols
@@ -272,10 +273,17 @@ object VocabPdfDrawer {
         val rowH = (bottom - top - (rows - 1) * gap) / rows
         val wordPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val markedPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val linePaint = Paint().apply { color = borderColor; strokeWidth = 1f }
+
         words.forEachIndexed { i, w ->
             val col = i % cols; val row = i / cols
             val cx = left + col * (colW + gap); val cy = top + row * (rowH + gap)
             drawWordParts(canvas, w, cx + colW / 2f, cy + rowH / 2f, wordPaint, markedPaint)
+        }
+
+        for (row in 0 until rows) {
+            val lineY = top + (row + 1) * rowH + row * gap
+            canvas.drawLine(left, lineY, right, lineY, linePaint)
         }
     }
 
