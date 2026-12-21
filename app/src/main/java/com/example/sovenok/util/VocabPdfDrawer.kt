@@ -203,8 +203,8 @@ object VocabPdfDrawer {
         val width = right - left
         val dividerX = left + width * 0.34f
         val checkCx = right - 14f
-        val col3x2 = checkCx - 14f
-        val lineArea = col3x2 - (dividerX + 20f)
+        val lineEnd = checkCx - 14f
+        val lineArea = lineEnd - (dividerX + 20f)
         val gapL = 16f
         val lineW = (lineArea - gapL) / 2f
         val col2x1 = dividerX + 20f; val col2x2 = col2x1 + lineW
