@@ -28,12 +28,13 @@ fun SettingsScreen(
     val layout by vm.layout.collectAsState()
 
     var gatePassed by remember { mutableStateOf(false) }
+    var gateDismissed by remember { mutableStateOf(false) }
     val showLabels by repository.showLabels.collectAsState(initial = true)
 
-    if (!gatePassed) {
+    if (!gatePassed && !gateDismissed) {
         ParentalGate(
             onPassed = { gatePassed = true },
-            onCancel = onBack
+            onCancel = { gateDismissed = true; onBack() }
         )
         return
     }
