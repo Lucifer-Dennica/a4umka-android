@@ -27,22 +27,19 @@ object FillwordPdfDrawer {
         }
 
         for (v in 1..variantsCount) {
-            // Генерируем сетку (если нужно)
             val manualSize = if (config.sizeMode == com.example.sovenok.data.FillwordSizeMode.MANUAL) config.manualSize else null
             val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards, allowVertical = true, addTraps = config.addTraps)
             
-            // Основной лист
             var bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             var canvas = Canvas(bmp)
-            canvas.drawColor(Color.parseColor("#FAFAFA"))
+            canvas.drawColor(Color.WHITE)
             drawPage(canvas, config, grid, isAnswer = false, variantNum = v)
             pages.add(bmp)
 
-            // Лист ответов
             if (config.addAnswers) {
                 bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
                 canvas = Canvas(bmp)
-                canvas.drawColor(Color.parseColor("#FAFAFA"))
+                canvas.drawColor(Color.WHITE)
                 drawPage(canvas, config, grid, isAnswer = true, variantNum = v)
                 pages.add(bmp)
             }
@@ -66,14 +63,12 @@ object FillwordPdfDrawer {
             val manualSize = if (config.sizeMode == com.example.sovenok.data.FillwordSizeMode.MANUAL) config.manualSize else null
             val grid = FillwordGenerator.generate(words, manualSize, config.allowBackwards, allowVertical = true, addTraps = config.addTraps)
 
-            // Основной лист
             var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             var page = document.startPage(pageInfo)
             page.canvas.drawColor(Color.parseColor("#FAFAFA"))
             drawPage(page.canvas, config, grid, isAnswer = false, variantNum = v)
             document.finishPage(page)
 
-            // Лист ответов
             if (config.addAnswers) {
                 pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                 page = document.startPage(pageInfo)
@@ -120,7 +115,7 @@ object FillwordPdfDrawer {
         canvas.drawText(dirText, PAGE_WIDTH / 2f, 110f, subtitlePaint)
 
         // СЕТКА
-        val tableSize = 400f // Максимальный размер сетки
+        val tableSize = 400f 
         val startY = 150f
         val cellW = tableSize / grid.size
         val cellH = tableSize / grid.size
@@ -130,7 +125,6 @@ object FillwordPdfDrawer {
         val letterPaint = Paint().apply { isAntiAlias = true; textSize = cellW * 0.6f; color = Color.BLACK; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         val foundPaint = Paint().apply { color = Color.argb(100, 76, 175, 80); style = Paint.Style.FILL }
 
-        // Если это ответ, сначала рисуем закрашенные области
         if (isAnswer) {
             for (pw in grid.placedWords) {
                 for (i in pw.word.indices) {
@@ -143,7 +137,6 @@ object FillwordPdfDrawer {
             }
         }
 
-        // Рисуем буквы и сетку
         for (y in 0 until grid.size) {
             for (x in 0 until grid.size) {
                 val left = tableLeft + x * cellW
