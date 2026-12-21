@@ -27,14 +27,14 @@ object SimpleRebusPdfDrawer {
 
         val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(Color.parseColor("#FAFAFA"))
+        canvas.drawColor(Color.WHITE)
         drawMainPage(canvas, config, words)
         pages.add(bmp)
 
         if (config.addAnswers) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(Color.parseColor("#FAFAFA"))
+            ansCanvas.drawColor(Color.WHITE)
             drawAnswersPage(ansCanvas, config, words)
             pages.add(ansBmp)
         }
@@ -48,14 +48,14 @@ object SimpleRebusPdfDrawer {
 
         var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
         var page = document.startPage(pageInfo)
-        page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+        page.canvas.drawColor(Color.WHITE)
         drawMainPage(page.canvas, config, words)
         document.finishPage(page)
 
         if (config.addAnswers) {
             pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+            page.canvas.drawColor(Color.WHITE)
             drawAnswersPage(page.canvas, config, words)
             document.finishPage(page)
         }
