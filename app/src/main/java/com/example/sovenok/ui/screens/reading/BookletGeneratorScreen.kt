@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,6 +52,8 @@ import kotlinx.coroutines.launch
 fun BookletGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var config by remember { mutableStateOf(BookletConfig()) }
+    val snackbarHostState = remember { SnackbarHostState() }
     var pendingCoverUri by remember { mutableStateOf<Uri?>(null) }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
@@ -62,9 +65,6 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
             config = config.copy(customCoverImage = name, character = BookletCharacter.NONE)
         }
     }
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    var config by remember { mutableStateOf(BookletConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
     var showFoldInstructions by remember { mutableStateOf(false) }
     var zoomImageRes by remember { mutableStateOf<Int?>(null) }
