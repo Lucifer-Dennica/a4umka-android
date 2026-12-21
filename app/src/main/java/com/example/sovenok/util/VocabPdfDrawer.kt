@@ -265,14 +265,15 @@ object VocabPdfDrawer {
         val margin = 30f
         drawHeader(canvas, margin, "Лист $page из $total", "Слова для запоминания",
             "Прочитай слова. Обрати внимание на выделенные буквы.", config)
-        val cols = 2; val gap = 20f
+        val cols = if (config.wordsPerPage.count >= 12) 3 else 2
+        val gap = 20f
         val left = margin; val right = PAGE_WIDTH - margin
         val colW = (right - left - (cols - 1) * gap) / cols
         val rows = (words.size + cols - 1) / cols
         val top = 130f; val bottom = PAGE_HEIGHT - 20f
         val rowH = (bottom - top - (rows - 1) * gap) / rows
-        val wordSize = 36f
-        val emojiSize = (rowH * 0.28f).coerceIn(32f, 52f)
+        val wordSize = (colW * 0.155f).coerceIn(20f, 36f)
+        val emojiSize = (rowH * 0.26f).coerceIn(28f, 52f)
         val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val markedPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = emojiSize; textAlign = Paint.Align.CENTER }
