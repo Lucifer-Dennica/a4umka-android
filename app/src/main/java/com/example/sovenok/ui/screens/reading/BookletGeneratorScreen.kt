@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.IntrinsicSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.style.TextAlign
 import com.example.sovenok.R
@@ -183,11 +184,16 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             )
                         }
                         Row(
+                            modifier = Modifier.height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.Top
                         ) {
                             var charExpanded by remember { mutableStateOf(false) }
-                            ExposedDropdownMenuBox(expanded = charExpanded, onExpandedChange = { charExpanded = it }) {
+                            ExposedDropdownMenuBox(
+                                expanded = charExpanded,
+                                onExpandedChange = { charExpanded = it },
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 OutlinedTextField(
                                     value = when(config.character) {
                                         BookletCharacter.NONE -> "Без героя"
@@ -196,7 +202,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }, onValueChange = {}, readOnly = true,
                                     label = { Text("Герой") },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
-                                    modifier = Modifier.menuAnchor().weight(1f).height(56.dp)
+                                    modifier = Modifier.menuAnchor().fillMaxWidth().fillMaxHeight()
                                 )
                                 ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
                                     listOf(
@@ -211,11 +217,13 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             OutlinedButton(
                                 onClick = { coverPicker.launch("image/*") },
                                 shape = RoundedCornerShape(0.dp),
-                                modifier = Modifier.weight(1f).height(56.dp)
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                modifier = Modifier.weight(1f).fillMaxHeight()
                             ) {
                                 Text(
                                     "Своя картинка",
                                     maxLines = 1,
+                                    fontSize = 13.sp,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth()
                                 )
