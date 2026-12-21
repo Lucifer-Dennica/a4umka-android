@@ -65,14 +65,14 @@ object FillwordPdfDrawer {
 
             var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             var page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+            page.canvas.drawColor(Color.WHITE)
             drawPage(page.canvas, config, grid, isAnswer = false, variantNum = v)
             document.finishPage(page)
 
             if (config.addAnswers) {
                 pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
                 page = document.startPage(pageInfo)
-                page.canvas.drawColor(Color.parseColor("#FAFAFA"))
+                page.canvas.drawColor(Color.WHITE)
                 drawPage(page.canvas, config, grid, isAnswer = true, variantNum = v)
                 document.finishPage(page)
             }
