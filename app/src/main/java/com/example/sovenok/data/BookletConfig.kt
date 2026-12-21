@@ -20,8 +20,8 @@ data class BookletConfig(
     val titleFont: BookletFont = BookletFont.SYSTEM,
     val riddleSeed: Int = 0,
     val customTitles: List<String> = emptyList(),
-    val customRiddles: List<Pair<String, String>> = emptyList()
-    val customCoverImage: String? = null,  
+    val customRiddles: List<Pair<String, String>> = emptyList(),
+    val customCoverImage: String? = null,
 )
 
 data class PageContent(
