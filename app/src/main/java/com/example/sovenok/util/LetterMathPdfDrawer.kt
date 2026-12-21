@@ -37,7 +37,7 @@ object LetterMathPdfDrawer {
         for (p in 0 until config.pagesCount) {
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            canvas.drawColor(Color.WHITE)
             val pageProblems = problems.subList(p * problemsPerPage, minOf((p + 1) * problemsPerPage, problems.size))
             drawPage(canvas, config, pageProblems, p + 1)
             pages.add(bmp)
@@ -47,7 +47,7 @@ object LetterMathPdfDrawer {
         for ((idx, pageProblems) in answerPages.withIndex()) {
             val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            ansCanvas.drawColor(Color.WHITE)
             drawAnswersPage(ansCanvas, config, pageProblems, idx + 1, answerPages.size)
             pages.add(ansBmp)
         }
@@ -64,7 +64,7 @@ object LetterMathPdfDrawer {
         for (p in 0 until config.pagesCount) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            page.canvas.drawColor(Color.WHITE)
             val pageProblems = problems.subList(p * problemsPerPage, minOf((p + 1) * problemsPerPage, problems.size))
             drawPage(page.canvas, config, pageProblems, p + 1)
             document.finishPage(page)
@@ -74,7 +74,7 @@ object LetterMathPdfDrawer {
         for ((idx, pageProblems) in answerPages.withIndex()) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val page = document.startPage(pageInfo)
-            page.canvas.drawColor(if (config.background == LetterMathBg.PEACH) Color.parseColor("#FFF8E1") else Color.WHITE)
+            page.canvas.drawColor(Color.WHITE)
             drawAnswersPage(page.canvas, config, pageProblems, idx + 1, answerPages.size)
             document.finishPage(page)
         }
