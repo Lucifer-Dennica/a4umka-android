@@ -258,6 +258,25 @@ object VocabPdfDrawer {
         }
     }
 
+    // ---------- ПЛАКАТ ----------
+    private fun drawPoster(canvas: Canvas, words: List<VocabWord>, config: VocabConfig, page: Int, total: Int) {
+        val margin = 30f
+        drawHeader(canvas, margin, "Лист $page из $total", "Плакат-памятка", "Крупные слова для стены или рабочего стола", config)
+        val cols = 2; val gap = 20f
+        val left = margin; val right = PAGE_WIDTH - margin
+        val colW = (right - left - (cols - 1) * gap) / cols
+        val rows = (words.size + cols - 1) / cols
+        val top = 130f; val bottom = PAGE_HEIGHT - 20f
+        val rowH = (bottom - top - (rows - 1) * gap) / rows
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = textColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        val markedPaint = Paint().apply { isAntiAlias = true; textSize = 36f; color = markedColor; typeface = sansBold; textAlign = Paint.Align.CENTER }
+        words.forEachIndexed { i, w ->
+            val col = i % cols; val row = i / cols
+            val cx = left + col * (colW + gap); val cy = top + row * (rowH + gap)
+            drawWordParts(canvas, w, cx + colW / 2f, cy + rowH / 2f, wordPaint, markedPaint)
+        }
+    }
+
     private fun drawHeader(canvas: Canvas, margin: Float, chip: String, title: String, sub: String, config: VocabConfig) {
         val boxPaint = Paint().apply { color = Color.WHITE; style = Paint.Style.FILL }
         val boxBorder = Paint().apply { color = borderColor; style = Paint.Style.STROKE; strokeWidth = 1f }
