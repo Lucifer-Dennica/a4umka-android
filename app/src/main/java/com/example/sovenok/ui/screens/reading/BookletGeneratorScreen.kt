@@ -1,5 +1,8 @@
 package com.example.sovenok.ui.screens.reading
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,6 +50,17 @@ import kotlinx.coroutines.launch
 fun BookletGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var pendingCoverUri by remember { mutableStateOf<Uri?>(null) }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            val name = "cover_${System.currentTimeMillis()}.jpg"
+            val file = File(context.filesDir, name)
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            }
+            config = config.copy(customCoverImage = name, character = BookletCharacter.NONE)
+        }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     var config by remember { mutableStateOf(BookletConfig()) }
@@ -155,7 +169,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             OutlinedTextField(
                                 value = config.title,
                                 onValueChange = { config = config.copy(title = it) },
-                                label = { Text("Название на обложке") },
+                                label = { Text("Название") },
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
@@ -165,25 +179,35 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        var charExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = charExpanded, onExpandedChange = { charExpanded = it }) {
-                            OutlinedTextField(
-                                value = when(config.character) {
-                                    BookletCharacter.NONE -> "Без героя"
-                                    BookletCharacter.BOY -> "Мальчик"
-                                    BookletCharacter.GIRL -> "Девочка"
-                                }, onValueChange = {}, readOnly = true,
-                                label = { Text("Герой обложки") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth()
-                            )
-                            ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
-                                listOf(
-                                    BookletCharacter.NONE to "Без героя",
-                                    BookletCharacter.BOY to "Мальчик",
-                                    BookletCharacter.GIRL to "Девочка"
-                                ).forEach { (c, name) ->
-                                    DropdownMenuItem(text = { Text(name) }, onClick = { config = config.copy(character = c); charExpanded = false })
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            var charExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = charExpanded, onExpandedChange = { charExpanded = it }) {
+                                OutlinedTextField(
+                                    value = when(config.character) {
+                                        BookletCharacter.NONE -> "Без героя"
+                                        BookletCharacter.BOY -> "Мальчик"
+                                        BookletCharacter.GIRL -> "Девочка"
+                                    }, onValueChange = {}, readOnly = true,
+                                    label = { Text("Герой") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
+                                    modifier = Modifier.menuAnchor().weight(1f)
+                                )
+                                ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
+                                    listOf(
+                                        BookletCharacter.NONE to "Без героя",
+                                        BookletCharacter.BOY to "Мальчик",
+                                        BookletCharacter.GIRL to "Девочка"
+                                    ).forEach { (c, name) ->
+                                        DropdownMenuItem(text = { Text(name) }, onClick = { config = config.copy(character = c); charExpanded = false })
+                                    }
+                                }
+                            }
+                            OutlinedButton(onClick = { coverPicker.launch("image/*") }) {
+                                Text("Своя картинка")
+                            }
+                            if (config.customCoverImage != null) {
+                                IconButton(onClick = { config = config.copy(customCoverImage = null) }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Убрать картинку")
                                 }
                             }
                         }
