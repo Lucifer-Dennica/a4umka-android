@@ -4,7 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class Category(val id: String, val title: String, val icon: ImageVector)
+data class Category(val id: String, val title: String, val icon: ImageVector, val isReady: Boolean = true)
 data class TaskItem(
     val id: String, 
     val title: String, 
@@ -15,13 +15,13 @@ data class TaskItem(
 
 object AppContent {
     val categories = listOf(
-        Category("reading", "Чтение", Icons.Default.MenuBook),
-        Category("hand", "Рука и моторика", Icons.Default.Edit),
-        Category("logic", "Логика и внимание", Icons.Default.Extension),
-        Category("math", "Математика", Icons.Default.Calculate),
-        Category("world", "Окружающий мир", Icons.Default.Public),
-        Category("english", "Английский", Icons.Default.Translate),
-        Category("parents", "Родителям", Icons.Default.FamilyRestroom)
+        Category("reading", "Чтение (Русский язык)", Icons.Default.MenuBook, isReady = true),
+        Category("hand", "Рука и моторика", Icons.Default.Edit, isReady = false),
+        Category("logic", "Логика и внимание", Icons.Default.Extension, isReady = false),
+        Category("math", "Математика", Icons.Default.Calculate, isReady = false),
+        Category("world", "Окружающий мир", Icons.Default.Public, isReady = false),
+        Category("english", "Английский", Icons.Default.Translate, isReady = false),
+        Category("parents", "Родителям", Icons.Default.FamilyRestroom, isReady = false)
     )
 
     private val readingTasks = listOf(
