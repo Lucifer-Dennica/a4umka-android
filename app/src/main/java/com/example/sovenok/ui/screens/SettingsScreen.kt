@@ -8,9 +8,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sovenok.data.IconStyle
+import com.example.sovenok.data.LocaleManager
 import com.example.sovenok.data.SettingsRepository
 import com.example.sovenok.ui.HomeViewModel
 import com.example.sovenok.ui.components.ParentalGate
@@ -28,13 +31,13 @@ fun SettingsScreen(
     val layout by vm.layout.collectAsState()
 
     var gatePassed by remember { mutableStateOf(false) }
-    var gateDismissed by remember { mutableStateOf(false) }
     val showLabels by repository.showLabels.collectAsState(initial = true)
+    val currentLang by LocaleManager.getLanguageFlow(context).collectAsState(initial = LocaleManager.Language.RU)
 
-    if (!gatePassed && !gateDismissed) {
+    if (!gatePassed) {
         ParentalGate(
             onPassed = { gatePassed = true },
-            onCancel = { gateDismissed = true; onBack() }
+            onCancel = onBack
         )
         return
     }
@@ -57,6 +60,39 @@ fun SettingsScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
+            // Переключатель языка
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Язык приложения", style = MaterialTheme.typography.bodyLarge)
+                    Text("Русский / Беларуская", style = MaterialTheme.typography.bodySmall)
+                }
+                var langExpanded by remember { mutableStateOf(false) }
+                ExposedDropdownMenuBox(expanded = langExpanded, onExpandedChange = { langExpanded = it }) {
+                    OutlinedTextField(
+                        value = currentLang.getTitle(currentLang),
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.menuAnchor().width(160.dp),
+                        textStyle = TextStyle(fontSize = 14.sp)
+                    )
+                    ExposedDropdownMenu(expanded = langExpanded, onDismissRequest = { langExpanded = false }) {
+                        LocaleManager.Language.values().forEach { lang ->
+                            DropdownMenuItem(
+                                text = { Text(lang.getTitle(lang)) },
+                                onClick = {
+                                    scope.launch { LocaleManager.setLanguage(context, lang) }
+                                    langExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(16.dp))
+
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Показывать подписи разделов", style = MaterialTheme.typography.bodyLarge)
