@@ -14,8 +14,8 @@ data class TaskItem(
 )
 
 object AppContent {
-    val categories = listOf(
-        Category("reading", "Чтение (Русский язык)", Icons.Default.MenuBook, isReady = true),
+    fun getCategories(lang: LocaleManager.Language): List<Category> = listOf(
+        Category("reading", if (lang == LocaleManager.Language.RU) "Чтение (Русский язык)" else "Чытанне (Беларуская мова)", Icons.Default.MenuBook, isReady = true),
         Category("hand", "Рука и моторика", Icons.Default.Edit, isReady = false),
         Category("logic", "Логика и внимание", Icons.Default.Extension, isReady = false),
         Category("math", "Математика", Icons.Default.Calculate, isReady = false),
@@ -23,7 +23,6 @@ object AppContent {
         Category("english", "Английский", Icons.Default.Translate, isReady = false),
         Category("parents", "Родителям", Icons.Default.FamilyRestroom, isReady = false)
     )
-
     private val readingTasks = listOf(
         TaskItem("alphabet_poster", "Алфавит-плакат", "Генератор плакатов и карточек с буквами", "🔤"),
         TaskItem("letter_ribbon", "Лента букв", "Гласные и согласные, звонкие и глухие", "🏷️", isInteractive = true),
