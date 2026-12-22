@@ -179,7 +179,7 @@ object MissingLetterData {
 
     fun buildSheets(config: MissingLetterConfig): List<List<GapWord>> {
         val sheets = mutableListOf<List<GapWord>>()
-        val pool = if (config.mode == GapMode.TWO) bank.filter { it.first.length >= 4 } else bank
+        val pool = bank
         for (s in 0 until config.sheetsCount) {
             val rnd = Random(config.randomSeed + s * 101L)
             val chosen = pool.shuffled(rnd).take(minOf(config.wordsPerSheet, pool.size))
