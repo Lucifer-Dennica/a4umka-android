@@ -165,8 +165,9 @@ fun MissingLetterGeneratorScreen(onBack: () -> Unit) {
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
+        }
 
-            if (showInfoSheet) {
+        if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(
                     modifier = Modifier
