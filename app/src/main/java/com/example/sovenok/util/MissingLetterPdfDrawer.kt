@@ -68,7 +68,7 @@ object MissingLetterPdfDrawer {
         val chip = when (config.mode) {
             GapMode.VOWEL -> "Гласная"
             GapMode.ANY -> "Любая буква"
-            GapMode.TWO -> "Две буквы"
+            GapMode.TWO -> "Два пропуска"
         }
         drawHeader(canvas, margin, chip, isAnswer)
 
