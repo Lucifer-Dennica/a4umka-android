@@ -75,50 +75,89 @@ fun HomeScreen(
 
 @Composable
 private fun CategoryTile(category: Category, compact: Boolean, onClick: () -> Unit) {
+    val enabled = category.isReady
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val disabledColor = Color(0xFFBDBDBD)
+    val badgeColor = Color(0xFFFF9800)
+    
     if (compact) {
         ElevatedCard(
-            onClick = onClick,
+            onClick = { if (enabled) onClick() },
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth().height(64.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = category.title,
-                    style = MaterialTheme.typography.titleMedium
-                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                        tint = if (enabled) MaterialTheme.colorScheme.primary else disabledColor
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = category.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (enabled) MaterialTheme.colorScheme.onSurface else disabledColor
+                    )
+                }
+                if (!enabled) {
+                    Text(
+                        text = "Скоро",
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .background(badgeColor, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     } else {
         ElevatedCard(
-            onClick = onClick,
+            onClick = { if (enabled) onClick() },
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth().height(140.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = category.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = if (enabled) MaterialTheme.colorScheme.primary else disabledColor
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = category.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        color = if (enabled) MaterialTheme.colorScheme.onSurface else disabledColor
+                    )
+                }
+                if (!enabled) {
+                    Text(
+                        text = "Скоро",
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .background(badgeColor, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
