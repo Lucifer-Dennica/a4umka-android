@@ -88,6 +88,8 @@ object LocalizedStrings {
         "preview_only_first" to "В предпросмотре показан только первый лист (образец). В PDF сохранятся все выбранные буквы, по одной на лист.",
         "saved" to "Сохранено",
         "save_error" to "Ошибка сохранения"
+        "task_alphabet-by_title" to "Алфавит-плакат",
+        "task_alphabet-by_desc" to "Генератор плакатов и карточек с буквами",
     )
 
     private val beStrings = mapOf(
@@ -170,5 +172,7 @@ object LocalizedStrings {
         "preview_only_first" to "У папярэднім праглядзе паказаны толькі першы ліст (узор). У PDF захаваюцца ўсе выбраныя літары, па адной на ліст.",
         "saved" to "Захавана",
         "save_error" to "Памылка захавання"
+        "task_alphabet-by_title" to "Алфавіт-плакат",
+        "task_alphabet-by_desc" to "Генератар плакатаў і картак з літарамі",
     )
 }
