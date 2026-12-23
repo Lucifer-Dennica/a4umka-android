@@ -69,7 +69,7 @@ fun SettingsScreen(
                 var langExpanded by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(expanded = langExpanded, onExpandedChange = { langExpanded = it }) {
                     OutlinedTextField(
-                        value = currentLang.getTitle(currentLang),
+                        value = currentLang.getTitle(),
                         onValueChange = {},
                         readOnly = true,
                         modifier = Modifier.menuAnchor().width(160.dp),
