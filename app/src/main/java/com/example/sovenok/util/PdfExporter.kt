@@ -275,4 +275,20 @@ object PdfExporter {
             null
         }
     }
+
+    fun exportAlphabetByPoster(context: Context, config: AlphabetByConfig): String? {
+        val document = PdfDocument()
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+    
+        if (config.layoutType == AlphabetByLayoutType.FULL_PAGE_LETTER) {
+            AlphabetByPdfDrawer.drawFullPageLetterDocument(document, config, context)
+        } else {
+            val pageInfo = PdfDocument.PageInfo.Builder(AlphabetByPdfDrawer.PAGE_WIDTH.toInt(), AlphabetByPdfDrawer.PAGE_HEIGHT.toInt(), 1).create()
+            val page = document.startPage(pageInfo)
+            AlphabetByPdfDrawer.drawLayout(page.canvas, config, context)
+            document.finishPage(page)
+        }
+    
+        return saveDocument(context, document, "alphabet_by_${System.currentTimeMillis()}.pdf")
+    }
 }
