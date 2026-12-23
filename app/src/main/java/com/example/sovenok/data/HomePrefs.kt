@@ -20,7 +20,7 @@ object HomePrefs {
     private val KEY_SEARCH = stringPreferencesKey("search_enabled")
 
     fun read(context: Context): Flow<HomeLayout> = context.homeDataStore.data.map { p ->
-        val known = AppContent.categories.map { it.id }
+        val known = AppContent.getCategories(LocaleManager.Language.RU).map { it.id }
         val rawOrder = p[KEY_ORDER]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
         val order = rawOrder.filter { it in known } + known.filterNot { it in rawOrder }
         val hidden = (p[KEY_HIDDEN]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet())
