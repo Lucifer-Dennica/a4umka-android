@@ -394,7 +394,7 @@ fun LetterByDropdown(label: String, selectedIndex: Int, onSelect: (Int) -> Unit,
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = letters[selectedIndex].uppercase, onValueChange = {}, readOnly = true,
+            value = letters[selectedIndex].uppercase(), onValueChange = {}, readOnly = true,
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.menuAnchor().fillMaxWidth()
@@ -402,7 +402,7 @@ fun LetterByDropdown(label: String, selectedIndex: Int, onSelect: (Int) -> Unit,
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             letters.forEachIndexed { index, letter ->
                 DropdownMenuItem(
-                    text = { Text(letter.uppercase) },
+                    text = { Text(letter.uppercase()) },
                     onClick = { onSelect(index); expanded = false }
                 )
             }
