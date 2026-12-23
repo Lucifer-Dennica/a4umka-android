@@ -2,7 +2,7 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-data class AlphabetLetter(
+data class AlphabetByLetter(
     val char: Char,
     val uppercase: String,
     val lowercase: String,
