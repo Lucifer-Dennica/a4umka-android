@@ -102,7 +102,7 @@ object AppContent {
         TaskItem("about", "О приложении", "Информация и обратная связь", "ℹ️")
     )
 
-    fun categoryById(id: String): Category? = categories.find { it.id == id }
+        fun categoryById(id: String): Category? = getCategories(LocaleManager.Language.RU).find { it.id == id }
 
     fun tasksFor(categoryId: String): List<TaskItem> = when (categoryId) {
         "reading" -> readingTasks
