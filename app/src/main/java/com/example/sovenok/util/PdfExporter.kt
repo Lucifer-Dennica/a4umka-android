@@ -244,6 +244,13 @@ object PdfExporter {
         MissingLetterPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "missing_letter_${System.currentTimeMillis()}.pdf")
     }
+    
+    // Белорусский язык пошёл 
+    fun exportAlphabetByPoster(context: Context, config: AlphabetByConfig): String? {
+        val document = PdfDocument()
+        AlphabetByPdfDrawer.drawFullPageLetterDocument(document, config, context)
+        return saveDocument(context, document, "alphabet_by_${System.currentTimeMillis()}.pdf")
+    }
         
     private fun saveDocument(context: Context, document: PdfDocument, fileName: String): String? {
         return try {
