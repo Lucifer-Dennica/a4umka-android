@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.HomeViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +41,12 @@ fun CategoryScreen(
     vm: HomeViewModel = viewModel()
 ) {
     val category = remember(categoryId) { AppContent.categoryById(categoryId) }
-    val allTasks = remember(categoryId) { AppContent.tasksFor(categoryId) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val uiLang by LocaleManager.uiLanguage.collectAsState()
+    val be = uiLang == LocaleManager.Language.BE
+    val allTasks = remember(categoryId, uiLang) { AppContent.tasksFor(categoryId, uiLang) }
+    LaunchedEffect(Unit) { LocaleManager.loadSectionLanguage(context) }
     val layout by vm.layout.collectAsState()
     val compact = layout.compactTasks
     val searchEnabled = layout.searchEnabled
@@ -99,7 +106,12 @@ fun CategoryScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        LocaleManager.uiLanguage.value = if (be) LocaleManager.Language.RU else LocaleManager.Language.BE
+                        scope.launch {
+                            LocaleManager.setSectionLanguage(
+                                context,
+                                if (be) LocaleManager.Language.RU else LocaleManager.Language.BE
+                            )
+                        }
                     }) {
                         Text(text = if (be) "🇧🇾" else "🇷🇺", fontSize = 20.sp)
                     }
