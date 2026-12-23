@@ -12,6 +12,15 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ViewCompact
 import androidx.compose.material.icons.filled.ViewDay
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -158,6 +167,86 @@ fun CategoryScreen(
                     } else {
                         TaskTile(task = task, compact = compact, onClick = { onTaskClick(task.id) })
                     }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TaskTile(task: TaskItem, compact: Boolean, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        if (compact) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(task.emoji, fontSize = 22.sp)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                Text(task.emoji, fontSize = 28.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(task.description, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditableTaskTile(
+    task: TaskItem,
+    index: Int,
+    total: Int,
+    hidden: Boolean,
+    onMove: (Int) -> Unit,
+    onToggleHide: () -> Unit
+) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = if (hidden) Color(0xFFF5F5F5) else MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(task.emoji, fontSize = 22.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    task.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onToggleHide) {
+                    Icon(
+                        if (hidden) Icons.Default.CheckCircle else Icons.Default.RemoveCircle,
+                        contentDescription = null,
+                        tint = if (hidden) Color(0xFF4CAF50) else Color(0xFFE53935)
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(onClick = { onMove(-1) }, enabled = index > 0) {
+                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                }
+                IconButton(onClick = { onMove(-2) }, enabled = index >= 2) {
+                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = null)
+                }
+                IconButton(onClick = { onMove(2) }, enabled = index + 2 < total) {
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+                }
+                IconButton(onClick = { onMove(1) }, enabled = index < total - 1) {
+                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
                 }
             }
         }
