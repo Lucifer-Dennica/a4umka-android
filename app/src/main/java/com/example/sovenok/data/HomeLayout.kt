@@ -14,7 +14,7 @@ data class HomeLayout(
 ) {
     companion object {
         fun default(): HomeLayout = HomeLayout(
-            order = AppContent.categories.map { it.id },
+            order = AppContent.getCategories(LocaleManager.Language.RU).map { it.id },
             hidden = emptySet(),
             favorites = emptyList(),
             iconStyle = IconStyle.NORMAL
