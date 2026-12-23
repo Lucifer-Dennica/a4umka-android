@@ -20,28 +20,13 @@ import kotlin.math.sqrt
 object AlphabetByPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
-    private const val PREVIEW_SCALE = 6  
+    private const val PREVIEW_SCALE = 6
 
-    private val letterToFile: Map<Char, String> = mapOf(
-        'А' to "ic_rebus_a", 'Б' to "ic_rebus_b", 'В' to "ic_rebus_v",
-        'Г' to "ic_rebus_g", 'Д' to "ic_rebus_d", 'Е' to "ic_rebus_e",
-        'Ё' to "ic_rebus_yo", 'Ж' to "ic_rebus_zh", 'З' to "ic_rebus_z",
-        'И' to "ic_rebus_i", 'Й' to "ic_rebus_ik", 'К' to "ic_rebus_k",
-        'Л' to "ic_rebus_l", 'М' to "ic_rebus_m", 'Н' to "ic_rebus_n",
-        'О' to "ic_rebus_o", 'П' to "ic_rebus_p", 'Р' to "ic_rebus_r",
-        'С' to "ic_rebus_s", 'Т' to "ic_rebus_t", 'У' to "ic_rebus_u",
-        'Ф' to "ic_rebus_f", 'Х' to "ic_rebus_h", 'Ц' to "ic_rebus_c",
-        'Ч' to "ic_rebus_ch", 'Ш' to "ic_rebus_sh", 'Щ' to "ic_rebus_shch",
-        'Ъ' to "ic_rebus_1", 'Ы' to "ic_rebus_2", 'Ь' to "ic_rebus_3",
-        'Э' to "ic_rebus_e2", 'Ю' to "ic_rebus_yu", 'Я' to "ic_rebus_ya"
-    )
-
-    // ============ ПРЕДПРОСМОТР (только ОДНА страница для FULL_PAGE_LETTER, чтобы не вешать UI) ============
-    fun getPreviewPages(config: AlphabetConfig, context: Context): List<Bitmap> {
-        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+    fun getPreviewPages(config: AlphabetByConfig, context: Context): List<Bitmap> {
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return emptyList()
 
-        if (config.layoutType == AlphabetLayoutType.FULL_PAGE_LETTER) {
+        if (config.layoutType == AlphabetByLayoutType.FULL_PAGE_LETTER) {
             val firstLetter = letters.first()
             val bmp = Bitmap.createBitmap(
                 (PAGE_WIDTH * PREVIEW_SCALE).toInt(),
@@ -65,19 +50,18 @@ object AlphabetByPdfDrawer {
         return listOf(bmp)
     }
 
-    // ============ ОБЩАЯ ОТРИСОВКА ОДНОЙ СТРАНИЦЫ ============
-    fun drawLayout(canvas: Canvas, config: AlphabetConfig, context: Context) {
+    fun drawLayout(canvas: Canvas, config: AlphabetByConfig, context: Context) {
         val bgColor = when (config.color) {
-            PosterColor.WHITE -> Color.WHITE
-            PosterColor.GREEN -> Color.parseColor("#E8F5E9")
-            PosterColor.BLUE -> Color.parseColor("#E3F2FD")
-            PosterColor.PINK -> Color.parseColor("#FCE4EC")
-            PosterColor.ORANGE -> Color.parseColor("#FFF3E0")
-            PosterColor.BLACK_WHITE -> Color.WHITE
+            PosterByColor.WHITE -> Color.WHITE
+            PosterByColor.GREEN -> Color.parseColor("#E8F5E9")
+            PosterByColor.BLUE -> Color.parseColor("#E3F2FD")
+            PosterByColor.PINK -> Color.parseColor("#FCE4EC")
+            PosterByColor.ORANGE -> Color.parseColor("#FFF3E0")
+            PosterByColor.BLACK_WHITE -> Color.WHITE
         }
         canvas.drawColor(bgColor)
 
-        val isBW = config.color == PosterColor.BLACK_WHITE
+        val isBW = config.color == PosterByColor.BLACK_WHITE
         val mainTextColor = if (isBW) Color.BLACK else Color.parseColor("#FF7043")
 
         val font = if (config.isCursive) {
@@ -86,32 +70,31 @@ object AlphabetByPdfDrawer {
             Typeface.DEFAULT
         }
 
-        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return
 
         when (config.layoutType) {
-            AlphabetLayoutType.POSTER -> drawPoster(canvas, config, letters, font, mainTextColor, isBW, context)
-            AlphabetLayoutType.FLASHCARDS -> drawFlashcards(canvas, config, letters, font, mainTextColor, isBW, context)
-            AlphabetLayoutType.COLORING -> drawColoring(canvas, config, letters, font, mainTextColor, isBW)
-            AlphabetLayoutType.FULL_PAGE_LETTER -> {
+            AlphabetByLayoutType.POSTER -> drawPoster(canvas, config, letters, font, mainTextColor, isBW, context)
+            AlphabetByLayoutType.FLASHCARDS -> drawFlashcards(canvas, config, letters, font, mainTextColor, isBW, context)
+            AlphabetByLayoutType.COLORING -> drawColoring(canvas, config, letters, font, mainTextColor, isBW)
+            AlphabetByLayoutType.FULL_PAGE_LETTER -> {
                 drawFullPageLetter(canvas, config, letters.first(), font, mainTextColor, isBW, context)
             }
         }
     }
 
-    // ============ ОТРИСОВКА ОДНОЙ КОНКРЕТНОЙ БУКВЫ (для FULL_PAGE_LETTER) ============
-    fun drawLayoutForLetter(canvas: Canvas, config: AlphabetConfig, letter: AlphabetLetter, context: Context) {
+    fun drawLayoutForLetter(canvas: Canvas, config: AlphabetByConfig, letter: AlphabetByData.AlphabetByLetter, context: Context) {
         val bgColor = when (config.color) {
-            PosterColor.WHITE -> Color.WHITE
-            PosterColor.GREEN -> Color.parseColor("#E8F5E9")
-            PosterColor.BLUE -> Color.parseColor("#E3F2FD")
-            PosterColor.PINK -> Color.parseColor("#FCE4EC")
-            PosterColor.ORANGE -> Color.parseColor("#FFF3E0")
-            PosterColor.BLACK_WHITE -> Color.WHITE
+            PosterByColor.WHITE -> Color.WHITE
+            PosterByColor.GREEN -> Color.parseColor("#E8F5E9")
+            PosterByColor.BLUE -> Color.parseColor("#E3F2FD")
+            PosterByColor.PINK -> Color.parseColor("#FCE4EC")
+            PosterByColor.ORANGE -> Color.parseColor("#FFF3E0")
+            PosterByColor.BLACK_WHITE -> Color.WHITE
         }
         canvas.drawColor(bgColor)
 
-        val isBW = config.color == PosterColor.BLACK_WHITE
+        val isBW = config.color == PosterByColor.BLACK_WHITE
         val mainTextColor = if (isBW) Color.BLACK else Color.parseColor("#FF7043")
         val font = if (config.isCursive) {
             ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
@@ -122,9 +105,8 @@ object AlphabetByPdfDrawer {
         drawFullPageLetter(canvas, config, letter, font, mainTextColor, isBW, context)
     }
 
-    // ============ ПОЛНАЯ БУКВА НА ВЕСЬ ЛИСТ (контурная) ============
     private fun drawFullPageLetter(
-        canvas: Canvas, config: AlphabetConfig, item: AlphabetLetter,
+        canvas: Canvas, config: AlphabetByConfig, item: AlphabetByData.AlphabetByLetter,
         font: Typeface, textColor: Int, isBW: Boolean, context: Context
     ) {
         val centerX = PAGE_WIDTH / 2f
@@ -133,18 +115,18 @@ object AlphabetByPdfDrawer {
             isAntiAlias = true; textSize = 28f; color = if (isBW) Color.BLACK else Color.DKGRAY
             typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Буква на весь лист", centerX, 60f, titlePaint)
+        canvas.drawText("Літара на ўвесь ліст", centerX, 60f, titlePaint)
 
         val subPaint = Paint().apply {
             isAntiAlias = true; textSize = 14f; color = Color.GRAY
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("обведи, раскрась или вырежи", centerX, 82f, subPaint)
+        canvas.drawText("абвядзі, расфарбуй ці вырэж", centerX, 82f, subPaint)
 
         val bigLetter = when (config.case) {
-            AlphabetCase.UPPERCASE -> item.uppercase
-            AlphabetCase.LOWERCASE -> item.lowercase
-            AlphabetCase.BOTH -> item.uppercase
+            AlphabetByCase.UPPERCASE -> item.uppercase
+            AlphabetByCase.LOWERCASE -> item.lowercase
+            AlphabetByCase.BOTH -> item.uppercase
         }
 
         val letterPaint = Paint().apply {
@@ -162,9 +144,8 @@ object AlphabetByPdfDrawer {
         canvas.drawText(bigLetter, centerX, baselineY, letterPaint)
 
         val bottomCenterY = 720f
-
         var sideOffset = 0f
-        if (config.case == AlphabetCase.BOTH) {
+        if (config.case == AlphabetByCase.BOTH) {
             val smallLetterPaint = Paint().apply {
                 isAntiAlias = true; textSize = 60f
                 color = if (isBW) Color.BLACK else textColor
@@ -178,8 +159,8 @@ object AlphabetByPdfDrawer {
         var imageWidth = 0f
         if (config.showImage) {
             val picSize = 120f
-            val bitmap = loadImageFromAssets(context, item.char, item.packNum)
-            val picCenterX = if (config.case == AlphabetCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
+            val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack)
+            val picCenterX = if (config.case == AlphabetByCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             if (bitmap != null) {
                 val rect = RectF(
                     picCenterX - picSize / 2f, bottomCenterY - picSize / 2f,
@@ -199,18 +180,17 @@ object AlphabetByPdfDrawer {
                 color = if (isBW) Color.BLACK else Color.DKGRAY
                 typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
             }
-            val wordX = if (config.case == AlphabetCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
+            val wordX = if (config.case == AlphabetByCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             val finalWordX = if (config.showImage) wordX else centerX
             canvas.drawText(item.word.lowercase(), finalWordX, bottomCenterY + 100f, wordPaint)
         }
     }
 
-    // ============ ПОЛНАЯ СТРАНИЦА — ПОЛНАЯ БУКВА (для PDF) ============
-    fun drawFullPageLetterDocument(document: PdfDocument, config: AlphabetConfig, context: Context) {
-        val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+    fun drawFullPageLetterDocument(document: PdfDocument, config: AlphabetByConfig, context: Context) {
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return
 
-        val isBW = config.color == PosterColor.BLACK_WHITE
+        val isBW = config.color == PosterByColor.BLACK_WHITE
         val mainTextColor = if (isBW) Color.BLACK else Color.parseColor("#FF7043")
         val font = if (config.isCursive) {
             ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
@@ -227,7 +207,7 @@ object AlphabetByPdfDrawer {
         }
     }
 
-    private fun drawPoster(canvas: Canvas, config: AlphabetConfig, letters: List<AlphabetLetter>, font: Typeface, textColor: Int, isBW: Boolean, context: Context) {
+    private fun drawPoster(canvas: Canvas, config: AlphabetByConfig, letters: List<AlphabetByData.AlphabetByLetter>, font: Typeface, textColor: Int, isBW: Boolean, context: Context) {
         val count = letters.size
         val cols = ceil(sqrt(count.toFloat())).toInt()
         val rows = ceil(count.toFloat() / cols).toInt()
@@ -238,7 +218,7 @@ object AlphabetByPdfDrawer {
         val cellWidth = availableWidth / cols
         val cellHeight = availableHeight / rows
 
-        drawTitle(canvas, "Алфавит", font)
+        drawTitle(canvas, "Алфавіт", font)
 
         val linePaint = Paint().apply {
             this.color = if (isBW) Color.BLACK else Color.LTGRAY
@@ -257,7 +237,7 @@ object AlphabetByPdfDrawer {
         }
     }
 
-    private fun drawFlashcards(canvas: Canvas, config: AlphabetConfig, letters: List<AlphabetLetter>, font: Typeface, textColor: Int, isBW: Boolean, context: Context) {
+    private fun drawFlashcards(canvas: Canvas, config: AlphabetByConfig, letters: List<AlphabetByData.AlphabetByLetter>, font: Typeface, textColor: Int, isBW: Boolean, context: Context) {
         val perPage = config.cardsPerPage
         val cols = if (perPage == 1) 1 else 2
         val rows = if (perPage == 1) 1 else perPage / 2
@@ -284,11 +264,11 @@ object AlphabetByPdfDrawer {
         }
     }
 
-    private fun drawColoring(canvas: Canvas, config: AlphabetConfig, letters: List<AlphabetLetter>, font: Typeface, textColor: Int, isBW: Boolean) {
+    private fun drawColoring(canvas: Canvas, config: AlphabetByConfig, letters: List<AlphabetByData.AlphabetByLetter>, font: Typeface, textColor: Int, isBW: Boolean) {
         val item = letters.firstOrNull() ?: return
         val margin = 40f
 
-        drawTitle(canvas, "Раскраска", font)
+        drawTitle(canvas, "Расфарбоўка", font)
 
         val letterPaint = Paint().apply {
             this.isAntiAlias = true
@@ -300,7 +280,7 @@ object AlphabetByPdfDrawer {
             this.strokeWidth = 3f
         }
 
-        val text = if (config.case == AlphabetCase.LOWERCASE) item.lowercase else item.uppercase
+        val text = if (config.case == AlphabetByCase.LOWERCASE) item.lowercase else item.uppercase
         canvas.drawText(text, PAGE_WIDTH / 2f, 350f, letterPaint)
 
         val boxTop = 450f
@@ -323,11 +303,11 @@ object AlphabetByPdfDrawer {
             this.textAlign = Paint.Align.CENTER
             this.typeface = Typeface.DEFAULT
         }
-        canvas.drawText("Нарисуй: ${item.word}", PAGE_WIDTH / 2f, boxTop - 20f, hintPaint)
+        canvas.drawText("Намалюй: ${item.word}", PAGE_WIDTH / 2f, boxTop - 20f, hintPaint)
     }
 
     private fun drawCellContent(
-        canvas: Canvas, item: AlphabetLetter, config: AlphabetConfig,
+        canvas: Canvas, item: AlphabetByData.AlphabetByLetter, config: AlphabetByConfig,
         left: Float, top: Float, cellWidth: Float, cellHeight: Float,
         font: Typeface, textColor: Int, isBW: Boolean, context: Context
     ) {
@@ -345,9 +325,9 @@ object AlphabetByPdfDrawer {
         }
 
         val text = when (config.case) {
-            AlphabetCase.UPPERCASE -> item.uppercase
-            AlphabetCase.LOWERCASE -> item.lowercase
-            AlphabetCase.BOTH -> "${item.uppercase} ${item.lowercase}"
+            AlphabetByCase.UPPERCASE -> item.uppercase
+            AlphabetByCase.LOWERCASE -> item.lowercase
+            AlphabetByCase.BOTH -> "${item.uppercase} ${item.lowercase}"
         }
 
         val letterCenterY = if (!config.showImage && !config.showWord) {
@@ -372,7 +352,7 @@ object AlphabetByPdfDrawer {
             if (config.showImage) {
                 val picSize = minOf(cellWidth, cellHeight) * 0.42f
                 val picCenterY = top + cellHeight * 0.62f
-                val bitmap = loadImageFromAssets(context, item.char, item.packNum)
+                val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack)
 
                 if (bitmap != null) {
                     val rect = RectF(centerX - picSize / 2f, picCenterY - picSize / 2f, centerX + picSize / 2f, picCenterY + picSize / 2f)
@@ -392,16 +372,6 @@ object AlphabetByPdfDrawer {
                 }
                 canvas.drawText(item.word, centerX, wordY, wordPaint)
             }
-        }
-    }
-
-    private fun loadImageFromAssets(context: Context, char: Char, packNum: Int): Bitmap? {
-        val fileName = letterToFile[char] ?: return null
-        return try {
-            val inputStream = context.assets.open("Alfavit$packNum/$fileName.png")
-            BitmapFactory.decodeStream(inputStream)
-        } catch (e: Exception) {
-            null
         }
     }
 
