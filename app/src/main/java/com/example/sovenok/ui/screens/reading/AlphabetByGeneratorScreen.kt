@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.*
+import com.example.sovenok.data.LocaleManager
+import com.example.sovenok.data.LocalizedStrings
 import com.example.sovenok.ui.components.ZoomableImage
 import com.example.sovenok.util.AlphabetPdfDrawer
 import com.example.sovenok.util.PdfExporter
