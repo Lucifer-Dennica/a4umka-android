@@ -115,4 +115,8 @@ object AppContent {
         "parents" -> parentsTasks
         else -> emptyList()
     }
+
+    private val readingByTasks = listOf(
+        TaskItem("alphabet-by", "Алфавіт-плакат", "Генератар плакатаў і картак з літарамі", "🔤")
+    )
 }
