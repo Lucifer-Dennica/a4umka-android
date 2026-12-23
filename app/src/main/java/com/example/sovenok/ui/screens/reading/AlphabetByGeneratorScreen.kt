@@ -392,7 +392,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LetterDropdown(label: String, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun LetterByDropdown(label: String, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
     val letters = AlphabetData.russianAlphabet
 
