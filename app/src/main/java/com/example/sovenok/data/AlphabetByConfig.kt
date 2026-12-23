@@ -1,9 +1,9 @@
 package com.example.sovenok.data
 
-enum class AlphabetCase { UPPERCASE, LOWERCASE, BOTH }
-enum class AlphabetFilter { ALL, VOWELS, CONSONANTS }
-enum class PosterColor { WHITE, GREEN, BLUE, PINK, ORANGE, BLACK_WHITE }
-enum class AlphabetLayoutType { POSTER, FLASHCARDS, COLORING, FULL_PAGE_LETTER }
+enum class AlphabetByCase { UPPERCASE, LOWERCASE, BOTH }
+enum class AlphabetByFilter { ALL, VOWELS, CONSONANTS }
+enum class PosterByColor { WHITE, GREEN, BLUE, PINK, ORANGE, BLACK_WHITE }
+enum class AlphabetByLayoutType { POSTER, FLASHCARDS, COLORING, FULL_PAGE_LETTER }
 
 data class AlphabetByConfig(
     val layoutType: AlphabetLayoutType = AlphabetLayoutType.POSTER,
