@@ -16,7 +16,6 @@ import com.example.sovenok.data.IconStyle
 import com.example.sovenok.data.LocaleManager
 import com.example.sovenok.data.SettingsRepository
 import com.example.sovenok.ui.HomeViewModel
-import com.example.sovenok.ui.components.ParentalGate
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,17 +29,8 @@ fun SettingsScreen(
     val repository = remember { SettingsRepository(context.applicationContext) }
     val layout by vm.layout.collectAsState()
 
-    var gatePassed by remember { mutableStateOf(false) }
     val showLabels by repository.showLabels.collectAsState(initial = true)
     val currentLang by LocaleManager.getLanguageFlow(context).collectAsState(initial = LocaleManager.Language.RU)
-
-    if (!gatePassed) {
-        ParentalGate(
-            onPassed = { gatePassed = true },
-            onCancel = onBack
-        )
-        return
-    }
 
     Scaffold(
         topBar = {
