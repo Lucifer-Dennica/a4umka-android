@@ -1,118 +1,95 @@
 package com.example.sovenok.data
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import kotlin.random.Random
 
-data class AlphabetByLetter(
-    val char: Char,
-    val uppercase: String,
-    val lowercase: String,
-    val word: String,
-    val packNum: Int = 1
-)
-
 object AlphabetByData {
-    val russianAlphabet = listOf(
-        AlphabetLetter('А', "А", "а", "Арбуз"),
-        AlphabetLetter('Б', "Б", "б", "Бабочка"),
-        AlphabetLetter('В', "В", "в", "Виноград"),
-        AlphabetLetter('Г', "Г", "г", "Гриб"),
-        AlphabetLetter('Д', "Д", "д", "Дом"),
-        AlphabetLetter('Е', "Е", "е", "Ель"),
-        AlphabetLetter('Ё', "Ё", "ё", "Ёжик"),
-        AlphabetLetter('Ж', "Ж", "ж", "Жук"),
-        AlphabetLetter('З', "З", "з", "Зебра"),
-        AlphabetLetter('И', "И", "и", "Игрушка"),
-        AlphabetLetter('Й', "Й", "й", "Йогурт"),
-        AlphabetLetter('К', "К", "к", "Кот"),
-        AlphabetLetter('Л', "Л", "л", "Лиса"),
-        AlphabetLetter('М', "М", "м", "Мяч"),
-        AlphabetLetter('Н', "Н", "н", "Носорог"),
-        AlphabetLetter('О', "О", "о", "Облако"),
-        AlphabetLetter('П', "П", "п", "Пингвин"),
-        AlphabetLetter('Р', "Р", "р", "Рыба"),
-        AlphabetLetter('С', "С", "с", "Слон"),
-        AlphabetLetter('Т', "Т", "т", "Тигр"),
-        AlphabetLetter('У', "У", "у", "Утка"),
-        AlphabetLetter('Ф', "Ф", "ф", "Фонарь"),
-        AlphabetLetter('Х', "Х", "х", "Хлеб"),
-        AlphabetLetter('Ц', "Ц", "ц", "Цветок"),
-        AlphabetLetter('Ч', "Ч", "ч", "Часы"),
-        AlphabetLetter('Ш', "Ш", "ш", "Шар"),
-        AlphabetLetter('Щ', "Щ", "щ", "Щенок"),
-        AlphabetLetter('Ъ', "Ъ", "ъ", "подЪезд"),
-        AlphabetLetter('Ы', "Ы", "ы", "сЫр"),
-        AlphabetLetter('Ь', "Ь", "ь", "медведЬ"),
-        AlphabetLetter('Э', "Э", "э", "Эскимо"),
-        AlphabetLetter('Ю', "Ю", "ю", "Юбка"),
-        AlphabetLetter('Я', "Я", "я", "Якорь")
+    data class AlphabetByLetter(
+        val uppercase: String,
+        val lowercase: String,
+        val word: String,
+        val emoji: String,
+        val packNum: Int
     )
 
-    private val pack1 = mapOf(
-        'А' to "Арбуз", 'Б' to "Бабочка", 'В' to "Велосипед", 'Г' to "Гриб",
-        'Д' to "Дом", 'Е' to "Ель", 'Ё' to "Ёжик", 'Ж' to "Жук", 'З' to "Зебра",
-        'И' to "Игрушка", 'Й' to "Йод", 'К' to "Кот", 'Л' to "Лимон", 'М' to "Мяч",
-        'Н' to "Носки", 'О' to "Облако", 'П' to "Пингвин", 'Р' to "Рыба", 'С' to "Слон",
-        'Т' to "Торт", 'У' to "Утка", 'Ф' to "Флаг", 'Х' to "Хлеб", 'Ц' to "Цветок",
-        'Ч' to "Часы", 'Ш' to "Шар", 'Щ' to "Щётка", 'Э' to "Экскаватор", 'Ю' to "Юла",
-        'Я' to "Яблоко"
-    )
-    private val pack2 = mapOf(
-        'А' to "Акула", 'Б' to "Белка", 'В' to "Волк", 'Г' to "Гусь", 'Д' to "Дельфин",
-        'Е' to "Енот", 'Ё' to "Ёжик", 'Ж' to "Жираф", 'З' to "Заяц", 'И' to "Игуана",
-        'Й' to "Йоркширский терьер",
-        'К' to "Кот", 'Л' to "Лев", 'М' to "Медведь", 'Н' to "Носорог", 'О' to "Обезьяна",
-        'П' to "Попугай", 'Р' to "Рыба", 'С' to "Слон", 'Т' to "Тигр", 'У' to "Улитка",
-        'Ф' to "Фламинго", 'Х' to "Хомяк", 'Ц' to "Цыплёнок", 'Ч' to "Черепаха",
-        'Ш' to "Шимпанзе", 'Щ' to "Щука", 'Э' to "Эму", 'Ю' to "Юла",
-        'Я' to "Ящерица"
-    )
-    private val pack3 = mapOf(
-        'А' to "Арбуз", 'Б' to "Банан", 'В' to "Виноград", 'Г' to "Груша", 'Д' to "Дыня",
-        'Е' to "Ежевика", 'Ё' to "Ёжик",
-        'Ж' to "Жимолость", 'З' to "Земляника", 'И' to "Инжир",
-        'Й' to "Йогурт",
-        'К' to "Клубника", 'Л' to "Лимон", 'М' to "Манго", 'Н' to "Нектарин",
-        'О' to "Огурец", 'П' to "Персик", 'Р' to "Редис", 'С' to "Слива", 'Т' to "Тыква",
-        'У' to "Укроп", 'Ф' to "Фейхоа", 'Х' to "Хурма", 'Ц' to "Цветная капуста",
-        'Ч' to "Черника", 'Ш' to "Шиповник", 'Щ' to "Щавель", 'Э' to "Экзотический фрукт",
-        'Ю' to "Юзу", 'Я' to "Яблоко"
-    )
-    private val pack4 = mapOf(
-        'А' to "Автобус", 'Б' to "Барабан", 'В' to "Велосипед", 'Г' to "Гармошка",
-        'Д' to "Домик", 'Е' to "Ёлочная игрушка",
-        'Ё' to "Ёжик", 'Ж' to "Желудь", 'З' to "Зонтик", 'И' to "Паровозик",
-        'Й' to "Йод",
-        'К' to "Кубики", 'Л' to "Лопатка", 'М' to "Машинка", 'Н' to "Ножницы",
-        'О' to "Обруч", 'П' to "Пирамидка", 'Р' to "Резинка", 'С' to "Скакалка",
-        'Т' to "Тарелка", 'У' to "Утюжок", 'Ф' to "Флажок", 'Х' to "Хлопушка",
-        'Ц' to "Цветок", 'Ч' to "Чашка", 'Ш' to "Шарик", 'Щ' to "Щётка",
-        'Э' to "Экскаватор", 'Ю' to "Юла", 'Я' to "Якорь"
+    val belarusianAlphabet = listOf(
+        "А", "Б", "В", "Г", "Д", "Е", "Ё", "Ж", "З", "І", "Й", "К", "Л", "М", "Н", "О", "П", "Р", "С", "Т", "У", "Ў", "Ф", "Х", "Ц", "Ч", "Ш", "Ы", "Ь", "Э", "Ю", "Я"
     )
 
-    private val packs: Map<Int, Map<Char, String>> = mapOf(
-        1 to pack1, 2 to pack2, 3 to pack3, 4 to pack4
+    private val letterToFile: Map<Char, String> = mapOf(
+        'А' to "ic_rebus_a", 'Б' to "ic_rebus_b", 'В' to "ic_rebus_v",
+        'Г' to "ic_rebus_g", 'Д' to "ic_rebus_d", 'Е' to "ic_rebus_e",
+        'Ё' to "ic_rebus_yo", 'Ж' to "ic_rebus_zh", 'З' to "ic_rebus_z",
+        'І' to "ic_rebus_i", 'Й' to "ic_rebus_ik", 'К' to "ic_rebus_k",
+        'Л' to "ic_rebus_l", 'М' to "ic_rebus_m", 'Н' to "ic_rebus_n",
+        'О' to "ic_rebus_o", 'П' to "ic_rebus_p", 'Р' to "ic_rebus_r",
+        'С' to "ic_rebus_s", 'Т' to "ic_rebus_t", 'У' to "ic_rebus_u",
+        'Ў' to "ic_rebus_u_short", 'Ф' to "ic_rebus_f", 'Х' to "ic_rebus_h",
+        'Ц' to "ic_rebus_c", 'Ч' to "ic_rebus_ch", 'Ш' to "ic_rebus_sh",
+        'Ы' to "ic_rebus_1", 'Ь' to "ic_rebus_2", 'Э' to "ic_rebus_e2",
+        'Ю' to "ic_rebus_yu", 'Я' to "ic_rebus_ya"
     )
 
-    fun getLettersByRange(startIndex: Int, endIndex: Int, filter: AlphabetFilter): List<AlphabetLetter> {
-        val safeStart = startIndex.coerceIn(0, russianAlphabet.size - 1)
-        val safeEnd = endIndex.coerceIn(safeStart, russianAlphabet.size - 1)
+    private val letterToWord: Map<Char, String> = mapOf(
+        'А' to "Аўтобус", 'Б' to "Барабан", 'В' to "Вавёрка", 'Г' to "Груша",
+        'Д' to "Дом", 'Е' to "Елка", 'Ё' to "Ёжык", 'Ж' to "Жаба",
+        'З' to "Заяц", 'І' to "Ігла", 'Й' to "Ёгурт", 'К' to "Кот",
+        'Л' to "Ліса", 'М' to "Мыш", 'Н' to "Нож", 'О' to "Ордэн",
+        'П' to "Птушка", 'Р' to "Рыба", 'С' to "Сонца", 'Т' to "Тыгр",
+        'У' to "Утка", 'Ў' to "Воўк", 'Ф' to "Флаг", 'Х' to "Хата",
+        'Ц' to "Цукерка", 'Ч' to "Чайка", 'Ш' to "Шары", 'Ы' to "Ы",
+        'Ь' to "Мяккі знак", 'Э' to "Экран", 'Ю' to "Юла", 'Я' to "Яблык"
+    )
 
-        return russianAlphabet.subList(safeStart, safeEnd + 1).filter {
-            when (filter) {
-                AlphabetFilter.ALL -> true
-                AlphabetFilter.VOWELS -> it.char in listOf('А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я')
-                AlphabetFilter.CONSONANTS -> it.char !in listOf('А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я', 'Ъ', 'Ь')
-            }
+    fun getLettersByRangeWithPack(
+        startIndex: Int,
+        endIndex: Int,
+        filter: AlphabetByFilter,
+        packNum: Int
+    ): List<AlphabetByLetter> {
+        val letters = belarusianAlphabet.filterIndexed { index, _ ->
+            index in startIndex..endIndex
+        }
+
+        val filtered = when (filter) {
+            AlphabetByFilter.ALL -> letters
+            AlphabetByFilter.VOWELS -> letters.filter { it[0] in setOf('А', 'Е', 'Ё', 'І', 'О', 'У', 'Ў', 'Э', 'Ю', 'Я') }
+            AlphabetByFilter.CONSONANTS -> letters.filter { it[0] !in setOf('А', 'Е', 'Ё', 'І', 'О', 'У', 'Ў', 'Э', 'Ю', 'Я', 'Ы', 'Ь') }
+        }
+
+        return filtered.map { letter ->
+            AlphabetByLetter(
+                uppercase = letter,
+                lowercase = letter.lowercase(),
+                word = letterToWord[letter[0]] ?: "",
+                emoji = letterToFile[letter[0]] ?: "",
+                packNum = packNum
+            )
         }
     }
 
-    fun getLettersByRangeWithPack(startIndex: Int, endIndex: Int, filter: AlphabetFilter, iconPack: Int): List<AlphabetLetter> {
-        val baseLetters = getLettersByRange(startIndex, endIndex, filter)
-
-        return baseLetters.map { letter ->
-            val packNum = if (iconPack in 1..4) iconPack else Random.nextInt(1, 5)
-            val word = packs[packNum]?.get(letter.char) ?: letter.word
-            AlphabetLetter(letter.char, letter.uppercase, letter.lowercase, word, packNum)
+    fun loadImageFromAssets(context: Context, letter: Char, packNum: Int): Bitmap? {
+        val fileName = letterToFile[letter] ?: return null
+        
+        // Сначала пробуем загрузить из запрошенного набора
+        val primaryPath = "Alfavit${packNum}By/$fileName.png"
+        try {
+            val inputStream = context.assets.open(primaryPath)
+            return BitmapFactory.decodeStream(inputStream)
+        } catch (e: Exception) {
+            // Если не получилось, пробуем Alfavit1By (он полный)
+            if (packNum != 1) {
+                try {
+                    val fallbackPath = "Alfavit1By/$fileName.png"
+                    val inputStream = context.assets.open(fallbackPath)
+                    return BitmapFactory.decodeStream(inputStream)
+                } catch (e2: Exception) {
+                    return null
+                }
+            }
+            return null
         }
     }
 }
