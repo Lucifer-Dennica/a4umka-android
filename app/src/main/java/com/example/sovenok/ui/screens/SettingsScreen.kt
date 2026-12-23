@@ -78,7 +78,7 @@ fun SettingsScreen(
                     ExposedDropdownMenu(expanded = langExpanded, onDismissRequest = { langExpanded = false }) {
                         LocaleManager.Language.values().forEach { lang ->
                             DropdownMenuItem(
-                                text = { Text(lang.getTitle(lang)) },
+                                text = { Text(lang.getTitle()) },
                                 onClick = {
                                     scope.launch { LocaleManager.setLanguage(context, lang) }
                                     langExpanded = false
