@@ -1,6 +1,7 @@
 package com.example.sovenok.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +14,12 @@ object LocaleManager {
 
     enum class Language(val code: String, val titleRu: String, val titleBe: String) {
         RU("ru", "Русский", "Руская"),
-        BE("be", "Белорусский", "Беларуская")
+        BE("be", "Белорусский", "Беларуская");
+
+        fun getTitle(): String = when (this) {
+            RU -> titleRu
+            BE -> titleBe
+        }
     }
 
     fun getLanguageFlow(context: Context): Flow<Language> {
@@ -25,10 +31,5 @@ object LocaleManager {
 
     suspend fun setLanguage(context: Context, lang: Language) {
         context.localeDataStore.edit { prefs -> prefs[KEY_LANG] = lang.code }
-    }
-
-    fun getTitle(): String = when (this) {
-        RU -> titleRu
-        BE -> titleBe
     }
 }
