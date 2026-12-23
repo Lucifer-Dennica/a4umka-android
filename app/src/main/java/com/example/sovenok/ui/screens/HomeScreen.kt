@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sovenok.data.AppContent
 import com.example.sovenok.data.Category
 import com.example.sovenok.data.IconStyle
+import com.example.sovenok.data.LocaleManager
 import com.example.sovenok.ui.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,8 +39,9 @@ fun HomeScreen(
     val layout by vm.layout.collectAsState()
     val compact = layout.iconStyle == IconStyle.COMPACT
 
-    val categories = remember(layout) {
-        AppContent.categories
+    val currentLang by LocaleManager.getLanguageFlow(context).collectAsState(initial = LocaleManager.Language.RU)
+    val categories = remember(layout, currentLang) {
+        AppContent.getCategories(currentLang)
             .filterNot { layout.hidden.contains(it.id) }
             .sortedBy { layout.order.indexOf(it.id) }
     }
