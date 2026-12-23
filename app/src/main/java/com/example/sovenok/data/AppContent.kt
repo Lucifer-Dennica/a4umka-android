@@ -104,16 +104,30 @@ object AppContent {
 
         fun categoryById(id: String): Category? = getCategories(LocaleManager.Language.RU).find { it.id == id }
 
-    fun tasksFor(categoryId: String): List<TaskItem> = when (categoryId) {
-        "reading" -> readingTasks
-        "reading-by" -> readingByTasks
-        "hand" -> handTasks
-        "logic" -> logicTasks
-        "math" -> mathTasks
-        "world" -> worldTasks
-        "english" -> englishTasks
-        "parents" -> parentsTasks
-        else -> emptyList()
+    private fun loc(lang: LocaleManager.Language, key: String, fallback: String): String {
+        val v = LocalizedStrings.get(lang, key)
+        return if (v == key) fallback else v
+    }
+
+    fun tasksFor(categoryId: String, lang: LocaleManager.Language = LocaleManager.Language.RU): List<TaskItem> {
+        val base = when (categoryId) {
+            "reading" -> readingTasks
+            "reading-by" -> readingByTasks
+            "hand" -> handTasks
+            "logic" -> logicTasks
+            "math" -> mathTasks
+            "world" -> worldTasks
+            "english" -> englishTasks
+            "parents" -> parentsTasks
+            else -> emptyList()
+        }
+        if (categoryId != "reading-by") return base
+        return base.map { t ->
+            t.copy(
+                title = loc(lang, "task_${t.id}_title", t.title),
+                description = loc(lang, "task_${t.id}_desc", t.description)
+            )
+        }
     }
 
     private val readingByTasks = listOf(
