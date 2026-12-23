@@ -20,9 +20,8 @@ import kotlin.math.sqrt
 object AlphabetByPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
-    private const val PREVIEW_SCALE = 6  // 4K: 3570×5052 px
+    private const val PREVIEW_SCALE = 6  
 
-    // Имена файлов картинок в папках Alfavit1..4 (транслитерация, как в ребусе)
     private val letterToFile: Map<Char, String> = mapOf(
         'А' to "ic_rebus_a", 'Б' to "ic_rebus_b", 'В' to "ic_rebus_v",
         'Г' to "ic_rebus_g", 'Д' to "ic_rebus_d", 'Е' to "ic_rebus_e",
@@ -42,7 +41,6 @@ object AlphabetByPdfDrawer {
         val letters = AlphabetData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
         if (letters.isEmpty()) return emptyList()
 
-        // Для FULL_PAGE_LETTER — только первый лист как образец (PDF всё равно соберёт все буквы)
         if (config.layoutType == AlphabetLayoutType.FULL_PAGE_LETTER) {
             val firstLetter = letters.first()
             val bmp = Bitmap.createBitmap(
@@ -56,7 +54,6 @@ object AlphabetByPdfDrawer {
             return listOf(bmp)
         }
 
-        // Для остальных — одна страница
         val bmp = Bitmap.createBitmap(
             (PAGE_WIDTH * PREVIEW_SCALE).toInt(),
             (PAGE_HEIGHT * PREVIEW_SCALE).toInt(),
@@ -97,7 +94,6 @@ object AlphabetByPdfDrawer {
             AlphabetLayoutType.FLASHCARDS -> drawFlashcards(canvas, config, letters, font, mainTextColor, isBW, context)
             AlphabetLayoutType.COLORING -> drawColoring(canvas, config, letters, font, mainTextColor, isBW)
             AlphabetLayoutType.FULL_PAGE_LETTER -> {
-                // На одну страницу — только первая буква (для предпросмотра одной страницей)
                 drawFullPageLetter(canvas, config, letters.first(), font, mainTextColor, isBW, context)
             }
         }
@@ -133,14 +129,12 @@ object AlphabetByPdfDrawer {
     ) {
         val centerX = PAGE_WIDTH / 2f
 
-        // Заголовок
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 28f; color = if (isBW) Color.BLACK else Color.DKGRAY
             typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
         }
         canvas.drawText("Буква на весь лист", centerX, 60f, titlePaint)
 
-        // Подзаголовок
         val subPaint = Paint().apply {
             isAntiAlias = true; textSize = 14f; color = Color.GRAY
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC); textAlign = Paint.Align.CENTER
@@ -162,16 +156,13 @@ object AlphabetByPdfDrawer {
             style = Paint.Style.STROKE
             strokeWidth = 4f
         }
-        // Центр контурной буквы (учитываем её высоту)
         val fontMetrics = letterPaint.fontMetrics
         val letterCenterY = 380f
         val baselineY = letterCenterY - (fontMetrics.ascent + fontMetrics.descent) / 2f
         canvas.drawText(bigLetter, centerX, baselineY, letterPaint)
 
-        // НИЖНЯЯ ЗОНА: маленькая строчная буква (если BOTH), картинка и слово
         val bottomCenterY = 720f
 
-        // Строчная буква (только в режиме BOTH)
         var sideOffset = 0f
         if (config.case == AlphabetCase.BOTH) {
             val smallLetterPaint = Paint().apply {
@@ -184,7 +175,6 @@ object AlphabetByPdfDrawer {
             sideOffset = 80f
         }
 
-        // Картинка
         var imageWidth = 0f
         if (config.showImage) {
             val picSize = 120f
@@ -203,7 +193,6 @@ object AlphabetByPdfDrawer {
             imageWidth = picSize
         }
 
-        // Слово под картинкой
         if (config.showWord) {
             val wordPaint = Paint().apply {
                 isAntiAlias = true; textSize = 24f
@@ -211,7 +200,6 @@ object AlphabetByPdfDrawer {
                 typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
             }
             val wordX = if (config.case == AlphabetCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
-            // Если нет картинки — слово по центру
             val finalWordX = if (config.showImage) wordX else centerX
             canvas.drawText(item.word.lowercase(), finalWordX, bottomCenterY + 100f, wordPaint)
         }
@@ -345,7 +333,6 @@ object AlphabetByPdfDrawer {
     ) {
         val centerX = left + cellWidth / 2f
 
-        // АДАПТИВНЫЙ РАЗМЕР БУКВ
         val letterSizeMultiplier = if (!config.showImage && !config.showWord) 0.6f else 0.4f
 
         val letterPaint = Paint().apply {
@@ -373,9 +360,7 @@ object AlphabetByPdfDrawer {
         val baselineY = letterCenterY - (fontMetrics.ascent + fontMetrics.descent) / 2f
         canvas.drawText(text, centerX, baselineY, letterPaint)
 
-        // КАРТИНКА И СЛОВО — с увеличенной картинкой и уменьшенным словом
         if (config.showImage || config.showWord) {
-            // УМЕНЬШЕННОЕ СЛОВО: было 0.15f/0.25f → стало 0.09f/0.13f
             val wordPaint = Paint().apply {
                 this.isAntiAlias = true
                 this.textSize = minOf(cellWidth, cellHeight) * (if (!config.showImage) 0.13f else 0.09f)
@@ -384,7 +369,6 @@ object AlphabetByPdfDrawer {
                 this.textAlign = Paint.Align.CENTER
             }
 
-            // УВЕЛИЧЕННАЯ КАРТИНКА: было 0.25f → стало 0.42f (≈ размер заглавной буквы)
             if (config.showImage) {
                 val picSize = minOf(cellWidth, cellHeight) * 0.42f
                 val picCenterY = top + cellHeight * 0.62f
@@ -399,10 +383,8 @@ object AlphabetByPdfDrawer {
                 }
             }
 
-            // Слово внизу
             if (config.showWord) {
                 val wordY = top + cellHeight * 0.92f
-                // Для длинных слов проверяем ширину, при необходимости ещё уменьшаем
                 val wordWidth = wordPaint.measureText(item.word)
                 val maxWidth = cellWidth * 0.85f
                 if (wordWidth > maxWidth) {
