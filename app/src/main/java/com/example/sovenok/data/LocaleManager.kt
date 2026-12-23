@@ -24,11 +24,11 @@ object LocaleManager {
     }
 
     suspend fun setLanguage(context: Context, lang: Language) {
-        context.localeDataStore.edit { it[KEY_LANG] = lang.code }
+        context.localeDataStore.edit { prefs -> prefs[KEY_LANG] = lang.code }
     }
 
-    fun getTitle(lang: Language): String = when (lang) {
-        Language.RU -> titleRu
-        Language.BE -> titleBe
+    fun getTitle(): String = when (this) {
+        RU -> titleRu
+        BE -> titleBe
     }
 }
