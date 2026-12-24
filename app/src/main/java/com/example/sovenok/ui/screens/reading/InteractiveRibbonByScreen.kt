@@ -22,23 +22,20 @@ import kotlin.random.Random
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InteractiveRibbonScreen(
+fun InteractiveRibbonByScreen(
     onBack: () -> Unit
 ) {
-    // Для игры всегда ставим 8 пропусков для начала
-    var config by remember { mutableStateOf(RibbonConfig(mode = RibbonMode.MISSING, missingCount = MissingCount.EIGHT)) }
+    var config by remember { mutableStateOf(RibbonByConfig(mode = RibbonMode.MISSING, missingCount = MissingCount.EIGHT)) }
     
     val userAnswers = remember { mutableStateMapOf<String, Boolean>() }
     
-    // Диалог выбора буквы
-    var activeLetter by remember { mutableStateOf<RibbonLetter?>(null) }
+    var activeLetter by remember { mutableStateOf<RibbonByLetter?>(null) }
     var options by remember { mutableStateOf<List<String>>(emptyList()) }
     var errorOption by remember { mutableStateOf<String?>(null) }
     var showSuccess by remember { mutableStateOf(false) }
 
-    // Вычисляем пропущенные буквы
     val missingLetters = remember(config.seed) {
-        val allLetters = (RibbonData.topVowels + RibbonData.bottomVowels + RibbonData.topConsonants + RibbonData.bottomConsonants)
+        val allLetters = (RibbonByData.topVowels + RibbonByData.bottomVowels + RibbonByData.topConsonants + RibbonByData.bottomConsonants)
         val countToHide = when(config.missingCount) {
             MissingCount.EIGHT -> 8
             MissingCount.SIXTEEN -> 16
@@ -48,7 +45,6 @@ fun InteractiveRibbonScreen(
         allLetters.shuffled(random).take(countToHide).toSet()
     }
 
-    // Проверка на победу
     LaunchedEffect(userAnswers.size) {
         if (userAnswers.isNotEmpty() && userAnswers.values.all { it } && userAnswers.size == missingLetters.size) {
             showSuccess = true
@@ -87,7 +83,7 @@ fun InteractiveRibbonScreen(
                 onCellClick = { letterObj ->
                     activeLetter = letterObj
                     errorOption = null
-                    val allLetters = (RibbonData.topVowels + RibbonData.bottomVowels + RibbonData.topConsonants + RibbonData.bottomConsonants).map { it.char }
+                    val allLetters = (RibbonByData.topVowels + RibbonByData.bottomVowels + RibbonByData.topConsonants + RibbonByData.bottomConsonants).map { it.char }
                     val wrongOptions = allLetters.filter { it != letterObj.char }.shuffled().take(3)
                     options = (wrongOptions + letterObj.char).shuffled()
                 }
@@ -110,7 +106,6 @@ fun InteractiveRibbonScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Кнопка "Новый вариант" внизу
             Button(
                 onClick = { 
                     config = config.copy(seed = System.currentTimeMillis())
@@ -125,7 +120,6 @@ fun InteractiveRibbonScreen(
             }
         }
 
-        // Диалог выбора буквы
         if (activeLetter != null) {
             AlertDialog(
                 onDismissRequest = { activeLetter = null },
@@ -180,28 +174,27 @@ fun InteractiveRibbonScreen(
 }
 
 @Composable
-fun InteractiveGrid(
-    missingLetters: Set<RibbonLetter>,
+fun InteractiveByGrid(
+    missingLetters: Set<RibbonByLetter>,
     userAnswers: Map<String, Boolean>,
-    onCellClick: (RibbonLetter) -> Unit
+    onCellClick: (RibbonByLetter) -> Unit
 ) {
     @Composable
-    fun Cell(letterObj: RibbonLetter) {
+    fun Cell(letterObj: RibbonByLetter) {
         val letterChar = letterObj.char
         val isMissing = missingLetters.any { it.char == letterChar }
         val isAnswered = userAnswers[letterChar] == true
         
-        // ИСПРАВЛЕНО: Используем Compose Color(0xFF...) вместо parseColor
         val baseColor = when (letterObj.color) {
-            RibbonColor.RED -> Color(0xFFEF5350)
-            RibbonColor.BLUE -> Color(0xFF42A5F5)
-            RibbonColor.GREEN -> Color(0xFF66BB6A)
-            RibbonColor.WHITE -> Color.White
-            RibbonColor.BOTH -> Color(0xFF42A5F5) // Упрощаем, делаем синим
+            RibbonByColor.RED -> Color(0xFFEF5350)
+            RibbonByColor.BLUE -> Color(0xFF42A5F5)
+            RibbonByColor.GREEN -> Color(0xFF66BB6A)
+            RibbonByColor.WHITE -> Color.White
+            RibbonByColor.BOTH -> Color(0xFF42A5F5) 
         }
 
         val bgColor = when {
-            isAnswered -> Color(0xFF81C784) // Зеленый при успехе
+            isAnswered -> Color(0xFF81C784) 
             isMissing -> baseColor
             else -> Color.LightGray
         }
@@ -228,14 +221,14 @@ fun InteractiveGrid(
     }
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row { RibbonData.topVowels.forEach { Cell(it) } }
-        Row { RibbonData.bottomVowels.forEach { Cell(it) } }
+        Row { RibbonByData.topVowels.forEach { Cell(it) } }
+        Row { RibbonByData.bottomVowels.forEach { Cell(it) } }
         Spacer(modifier = Modifier.height(8.dp))
         
-        Row { RibbonData.topConsonants.forEach { Cell(it) } }
-        Row { RibbonData.bottomConsonants.forEach { Cell(it) } }
+        Row { RibbonByData.topConsonants.forEach { Cell(it) } }
+        Row { RibbonByData.bottomConsonants.forEach { Cell(it) } }
         Spacer(modifier = Modifier.height(8.dp))
         
-        Row { RibbonData.signs.forEach { Cell(it) } }
+        Row { RibbonByData.signs.forEach { Cell(it) } }
     }
 }
