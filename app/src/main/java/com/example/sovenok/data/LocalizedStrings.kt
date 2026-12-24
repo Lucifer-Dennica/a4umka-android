@@ -90,8 +90,8 @@ object LocalizedStrings {
         "save_error" to "Ошибка сохранения",
         "task_alphabet-by_title" to "Алфавит-плакат",
         "task_alphabet-by_desc" to "Генератор плакатов и карточек с буквами",
-        "ribbon_title" to "Лента букв",
-        "ribbon_desc" to "Гласные и согласные, звонкие и глухие",
+        "task_letter_ribbon-by_title" to "Лента букв",
+        "task_letter_ribbon-by_desc" to "Гласные и согласные, звонкие и глухие",
     )
 
     private val beStrings = mapOf(
@@ -176,7 +176,7 @@ object LocalizedStrings {
         "save_error" to "Памылка захавання",
         "task_alphabet-by_title" to "Алфавіт-плакат",
         "task_alphabet-by_desc" to "Генератар плакатаў і картак з літарамі",
-        "ribbon_title" to "Стужка літар",
-        "ribbon_desc" to "Галосныя і зычныя, звонкія і глухія",
+        "task_letter_ribbon-by_title" to "Стужка літар",
+        "task_letter_ribbon-by_desc" to "Галосныя і зычныя, звонкія і глухія",
     )
 }
