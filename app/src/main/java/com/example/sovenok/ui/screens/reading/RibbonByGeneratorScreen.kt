@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.sp
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.components.ZoomableImage
 import com.example.sovenok.util.PdfExporter
-import com.example.sovenok.util.RibbonPdfDrawer
+import com.example.sovenok.util.RibbonByPdfDrawer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun RibbonGeneratorScreen(
+fun RibbonByGeneratorScreen(
     onBack: () -> Unit,
     onPlayInteractive: () -> Unit
 ) {
@@ -40,15 +40,14 @@ fun RibbonGeneratorScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var config by remember { mutableStateOf(RibbonConfig()) }
+    var config by remember { mutableStateOf(RibbonByConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
 
     var previewPages by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
     
-    // При изменении config (включая изменение seed) пересоздаем превью
     LaunchedEffect(config) {
-        delay(300) // Небольшая задержка, чтобы не дергать генерацию при быстром переключении
-        previewPages = RibbonPdfDrawer.getPreview(config, context)
+        delay(300) 
+        previewPages = RibbonByPdfDrawer.getPreview(config, context)
     }
 
     val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
@@ -96,28 +95,28 @@ fun RibbonGeneratorScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.mode == RibbonMode.DESK, onClick = { config = config.copy(mode = RibbonMode.DESK) })
+                                RadioButton(selected = config.mode == RibbonByMode.DESK, onClick = { config = config.copy(mode = RibbonByMode.DESK) })
                                 Column {
                                     Text("Лента на парту")
                                     Text("вся лента на одном листе с подсказками", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.mode == RibbonMode.BOARD, onClick = { config = config.copy(mode = RibbonMode.BOARD) })
+                                RadioButton(selected = config.mode == RibbonByMode.BOARD, onClick = { config = config.copy(mode = RibbonByMode.BOARD) })
                                 Column {
                                     Text("Лента на доску")
                                     Text("крупные буквы на 4 листах, повесить в ряд", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.mode == RibbonMode.COLORING, onClick = { config = config.copy(mode = RibbonMode.COLORING) })
+                                RadioButton(selected = config.mode == RibbonByMode.COLORING, onClick = { config = config.copy(mode = RibbonByMode.COLORING) })
                                 Column {
                                     Text("Раскрась ленту букв")
                                     Text("задание + ответы", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = config.mode == RibbonMode.MISSING, onClick = { config = config.copy(mode = RibbonMode.MISSING) })
+                                RadioButton(selected = config.mode == RibbonByMode.MISSING, onClick = { config = config.copy(mode = RibbonByMode.MISSING) })
                                 Column {
                                     Text("Впиши пропущенные буквы")
                                     Text("задание + ответы", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -138,16 +137,16 @@ fun RibbonGeneratorScreen(
                         Text("Буквы", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = config.case == RibbonCase.BOTH, onClick = { config = config.copy(case = RibbonCase.BOTH) }, label = { Text("Аа") })
-                            FilterChip(selected = config.case == RibbonCase.UPPERCASE, onClick = { config = config.copy(case = RibbonCase.UPPERCASE) }, label = { Text("А") })
-                            FilterChip(selected = config.case == RibbonCase.LOWERCASE, onClick = { config = config.copy(case = RibbonCase.LOWERCASE) }, label = { Text("а") })
+                            FilterChip(selected = config.case == RibbonByCase.BOTH, onClick = { config = config.copy(case = RibbonByCase.BOTH) }, label = { Text("Аа") })
+                            FilterChip(selected = config.case == RibbonByCase.UPPERCASE, onClick = { config = config.copy(case = RibbonByCase.UPPERCASE) }, label = { Text("А") })
+                            FilterChip(selected = config.case == RibbonByCase.LOWERCASE, onClick = { config = config.copy(case = RibbonByCase.LOWERCASE) }, label = { Text("а") })
                         }
                     }
                 }
             }
 
             // БЛОК: Опции (зависят от режима)
-            if (config.mode == RibbonMode.MISSING || config.mode == RibbonMode.COLORING) {
+            if (config.mode == RibbonByMode.MISSING || config.mode == RibbonByMode.COLORING) {
                 item {
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -161,14 +160,14 @@ fun RibbonGeneratorScreen(
                                 Text("Добавить отдельный лист с ответами")
                             }
 
-                            if (config.mode == RibbonMode.MISSING) {
+                            if (config.mode == RibbonByMode.MISSING) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text("Сколько букв спрятать:", style = MaterialTheme.typography.labelLarge)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilterChip(selected = config.missingCount == MissingCount.EIGHT, onClick = { config = config.copy(missingCount = MissingCount.EIGHT) }, label = { Text("8") })
-                                    FilterChip(selected = config.missingCount == MissingCount.SIXTEEN, onClick = { config = config.copy(missingCount = MissingCount.SIXTEEN) }, label = { Text("16") })
-                                    FilterChip(selected = config.missingCount == MissingCount.ALL, onClick = { config = config.copy(missingCount = MissingCount.ALL) }, label = { Text("Все") })
+                                    FilterChip(selected = config.MissingByCount == MissingByCount.EIGHT, onClick = { config = config.copy(MissingByCount = MissingByCount.EIGHT) }, label = { Text("8") })
+                                    FilterChip(selected = config.MissingByCount == MissingByCount.SIXTEEN, onClick = { config = config.copy(MissingByCount = MissingByCount.SIXTEEN) }, label = { Text("16") })
+                                    FilterChip(selected = config.MissingByCount == MissingByCount.ALL, onClick = { config = config.copy(MissingByCount = MissingByCount.ALL) }, label = { Text("Все") })
                                 }
                                 
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -177,11 +176,9 @@ fun RibbonGeneratorScreen(
                                     Text("Подсказка: «Эти буквы потерялись»")
                                 }
 
-                                // === НОВАЯ КНОПКА: ОБНОВИТЬ ВАРИАНТ ===
                                 Spacer(modifier = Modifier.height(12.dp))
                                 OutlinedButton(
                                     onClick = {
-                                        // Меняем seed на текущее время, что заставляет LaunchedEffect пересоздать превью с новыми буквами
                                         config = config.copy(seed = System.currentTimeMillis())
                                     },
                                     modifier = Modifier.fillMaxWidth(),
@@ -208,13 +205,13 @@ fun RibbonGeneratorScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
-                                selected = config.bgColor == RibbonBgColor.WHITE, 
-                                onClick = { config = config.copy(bgColor = RibbonBgColor.WHITE) }, 
+                                selected = config.bgColor == RibbonByBgColor.WHITE, 
+                                onClick = { config = config.copy(bgColor = RibbonByBgColor.WHITE) }, 
                                 label = { Text("Белый (экономия краски)") }
                             )
                             FilterChip(
-                                selected = config.bgColor == RibbonBgColor.PEACH, 
-                                onClick = { config = config.copy(bgColor = RibbonBgColor.PEACH) }, 
+                                selected = config.bgColor == RibbonByBgColor.PEACH, 
+                                onClick = { config = config.copy(bgColor = RibbonByBgColor.PEACH) }, 
                                 label = { Text("Цветной") }
                             )
                         }
@@ -261,7 +258,7 @@ fun RibbonGeneratorScreen(
                 if (previewPages.isNotEmpty()) {
                     HorizontalPager(
                         state = pagerState,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(RibbonPdfDrawer.PAGE_WIDTH / RibbonPdfDrawer.PAGE_HEIGHT)
+                        modifier = Modifier.fillMaxWidth().aspectRatio(RibbonByPdfDrawer.PAGE_WIDTH / RibbonByPdfDrawer.PAGE_HEIGHT)
                     ) { page ->
                         if (page < previewPages.size) {
                             ZoomableImage(
