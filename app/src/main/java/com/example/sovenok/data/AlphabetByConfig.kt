@@ -17,4 +17,5 @@ data class AlphabetByConfig(
     val showWord: Boolean = true,
     val iconPack: Int = 1,
     val cardsPerPage: Int = 4
+    val randomSeed: Long = 0L,
 )
