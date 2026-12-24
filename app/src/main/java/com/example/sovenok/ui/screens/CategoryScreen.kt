@@ -43,10 +43,10 @@ fun CategoryScreen(
     val category = remember(categoryId) { AppContent.categoryById(categoryId) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val uiLang by LocaleManager.uiLanguage.collectAsState()
+    val uiLang by LocaleManager.getSectionUiLanguage(categoryId).collectAsState()
     val be = uiLang == LocaleManager.Language.BE
     val allTasks = remember(categoryId, uiLang) { AppContent.tasksFor(categoryId, uiLang) }
-    LaunchedEffect(Unit) { LocaleManager.loadSectionLanguage(context) }
+    LaunchedEffect(categoryId) { LocaleManager.loadSectionLanguage(context, categoryId) }
     val layout by vm.layout.collectAsState()
     val compact = layout.compactTasks
     val searchEnabled = layout.searchEnabled
@@ -101,16 +101,19 @@ fun CategoryScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (be) "Назад" else "Назад")
                     }
                 },
-                actions = {
-                    IconButton(onClick = {
-                        scope.launch {
-                            LocaleManager.setSectionLanguage(
-                                context,
-                                if (be) LocaleManager.Language.RU else LocaleManager.Language.BE
-                            )
+                actions = {                   
+                    if (categoryId == "reading-by") {
+                        IconButton(onClick = {
+                            scope.launch {
+                                LocaleManager.setSectionUiLanguage(
+                                    context,
+                                    categoryId,
+                                    if (be) LocaleManager.Language.RU else LocaleManager.Language.BE
+                                )
+                            }
+                        }) {
+                            Text(text = if (be) "🇧🇾" else "🇷🇺", fontSize = 20.sp)
                         }
-                    }) {
-                        Text(text = if (be) "🇧🇾" else "🇷🇺", fontSize = 20.sp)
                     }
                     if (editing) {
                         IconButton(onClick = { editing = false }) { Icon(Icons.Default.Close, contentDescription = "Отмена") }
