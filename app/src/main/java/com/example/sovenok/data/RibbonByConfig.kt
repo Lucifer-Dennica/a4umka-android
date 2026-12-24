@@ -6,11 +6,11 @@ enum class MissingByCount { EIGHT, SIXTEEN, ALL }
 enum class RibbonBgByColor { WHITE, PEACH }
 
 data class RibbonByConfig(
-    val mode: RibbonMode = RibbonMode.DESK,
-    val case: RibbonCase = RibbonCase.BOTH,
-    val missingCount: MissingCount = MissingCount.EIGHT,
+    val mode: RibbonByMode = RibbonMode.DESK,
+    val case: RibbonByCase = RibbonCase.BOTH,
+    val missingCount: MissingByCount = MissingCount.EIGHT,
     val showHint: Boolean = true,
     val showAnswers: Boolean = false,
-    val bgColor: RibbonBgColor = RibbonBgColor.WHITE,
+    val bgColor: RibbonBgByColor = RibbonBgColor.WHITE,
     val seed: Long = System.currentTimeMillis()
 )
