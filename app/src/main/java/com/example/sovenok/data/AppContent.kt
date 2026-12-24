@@ -131,6 +131,7 @@ object AppContent {
     }
 
     private val readingByTasks = listOf(
-        TaskItem("alphabet-by", "Алфавіт-плакат", "Генератар плакатаў і картак з літарамі", "🔤")
+        TaskItem("alphabet-by", "Алфавіт-плакат", "Генератар плакатаў і картак з літарамі", "🔤"),
+        TaskItem("letter_ribbon-by", "Стужка літар", "Галосныя і зычныя, звонкія і глухія", "🏷️", isInteractive = true)
     )
 }
