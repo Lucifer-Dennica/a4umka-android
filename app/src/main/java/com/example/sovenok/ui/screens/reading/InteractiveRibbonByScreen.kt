@@ -25,7 +25,7 @@ import kotlin.random.Random
 fun InteractiveRibbonByScreen(
     onBack: () -> Unit
 ) {
-    var config by remember { mutableStateOf(RibbonByConfig(mode = RibbonMode.MISSING, missingCount = MissingCount.EIGHT)) }
+    var config by remember { mutableStateOf(RibbonByConfig(mode = RibbonByMode.MISSING, missingCount = MissingByCount.EIGHT)) }
     
     val userAnswers = remember { mutableStateMapOf<String, Boolean>() }
     
@@ -37,9 +37,9 @@ fun InteractiveRibbonByScreen(
     val missingLetters = remember(config.seed) {
         val allLetters = (RibbonByData.topVowels + RibbonByData.bottomVowels + RibbonByData.topConsonants + RibbonByData.bottomConsonants)
         val countToHide = when(config.missingCount) {
-            MissingCount.EIGHT -> 8
-            MissingCount.SIXTEEN -> 16
-            MissingCount.ALL -> allLetters.size
+            MissingByCount.EIGHT -> 8
+            MissingByCount.SIXTEEN -> 16
+            MissingByCount.ALL -> allLetters.size
         }
         val random = Random(config.seed)
         allLetters.shuffled(random).take(countToHide).toSet()
@@ -54,7 +54,7 @@ fun InteractiveRibbonByScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Решаем на экране") },
+                title = { Text("Рашаем на экране") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
@@ -76,8 +76,7 @@ fun InteractiveRibbonByScreen(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            // Сетка
-            InteractiveGrid(
+            InteractiveByGrid(
                 missingLetters = missingLetters,
                 userAnswers = userAnswers,
                 onCellClick = { letterObj ->
@@ -97,7 +96,7 @@ fun InteractiveRibbonByScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "🎉 Молодец! Все буквы на месте!",
+                        text = "🎉 Маладзец! Усе літары на месцы!",
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(16.dp).fillMaxWidth()
@@ -123,7 +122,7 @@ fun InteractiveRibbonByScreen(
         if (activeLetter != null) {
             AlertDialog(
                 onDismissRequest = { activeLetter = null },
-                title = { Text("Какая здесь буква?") },
+                title = { Text("Якая тут літара?") },
                 text = {
                     Column {
                         Row(
@@ -155,7 +154,7 @@ fun InteractiveRibbonByScreen(
                         if (errorOption != null) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Попробуй другую букву!",
+                                text = "Паспрабуй другую літару!",
                                 color = Color.Red,
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -165,7 +164,7 @@ fun InteractiveRibbonByScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { activeLetter = null }) {
-                        Text("Отмена")
+                        Text("Адмена")
                     }
                 }
             )
@@ -190,11 +189,11 @@ fun InteractiveByGrid(
             RibbonByColor.BLUE -> Color(0xFF42A5F5)
             RibbonByColor.GREEN -> Color(0xFF66BB6A)
             RibbonByColor.WHITE -> Color.White
-            RibbonByColor.BOTH -> Color(0xFF42A5F5) 
+            RibbonByColor.BOTH -> Color(0xFF42A5F5)
         }
 
         val bgColor = when {
-            isAnswered -> Color(0xFF81C784) 
+            isAnswered -> Color(0xFF81C784)
             isMissing -> baseColor
             else -> Color.LightGray
         }
