@@ -255,7 +255,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = {
-                                    previewPages = AlphabetByPdfDrawer.getPreviewPages(config, context)
+                                    config = config.copy(randomSeed = System.currentTimeMillis())
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
