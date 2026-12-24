@@ -124,6 +124,7 @@ fun NavGraph() {
                 categoryId == "reading" && taskId == "cases" -> CaseGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "vocab" -> VocabGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "missing-letter" -> MissingLetterGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading-by" && taskId == "letter_ribbon-by" -> RibbonByGeneratorScreen(onBack = { navController.popBackStack() })
                 
                 categoryId == "reading" && taskId == "custom_crossword" -> CustomCrosswordGeneratorScreen(
                     onBack = { navController.popBackStack() },
