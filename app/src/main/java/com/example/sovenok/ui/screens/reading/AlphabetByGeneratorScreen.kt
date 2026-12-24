@@ -35,7 +35,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val currentLang by LocaleManager.uiLanguage.collectAsState()
+    val currentLang by LocaleManager.getSectionUiLanguage("reading-by").collectAsState()
 
     var config by remember { mutableStateOf(AlphabetByConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
