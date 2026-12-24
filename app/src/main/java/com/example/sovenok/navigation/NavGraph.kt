@@ -8,6 +8,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.screens.reading.AlphabetByGeneratorScreen
+import com.example.sovenok.ui.screens.reading.RibbonByGeneratorScreen
+import com.example.sovenok.ui.screens.reading.InteractiveRibbonByScreen
 import com.example.sovenok.ui.screens.CategoryScreen
 import com.example.sovenok.ui.screens.HomeScreen
 import com.example.sovenok.ui.screens.SettingsScreen
@@ -137,6 +139,15 @@ fun NavGraph() {
                 categoryId == "reading-by" && taskId == "alphabet-by" -> {
                     AlphabetByGeneratorScreen(onBack = { navController.popBackStack() })
                 }
+
+                categoryId == "reading-by" && taskId == "letter_ribbon-by" -> RibbonByGeneratorScreen(
+                    onBack = { navController.popBackStack() },
+                    onPlayInteractive = { navController.navigate("interactive_ribbon_by") }
+                )
+
+                route == "interactive_ribbon_by" -> InteractiveRibbonByScreen(
+                    onBack = { navController.popBackStack() }
+                )
 
                 categoryId == "reading" && taskId == "syllables" -> SyllableGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "comprehension" -> ComprehensionGeneratorScreen(onBack = { navController.popBackStack() })
