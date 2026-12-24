@@ -27,6 +27,7 @@ object Routes {
     const val LETTER = "letter/{letter}"
     const val PDF_EXPORT = "pdf_export/{letter}"
     const val INTERACTIVE_RIBBON = "interactive_ribbon"
+    const val INTERACTIVE_RIBBON_BY = "interactive_ribbon_by"
     const val INTERACTIVE_FILLWORD = "interactive_fillword"
     const val INTERACTIVE_FUNNY_STORY = "interactive_funny_story"
     const val INTERACTIVE_REBUS = "interactive_rebus"
@@ -126,8 +127,7 @@ fun NavGraph() {
                 categoryId == "reading" && taskId == "cases" -> CaseGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "vocab" -> VocabGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "missing-letter" -> MissingLetterGeneratorScreen(onBack = { navController.popBackStack() })
-                categoryId == "reading-by" && taskId == "letter_ribbon-by" -> RibbonByGeneratorScreen(onBack = { navController.popBackStack() })
-                
+                                
                 categoryId == "reading" && taskId == "custom_crossword" -> CustomCrosswordGeneratorScreen(
                     onBack = { navController.popBackStack() },
                     onPlayInteractive = { config -> 
@@ -139,11 +139,6 @@ fun NavGraph() {
                 categoryId == "reading-by" && taskId == "alphabet-by" -> {
                     AlphabetByGeneratorScreen(onBack = { navController.popBackStack() })
                 }
-
-                categoryId == "reading-by" && taskId == "letter_ribbon-by" -> RibbonByGeneratorScreen(
-                    onBack = { navController.popBackStack() },
-                    onPlayInteractive = { navController.navigate("interactive_ribbon_by") }
-                )
 
                 route == "interactive_ribbon_by" -> InteractiveRibbonByScreen(
                     onBack = { navController.popBackStack() }
@@ -160,6 +155,7 @@ fun NavGraph() {
         }
 
         composable(Routes.INTERACTIVE_RIBBON) { InteractiveRibbonScreen(onBack = { navController.popBackStack() }) }
+        composable(Routes.INTERACTIVE_RIBBON_BY) { InteractiveRibbonByScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.INTERACTIVE_FILLWORD) { InteractiveFillwordScreen(currentFillwordConfig, onBack = { navController.popBackStack() }) }
         composable(Routes.INTERACTIVE_FUNNY_STORY) { currentFunnyStory?.let { InteractiveFunnyStoryScreen(it, onBack = { navController.popBackStack() }) } }
         composable(Routes.INTERACTIVE_REBUS) { InteractiveRebusScreen(currentRebusWords, onBack = { navController.popBackStack() }) }
