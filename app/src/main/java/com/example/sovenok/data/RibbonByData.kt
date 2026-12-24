@@ -1,55 +1,55 @@
 package com.example.sovenok.data
 
-enum class RibbonColor { RED, BLUE, GREEN, BOTH, WHITE }
+enum class RibbonByColor { RED, BLUE, GREEN, BOTH, WHITE }
 
-data class RibbonLetter(val char: String, val color: RibbonColor)
+data class RibbonByLetter(val char: String, val color: RibbonByColor)
 
-object RibbonData {
+object RibbonByData {
     val topVowels = listOf(
-        RibbonLetter("Аа", RibbonColor.RED),
-        RibbonLetter("Оо", RibbonColor.RED),
-        RibbonLetter("Уу", RibbonColor.RED),
-        RibbonLetter("Ыы", RibbonColor.RED),
-        RibbonLetter("Ээ", RibbonColor.RED)
+        RibbonLetter("Аа", RibbonByColor.RED),
+        RibbonLetter("Оо", RibbonByColor.RED),
+        RibbonLetter("Уу", RibbonByColor.RED),
+        RibbonLetter("Ыы", RibbonByColor.RED),
+        RibbonLetter("Ээ", RibbonByColor.RED)
     )
     
     val bottomVowels = listOf(
-        RibbonLetter("Яя", RibbonColor.RED),
-        RibbonLetter("Ёё", RibbonColor.RED),
-        RibbonLetter("Юю", RibbonColor.RED),
-        RibbonLetter("Ии", RibbonColor.RED),
-        RibbonLetter("Ее", RibbonColor.RED)
+        RibbonLetter("Яя", RibbonByColor.RED),
+        RibbonLetter("Ёё", RibbonByColor.RED),
+        RibbonLetter("Юю", RibbonByColor.RED),
+        RibbonLetter("Ии", RibbonByColor.RED),
+        RibbonLetter("Ее", RibbonByColor.RED)
     )
 
     val topConsonants = listOf(
-        RibbonLetter("Лл", RibbonColor.BOTH),
-        RibbonLetter("Мм", RibbonColor.BOTH),
-        RibbonLetter("Нн", RibbonColor.BOTH),
-        RibbonLetter("Рр", RibbonColor.BOTH),
-        RibbonLetter("Йй", RibbonColor.GREEN),
-        RibbonLetter("Бб", RibbonColor.BOTH),
-        RibbonLetter("Вв", RibbonColor.BOTH),
-        RibbonLetter("Гг", RibbonColor.BOTH),
-        RibbonLetter("Дд", RibbonColor.BOTH),
-        RibbonLetter("Жж", RibbonColor.BLUE),
-        RibbonLetter("Зз", RibbonColor.BOTH)
+        RibbonLetter("Лл", RibbonByColor.BOTH),
+        RibbonLetter("Мм", RibbonByColor.BOTH),
+        RibbonLetter("Нн", RibbonByColor.BOTH),
+        RibbonLetter("Рр", RibbonByColor.BOTH),
+        RibbonLetter("Йй", RibbonByColor.GREEN),
+        RibbonLetter("Бб", RibbonByColor.BOTH),
+        RibbonLetter("Вв", RibbonByColor.BOTH),
+        RibbonLetter("Гг", RibbonByColor.BOTH),
+        RibbonLetter("Дд", RibbonByColor.BOTH),
+        RibbonLetter("Жж", RibbonByColor.BLUE),
+        RibbonLetter("Зз", RibbonByColor.BOTH)
     )
     
     val bottomConsonants = listOf(
-        RibbonLetter("Пп", RibbonColor.BOTH),
-        RibbonLetter("Фф", RibbonColor.BOTH),
-        RibbonLetter("Кк", RibbonColor.BOTH),
-        RibbonLetter("Тт", RibbonColor.BOTH),
-        RibbonLetter("Шш", RibbonColor.BLUE),
-        RibbonLetter("Сс", RibbonColor.BOTH),
-        RibbonLetter("Хх", RibbonColor.BOTH),
-        RibbonLetter("Цц", RibbonColor.BLUE),
-        RibbonLetter("Чч", RibbonColor.GREEN),
-        RibbonLetter("Щщ", RibbonColor.GREEN)
+        RibbonLetter("Пп", RibbonByColor.BOTH),
+        RibbonLetter("Фф", RibbonByColor.BOTH),
+        RibbonLetter("Кк", RibbonByColor.BOTH),
+        RibbonLetter("Тт", RibbonByColor.BOTH),
+        RibbonLetter("Шш", RibbonByColor.BLUE),
+        RibbonLetter("Сс", RibbonByColor.BOTH),
+        RibbonLetter("Хх", RibbonByColor.BOTH),
+        RibbonLetter("Цц", RibbonByColor.BLUE),
+        RibbonLetter("Чч", RibbonByColor.GREEN),
+        RibbonLetter("Щщ", RibbonByColor.GREEN)
     )
 
     val signs = listOf(
-        RibbonLetter("Ьь", RibbonColor.WHITE),
-        RibbonLetter("Ъъ", RibbonColor.WHITE)
+        RibbonLetter("Ьь", RibbonByColor.WHITE),
+        RibbonLetter("Ъъ", RibbonByColor.WHITE)
     )
 }
