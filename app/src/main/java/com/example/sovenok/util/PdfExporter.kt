@@ -284,4 +284,10 @@ object PdfExporter {
     
         return saveDocument(context, document, "alphabet_by_${System.currentTimeMillis()}.pdf")
     }
+
+    fun exportRibbonBy(context: Context, config: RibbonByConfig): String? {
+        val document = PdfDocument()
+        RibbonByPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "ribbon_by_${System.currentTimeMillis()}.pdf")
+    }
 }
