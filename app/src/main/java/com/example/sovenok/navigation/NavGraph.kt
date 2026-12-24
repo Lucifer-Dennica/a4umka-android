@@ -139,9 +139,9 @@ fun NavGraph() {
                 categoryId == "reading-by" && taskId == "alphabet-by" -> {
                     AlphabetByGeneratorScreen(onBack = { navController.popBackStack() })
                 }
-
-                route == "interactive_ribbon_by" -> InteractiveRibbonByScreen(
-                    onBack = { navController.popBackStack() }
+                categoryId == "reading-by" && taskId == "letter_ribbon-by" -> RibbonByGeneratorScreen(
+                    onBack = { navController.popBackStack() },
+                    onPlayInteractive = { navController.navigate(Routes.INTERACTIVE_RIBBON_BY) }
                 )
 
                 categoryId == "reading" && taskId == "syllables" -> SyllableGeneratorScreen(onBack = { navController.popBackStack() })
@@ -155,6 +155,7 @@ fun NavGraph() {
         }
 
         composable(Routes.INTERACTIVE_RIBBON) { InteractiveRibbonScreen(onBack = { navController.popBackStack() }) }
+        composable(Routes.INTERACTIVE_RIBBON_BY) { InteractiveRibbonByScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.INTERACTIVE_RIBBON_BY) { InteractiveRibbonByScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.INTERACTIVE_FILLWORD) { InteractiveFillwordScreen(currentFillwordConfig, onBack = { navController.popBackStack() }) }
         composable(Routes.INTERACTIVE_FUNNY_STORY) { currentFunnyStory?.let { InteractiveFunnyStoryScreen(it, onBack = { navController.popBackStack() }) } }
