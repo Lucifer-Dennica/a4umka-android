@@ -23,7 +23,7 @@ object AlphabetByPdfDrawer {
     private const val PREVIEW_SCALE = 6
 
     fun getPreviewPages(config: AlphabetByConfig, context: Context): List<Bitmap> {
-        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack, config.randomSeed)
         if (letters.isEmpty()) return emptyList()
 
         if (config.layoutType == AlphabetByLayoutType.FULL_PAGE_LETTER) {
@@ -70,7 +70,7 @@ object AlphabetByPdfDrawer {
             Typeface.DEFAULT
         }
 
-        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack, config.randomSeed)
         if (letters.isEmpty()) return
 
         when (config.layoutType) {
@@ -159,7 +159,7 @@ object AlphabetByPdfDrawer {
         var imageWidth = 0f
         if (config.showImage) {
             val picSize = 120f
-            val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack)
+            val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack, config.randomSeed)
             val picCenterX = if (config.case == AlphabetByCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             if (bitmap != null) {
                 val rect = RectF(
@@ -187,7 +187,7 @@ object AlphabetByPdfDrawer {
     }
 
     fun drawFullPageLetterDocument(document: PdfDocument, config: AlphabetByConfig, context: Context) {
-        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack)
+        val letters = AlphabetByData.getLettersByRangeWithPack(config.startLetterIndex, config.endLetterIndex, config.filter, config.iconPack, config.randomSeed)
         if (letters.isEmpty()) return
 
         val isBW = config.color == PosterByColor.BLACK_WHITE
@@ -352,7 +352,7 @@ object AlphabetByPdfDrawer {
             if (config.showImage) {
                 val picSize = minOf(cellWidth, cellHeight) * 0.38f
                 val picCenterY = top + cellHeight * 0.69f
-                val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack)
+                val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack, config.randomSeed)
 
                 if (bitmap != null) {
                     val rect = RectF(centerX - picSize / 2f, picCenterY - picSize / 2f, centerX + picSize / 2f, picCenterY + picSize / 2f)
