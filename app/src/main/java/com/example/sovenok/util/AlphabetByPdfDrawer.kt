@@ -333,7 +333,7 @@ object AlphabetByPdfDrawer {
         val letterCenterY = if (!config.showImage && !config.showWord) {
             top + cellHeight / 2f
         } else {
-            top + cellHeight * 0.32f
+            top + cellHeight * 0.26f
         }
 
         val fontMetrics = letterPaint.fontMetrics
@@ -350,8 +350,8 @@ object AlphabetByPdfDrawer {
             }
 
             if (config.showImage) {
-                val picSize = minOf(cellWidth, cellHeight) * 0.42f
-                val picCenterY = top + cellHeight * 0.62f
+                val picSize = minOf(cellWidth, cellHeight) * 0.38f
+                val picCenterY = top + cellHeight * 0.69f
                 val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack)
 
                 if (bitmap != null) {
