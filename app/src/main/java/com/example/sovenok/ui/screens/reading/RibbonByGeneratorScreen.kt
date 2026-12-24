@@ -3,6 +3,7 @@ package com.example.sovenok.ui.screens.reading
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -46,8 +47,8 @@ fun RibbonByGeneratorScreen(
     var previewPages by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
     
     LaunchedEffect(config) {
-        delay(300) 
-        previewPages = RibbonByPdfDrawer.getPreview(config, context)
+        delay(300)
+        previewPages = RibbonByPdfDrawer.generatePreview(config, context)
     }
 
     val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
@@ -55,7 +56,7 @@ fun RibbonByGeneratorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Лента букв") },
+                title = { Text("Стужка літар") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
@@ -66,7 +67,7 @@ fun RibbonByGeneratorScreen(
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
                     IconButton(onClick = {
-                        val result = PdfExporter.exportRibbon(context, config)
+                        val result = PdfExporter.exportRibbonBy(context, config)
                         scope.launch {
                             if (result != null) snackbarHostState.showSnackbar("Сохранено: $result")
                             else snackbarHostState.showSnackbar("Ошибка сохранения")
@@ -84,7 +85,6 @@ fun RibbonByGeneratorScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // БЛОК: Что печатаем
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -127,7 +127,6 @@ fun RibbonByGeneratorScreen(
                 }
             }
 
-            // БЛОК: Буквы (регистр)
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -145,7 +144,6 @@ fun RibbonByGeneratorScreen(
                 }
             }
 
-            // БЛОК: Опции (зависят от режима)
             if (config.mode == RibbonByMode.MISSING || config.mode == RibbonByMode.COLORING) {
                 item {
                     OutlinedCard(
@@ -165,9 +163,9 @@ fun RibbonByGeneratorScreen(
                                 Text("Сколько букв спрятать:", style = MaterialTheme.typography.labelLarge)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilterChip(selected = config.MissingByCount == MissingByCount.EIGHT, onClick = { config = config.copy(MissingByCount = MissingByCount.EIGHT) }, label = { Text("8") })
-                                    FilterChip(selected = config.MissingByCount == MissingByCount.SIXTEEN, onClick = { config = config.copy(MissingByCount = MissingByCount.SIXTEEN) }, label = { Text("16") })
-                                    FilterChip(selected = config.MissingByCount == MissingByCount.ALL, onClick = { config = config.copy(MissingByCount = MissingByCount.ALL) }, label = { Text("Все") })
+                                    FilterChip(selected = config.missingCount == MissingByCount.EIGHT, onClick = { config = config.copy(missingCount = MissingByCount.EIGHT) }, label = { Text("8") })
+                                    FilterChip(selected = config.missingCount == MissingByCount.SIXTEEN, onClick = { config = config.copy(missingCount = MissingByCount.SIXTEEN) }, label = { Text("16") })
+                                    FilterChip(selected = config.missingCount == MissingByCount.ALL, onClick = { config = config.copy(missingCount = MissingByCount.ALL) }, label = { Text("Все") })
                                 }
                                 
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -194,7 +192,6 @@ fun RibbonByGeneratorScreen(
                 }
             }
 
-            // БЛОК: Фон листа
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -205,13 +202,13 @@ fun RibbonByGeneratorScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
-                                selected = config.bgColor == RibbonByBgColor.WHITE, 
-                                onClick = { config = config.copy(bgColor = RibbonByBgColor.WHITE) }, 
+                                selected = config.bgColor == RibbonBgByColor.WHITE, 
+                                onClick = { config = config.copy(bgColor = RibbonBgByColor.WHITE) }, 
                                 label = { Text("Белый (экономия краски)") }
                             )
                             FilterChip(
-                                selected = config.bgColor == RibbonByBgColor.PEACH, 
-                                onClick = { config = config.copy(bgColor = RibbonByBgColor.PEACH) }, 
+                                selected = config.bgColor == RibbonBgByColor.PEACH, 
+                                onClick = { config = config.copy(bgColor = RibbonBgByColor.PEACH) }, 
                                 label = { Text("Цветной") }
                             )
                         }
@@ -219,7 +216,6 @@ fun RibbonByGeneratorScreen(
                 }
             }
 
-            // СОВЕТ
             item {
                 Text(
                     text = "Все листы альбомные. При печати выберите масштаб 100%.",
@@ -229,7 +225,6 @@ fun RibbonByGeneratorScreen(
                 )
             }
 
-            // КНОПКА: РЕШАТЬ НА ТЕЛЕФОНЕ
             item {
                 Button(
                     onClick = onPlayInteractive,
@@ -242,7 +237,6 @@ fun RibbonByGeneratorScreen(
                 }
             }
 
-            // ПРЕДПРОСМОТР
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -316,55 +310,55 @@ fun RibbonByGeneratorScreen(
                         .padding(16.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text("Лента букв — распечатать для начальной школы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Стужка літар — распечатаць для пачатковай школы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        "Генератор печатает ленту букв и звуков, как в букваре для 1 класса: все 33 буквы в одной таблице, разложенные по звукам. Гласные — на красном, согласные — звонкие сверху, глухие снизу, всегда твёрдые синим, всегда мягкие зелёным.",
+                        "Генератар друкуе стужку літар і гукаў, як у буквары для 1 класа: усе 32 літары ў адной табліцы, разкладзеныя па гуках. Галосныя — на чырвоным, зычныя — звонкія зверху, глухія знізу, заўсёды цвёрдыя сінім, заўсёды мяккія зялёным.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Как устроена лента", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Як уладкавана стужка", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Гласные — на красном поле. Верхний ряд — А, О, У, Ы, Э: после них согласные звучат твёрдо. Нижний ряд — Я, Ё, Ю, И, Е: после них согласные звучат мягко.\n\n" +
-                        "Звонкие и глухие согласные. Над согласными стоит колокольчик 🔔 — это звонкие, внизу наушники 🎧 — глухие. Пары стоят друг над другом: Б и П, В и Ф, Г и К, Д и Т, Ж и Ш, З и С.\n\n" +
-                        "Непарные согласные: звонкие Л, М, Н, Р, Й — только в верхнем ряду, глухие Х, Ц, Ч, Щ — только в нижнем.\n\n" +
-                        "Твёрдые и мягкие. Ж, Ш, Ц — всегда твёрдые, клетка синяя. Й, Ч, Щ — всегда мягкие, клетка зелёная. Остальные согласные бывают и твёрдыми, и мягкими — клетка сине-зелёная.\n\n" +
-                        "Ь и Ъ звуков не обозначают — белая клетка.",
+                        "Галосныя — на чырвоным полі. Верхні рад — А, О, У, Ы, Э: пасля іх зычныя гучаць цвёрда. Ніжні рад — Я, Ё, Ю, І, Е: пасля іх зычныя гучаць мякка.\n\n" +
+                        "Звонкія і глухія зычныя. Над зычнымі стаіць званочак 🔔 — гэта звонкія, унізе навушнікі 🎧 — глухія. Пары стаяць адна над адной: Б і П, В і Ф, Г і К, Д і Т, Ж і Ш, З і С.\n\n" +
+                        "Непарныя зычныя: звонкія Л, М, Н, Р, Й — толькі ў верхнім радзе, глухія Х, Ц, Ч, Щ — толькі ў ніжнім.\n\n" +
+                        "Цвёрдыя і мяккія. Ж, Ш, Ц — заўсёды цвёрдыя, клетка сіняя. Й, Ч, Щ — заўсёды мяккія, клетка зялёная. Астатнія зычныя бываюць і цвёрдымі, і мяккімі — клетка сіне-зялёная.\n\n" +
+                        "Ь і Ъ гукаў не абазначаюць — белая клетка.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Виды листов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Віды лістоў", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "• Лента на парту — вся лента на одном альбомном листе A4 с подсказками: что значит каждый цвет и значок. Удобно положить на стол или вклеить в тетрадь.\n\n" +
-                        "• Лента на доску — крупные буквы на четырёх листах: гласные, звонкие непарные, пары звонкий — глухой, глухие непарные с Ь и Ъ. Листы вешаются в ряд и складываются в длинную ленту для класса.\n\n" +
-                        "• Раскрась ленту букв — контур ленты. Ребёнок сам раскрашивает клетки по правилам и так запоминает, какая буква к какой группе относится. На втором листе — ответ.\n\n" +
-                        "• Впиши пропущенные буквы — цветная лента, где спрятаны 8, 16 или все 33 буквы. Цвет клетки и соседи подсказывают, какая буква должна стоять. Можно показать потерявшиеся буквы под лентой. Ответы — на втором листе.\n\n" +
-                        "Буквы можно печатать парой «Аа», только заглавными или только строчными.",
+                        "• Стужка на парту — уся стужка на адным альбомным лісце A4 з падказкамі: што значыць кожны колер і значок. Зручна пакласці на стол або ўклеіць у сшытак.\n\n" +
+                        "• Стужка на дошку — буйныя літары на чатырох лістах: галосныя, звонкія непарныя, пары звонкі — глухі, глухія непарныя з Ь і Ъ. Лісты вешаюцца ў рад і складваюцца ў доўгую стужку для класа.\n\n" +
+                        "• Расфарбуй стужку літар — контур стужкі. Дзіця сама расфарбоўвае клеткі па правілах і так запамінае, якая літара да якой групы адносіцца. На другім лісце — адказ.\n\n" +
+                        "• Упішы прапушчаныя літары — каляровая стужка, дзе схаваны 8, 16 ці ўсе 32 літары. Колер клеткі і суседзі падказваюць, якая літара павінна стаяць. Можна паказаць згубленыя літары пад стужкай. Адказы — на другім лісце.\n\n" +
+                        "Літары можна друкаваць парай «Аа», толькі вялікімі ці толькі малымі.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Для якога ўзросту", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "5–6 лет — лента на стене у стола. Ребёнок привыкает, что гласные «красные», и сам начинает показывать их в словах.\n\n" +
-                        "1 класс — главный помощник при звуковом анализе: ученик ищет букву на ленте и сразу видит, звонкий звук или глухой, твёрдый или мягкий.\n\n" +
-                        "2–3 класс — задания «Раскрась» и «Впиши» для повторения парных согласных и правил о твёрдости и мягкости.",
+                        "5–6 гадоў — стужка на сцяне каля стала. Дзіця прывыкае, што галосныя «чырвоныя», і сама пачынае паказваць іх у словах.\n\n" +
+                        "1 клас — галоўны памочнік пры гукавым аналізе: вучань шукае літару на стужцы і адразу бачыць, звонкі гук ці глухі, цвёрды ці мяккі.\n\n" +
+                        "2–3 клас — заданні «Расфарбуй» і «Упішы» для паўтарэння парных зычных і правілаў аб цвёрдасці і мяккасці.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Советы родителям и учителям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Парады бацькам і настаўнікам", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "• Повесьте ленту там, где ребёнок делает уроки, — к ней будут обращаться чаще, чем к учебнику.\n\n" +
-                        "• Начните с гласных: найдите на ленте все красные клетки и вместе их «спойте».\n\n" +
-                        "• Звонкие и глухие проверяйте ладонью на горле: на звонких горло дрожит, на глухих — нет.\n\n" +
-                        "• «Впиши пропущенные буквы» начинайте с 8 букв и подсказкой, потом переходите к 16 и ко всей ленте.",
+                        "• Павесьце стужку там, дзе дзіця робіць урокі, — да яе будуць звяртацца часцей, чым да падручніка.\n\n" +
+                        "• Пачніце з галосных: знайдзіце на стужцы ўсе чырвоныя клеткі і разам іх «спявайце».\n\n" +
+                        "• Звонкія і глухія правярайце далонню на горле: на звонкіх горло дрыжыць, на глухіх — не.\n\n" +
+                        "• «Упішы прапушчаныя літары» пачынайце з 8 літар і падказкай, потым пераходзьце да 16 і да ўсёй стужкі.",
                         style = MaterialTheme.typography.bodyLarge
                     )
 
