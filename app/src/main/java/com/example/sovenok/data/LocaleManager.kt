@@ -21,6 +21,19 @@ object LocaleManager {
         }
     }
 
+    private val KEY_LANG = stringPreferencesKey("app_language")
+
+    fun getLanguageFlow(context: Context): Flow<Language> {
+        return context.localeDataStore.data.map { prefs ->
+            val code = prefs[KEY_LANG] ?: "ru"
+            Language.values().find { it.code == code } ?: Language.RU
+        }
+    }
+
+    suspend fun setLanguage(context: Context, lang: Language) {
+        context.localeDataStore.edit { it[KEY_LANG] = lang.code }
+    }
+
     private val sectionUiLanguages = mutableMapOf<String, MutableStateFlow<Language>>()
     
     private val sectionPdfLanguages = mutableMapOf<String, MutableStateFlow<Language>>()
