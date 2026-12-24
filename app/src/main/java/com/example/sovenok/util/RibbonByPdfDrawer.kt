@@ -17,7 +17,7 @@ import com.example.sovenok.R
 import com.example.sovenok.data.*
 import kotlin.random.Random
 
-object RibbonPdfDrawer {
+object RibbonByPdfDrawer {
 
     const val PAGE_WIDTH = 842f
     const val PAGE_HEIGHT = 595f
@@ -33,7 +33,7 @@ object RibbonPdfDrawer {
     private val PEACH_TOP = Color.parseColor("#FFF6E8")
     private val PEACH_BOTTOM = Color.parseColor("#EAF2E0")
 
-    fun getPreview(config: RibbonConfig, context: Context): List<Bitmap> {
+    fun getPreview(config: RibbonByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
 
         if (config.mode == RibbonMode.BOARD) {
@@ -70,7 +70,7 @@ object RibbonPdfDrawer {
         Bitmap.Config.ARGB_8888
     )
 
-    fun drawDocument(document: PdfDocument, config: RibbonConfig, context: Context) {
+    fun drawDocument(document: PdfDocument, config: RibbonByConfig, context: Context) {
         var pageNum = 1
 
         if (config.mode == RibbonMode.BOARD) {
@@ -97,7 +97,7 @@ object RibbonPdfDrawer {
         }
     }
 
-    fun drawRibbon(canvas: Canvas, config: RibbonConfig, context: Context, isAnswerKey: Boolean = false) {
+    fun drawRibbon(canvas: Canvas, config: RibbonByConfig, context: Context, isAnswerKey: Boolean = false) {
         drawBackground(canvas, config)
 
         val font = Typeface.DEFAULT
@@ -106,11 +106,11 @@ object RibbonPdfDrawer {
         if (config.mode == RibbonMode.COLORING) {
             drawColoringPage(canvas, config, font, titleFont, isAnswerKey)
         } else {
-            drawRibbonColored(canvas, config, font, titleFont, isAnswerKey)
+            drawRibbonByColored(canvas, config, font, titleFont, isAnswerKey)
         }
     }
 
-    private fun drawBackground(canvas: Canvas, config: RibbonConfig) {
+    private fun drawBackground(canvas: Canvas, config: RibbonByConfig) {
         if (config.bgColor == RibbonBgColor.PEACH) {
             canvas.drawRect(0f, 0f, PAGE_WIDTH, PAGE_HEIGHT, Paint().apply {
                 shader = LinearGradient(0f, 0f, 0f, PAGE_HEIGHT, PEACH_TOP, PEACH_BOTTOM, Shader.TileMode.CLAMP)
@@ -120,7 +120,7 @@ object RibbonPdfDrawer {
         }
     }
 
-    private fun drawRibbonColored(canvas: Canvas, config: RibbonConfig, font: Typeface, titleFont: Typeface, isAnswerKey: Boolean) {
+    private fun drawRibbonByColored(canvas: Canvas, config: RibbonByConfig, font: Typeface, titleFont: Typeface, isAnswerKey: Boolean) {
         val isMissing = config.mode == RibbonMode.MISSING
 
         if (isMissing) {
@@ -191,7 +191,7 @@ object RibbonPdfDrawer {
         drawLegendCard(canvas, cardTop, colored = true)
     }
 
-    private fun drawColoringPage(canvas: Canvas, config: RibbonConfig, font: Typeface, titleFont: Typeface, isAnswerKey: Boolean) {
+    private fun drawColoringPage(canvas: Canvas, config: RibbonByConfig, font: Typeface, titleFont: Typeface, isAnswerKey: Boolean) {
         drawHeaderBox(canvas, "Имя:", 40f, 26f, 175f, 56f)
         drawHeaderBox(canvas, "Дата:", PAGE_WIDTH - 175f, 26f, PAGE_WIDTH - 40f, 56f)
         drawBadge(canvas, if (isAnswerKey) "✅ Ответы" else "🎨 Раскрась")
@@ -234,23 +234,23 @@ object RibbonPdfDrawer {
     }
 
     private fun drawColoredCell(
-        canvas: Canvas, letter: RibbonLetter, config: RibbonConfig,
+        canvas: Canvas, letter: RibbonByLetter, config: RibbonByConfig,
         x: Float, y: Float, w: Float, h: Float, font: Typeface,
         filled: Boolean = true, missing: Boolean = false,
         radius: Float = 10f, textRatio: Float = 0.45f
     ) {
         val rect = RectF(x, y, x + w, y + h)
         val fillColor = when (letter.color) {
-            RibbonColor.RED -> COL_RED
-            RibbonColor.BLUE -> COL_BLUE
-            RibbonColor.GREEN -> COL_GREEN
+            RibbonByColor.RED -> COL_RED
+            RibbonByColor.BLUE -> COL_BLUE
+            RibbonByColor.GREEN -> COL_GREEN
             else -> Color.WHITE
         }
 
         if (missing) {
             canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
             canvas.drawRoundRect(rect, radius, radius, Paint().apply {
-                color = if (letter.color == RibbonColor.BOTH) COL_BLUE else fillColor
+                color = if (letter.color == RibbonByColor.BOTH) COL_BLUE else fillColor
                 style = Paint.Style.STROKE; strokeWidth = 2f
                 pathEffect = DashPathEffect(floatArrayOf(6f, 4f), 0f)
             })
@@ -261,7 +261,7 @@ object RibbonPdfDrawer {
 
         if (filled) {
             when (letter.color) {
-                RibbonColor.BOTH -> {
+                RibbonByColor.BOTH -> {
                     canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
                     val clip = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
                     canvas.save(); canvas.clipPath(clip)
@@ -271,7 +271,7 @@ object RibbonPdfDrawer {
                         Paint().apply { color = COL_GREEN; style = Paint.Style.FILL })
                     canvas.restore()
                 }
-                RibbonColor.WHITE -> canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+                RibbonByColor.WHITE -> canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
                 else -> canvas.drawRoundRect(rect, radius, radius, Paint().apply { color = fillColor; style = Paint.Style.FILL })
             }
         } else {
@@ -279,7 +279,7 @@ object RibbonPdfDrawer {
         }
 
         canvas.drawRoundRect(rect, radius, radius, Paint().apply {
-            color = if (filled && letter.color != RibbonColor.WHITE) Color.argb(70, 0, 0, 0) else COL_BORDER
+            color = if (filled && letter.color != RibbonByColor.WHITE) Color.argb(70, 0, 0, 0) else COL_BORDER
             style = Paint.Style.STROKE; strokeWidth = 1.5f
         })
 
@@ -291,7 +291,7 @@ object RibbonPdfDrawer {
         val textPaint = Paint().apply {
             isAntiAlias = true; textSize = h * textRatio; typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER
-            color = if (filled && letter.color != RibbonColor.WHITE) Color.WHITE else COL_TEXT
+            color = if (filled && letter.color != RibbonByColor.WHITE) Color.WHITE else COL_TEXT
         }
         canvas.drawText(text, x + w / 2f, y + h / 2f - ((textPaint.descent() + textPaint.ascent()) / 2f), textPaint)
     }
@@ -441,11 +441,11 @@ object RibbonPdfDrawer {
         val subtitle: String,
         val category: String,
         val categoryColor: Int,
-        val rows: List<List<RibbonLetter>>,
+        val rows: List<List<RibbonByLetter>>,
         val showBell: Boolean,
         val showHeadphones: Boolean,
         val rowAtBottom: Boolean = false,
-        val rightRows: List<List<RibbonLetter>>? = null,
+        val rightRows: List<List<RibbonByLetter>>? = null,
         val rightTitle: String? = null
     )
 
@@ -489,7 +489,7 @@ object RibbonPdfDrawer {
         )
     }
 
-    private fun drawBoardPage(canvas: Canvas, config: RibbonConfig, page: BoardPage, pageNum: Int, totalPages: Int, context: Context) {
+    private fun drawBoardPage(canvas: Canvas, config: RibbonByConfig, page: BoardPage, pageNum: Int, totalPages: Int, context: Context) {
         drawBackground(canvas, config)
 
         val titleFont = ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
