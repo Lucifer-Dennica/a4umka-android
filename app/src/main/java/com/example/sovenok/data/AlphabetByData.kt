@@ -3,7 +3,6 @@ package com.example.sovenok.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import kotlin.random.Random
 
 object AlphabetByData {
     data class AlphabetByLetter(
@@ -71,11 +70,18 @@ object AlphabetByData {
         )
     )
 
+    fun effectivePack(packNum: Int, seed: Long, letter: Char): Int {
+        if (packNum in 1..4) return packNum
+        val x = (seed * 31L + letter.code.toLong())
+        return (1 + ((x % 4).toInt() + 4) % 4)
+    }
+
     fun getLettersByRangeWithPack(
         startIndex: Int,
         endIndex: Int,
         filter: AlphabetByFilter,
-        packNum: Int
+        packNum: Int,
+        seed: Long = 0L
     ): List<AlphabetByLetter> {
         val letters = belarusianAlphabet.filterIndexed { index, _ ->
             index in startIndex..endIndex
@@ -88,25 +94,26 @@ object AlphabetByData {
         }
 
         return filtered.map { letter ->
+            val eff = effectivePack(packNum, seed, letter[0])
             AlphabetByLetter(
                 uppercase = letter,
                 lowercase = letter.lowercase(),
-                word = letterToWordByPack[packNum]?.get(letter[0]) ?: "",
+                word = letterToWordByPack[eff]?.get(letter[0]) ?: "",
                 emoji = letterToFile[letter[0]] ?: "",
-                packNum = packNum
+                packNum = eff
             )
         }
     }
 
-    fun loadImageFromAssets(context: Context, letter: Char, packNum: Int): Bitmap? {
+    fun loadImageFromAssets(context: Context, letter: Char, packNum: Int, seed: Long = 0L): Bitmap? {
         val fileName = letterToFile[letter] ?: return null
-        
-        val primaryPath = "Alfavit${packNum}By/$fileName.png"
+        val eff = effectivePack(packNum, seed, letter)
+        val primaryPath = "Alfavit${eff}By/$fileName.png"
         try {
             val inputStream = context.assets.open(primaryPath)
             return BitmapFactory.decodeStream(inputStream)
         } catch (e: Exception) {
-            if (packNum != 1) {
+            if (eff != 1) {
                 try {
                     val fallbackPath = "Alfavit1By/$fileName.png"
                     val inputStream = context.assets.open(fallbackPath)
