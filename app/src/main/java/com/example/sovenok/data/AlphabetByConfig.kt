@@ -16,6 +16,6 @@ data class AlphabetByConfig(
     val showImage: Boolean = true,
     val showWord: Boolean = true,
     val iconPack: Int = 1,
-    val cardsPerPage: Int = 4
+    val cardsPerPage: Int = 4,
     val randomSeed: Long = 0L,
 )
