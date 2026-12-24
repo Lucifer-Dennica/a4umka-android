@@ -36,7 +36,7 @@ object RibbonByPdfDrawer {
     fun getPreview(config: RibbonByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
 
-        if (config.mode == RibbonMode.BOARD) {
+        if (config.mode == RibbonByMode.BOARD) {
             val boardPages = getBoardPages()
             for ((index, page) in boardPages.withIndex()) {
                 val bmp = newPreviewBitmap()
@@ -54,7 +54,7 @@ object RibbonByPdfDrawer {
         drawRibbon(canvas, config, context, isAnswerKey = false)
         pages.add(bmp)
 
-        if (config.showAnswers && (config.mode == RibbonMode.MISSING || config.mode == RibbonMode.COLORING)) {
+        if (config.showAnswers && (config.mode == RibbonByMode.MISSING || config.mode == RibbonByMode.COLORING)) {
             val ansBmp = newPreviewBitmap()
             val ansCanvas = Canvas(ansBmp)
             ansCanvas.scale(PREVIEW_SCALE.toFloat(), PREVIEW_SCALE.toFloat())
@@ -73,7 +73,7 @@ object RibbonByPdfDrawer {
     fun drawDocument(document: PdfDocument, config: RibbonByConfig, context: Context) {
         var pageNum = 1
 
-        if (config.mode == RibbonMode.BOARD) {
+        if (config.mode == RibbonByMode.BOARD) {
             val boardPages = getBoardPages()
             boardPages.forEachIndexed { index, page ->
                 val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
@@ -89,7 +89,7 @@ object RibbonByPdfDrawer {
         drawRibbon(page.canvas, config, context, isAnswerKey = false)
         document.finishPage(page)
 
-        if (config.showAnswers && (config.mode == RibbonMode.MISSING || config.mode == RibbonMode.COLORING)) {
+        if (config.showAnswers && (config.mode == RibbonByMode.MISSING || config.mode == RibbonByMode.COLORING)) {
             val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
             val ansPage = document.startPage(ansInfo)
             drawRibbon(ansPage.canvas, config, context, isAnswerKey = true)
@@ -103,7 +103,7 @@ object RibbonByPdfDrawer {
         val font = Typeface.DEFAULT
         val titleFont = ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
 
-        if (config.mode == RibbonMode.COLORING) {
+        if (config.mode == RibbonByMode.COLORING) {
             drawColoringPage(canvas, config, font, titleFont, isAnswerKey)
         } else {
             drawRibbonByColored(canvas, config, font, titleFont, isAnswerKey)
@@ -111,7 +111,7 @@ object RibbonByPdfDrawer {
     }
 
     private fun drawBackground(canvas: Canvas, config: RibbonByConfig) {
-        if (config.bgColor == RibbonBgColor.PEACH) {
+        if (config.bgColor == RibbonBgByColor.PEACH) {
             canvas.drawRect(0f, 0f, PAGE_WIDTH, PAGE_HEIGHT, Paint().apply {
                 shader = LinearGradient(0f, 0f, 0f, PAGE_HEIGHT, PEACH_TOP, PEACH_BOTTOM, Shader.TileMode.CLAMP)
             })
@@ -121,7 +121,7 @@ object RibbonByPdfDrawer {
     }
 
     private fun drawRibbonByColored(canvas: Canvas, config: RibbonByConfig, font: Typeface, titleFont: Typeface, isAnswerKey: Boolean) {
-        val isMissing = config.mode == RibbonMode.MISSING
+        val isMissing = config.mode == RibbonByMode.MISSING
 
         if (isMissing) {
             drawHeaderBox(canvas, "Имя:", 40f, 26f, 175f, 56f)
@@ -145,10 +145,10 @@ object RibbonByPdfDrawer {
         if (isMissing && !isAnswerKey) {
             val allLetters = (RibbonData.topVowels + RibbonData.bottomVowels +
                 RibbonData.topConsonants + RibbonData.bottomConsonants).map { it.char }
-            val countToHide = when (config.missingCount) {
-                MissingCount.EIGHT -> 8
-                MissingCount.SIXTEEN -> 16
-                MissingCount.ALL -> allLetters.size
+            val countToHide = when (config.MissingByCount) {
+                MissingByCount.EIGHT -> 8
+                MissingByCount.SIXTEEN -> 16
+                MissingByCount.ALL -> allLetters.size
             }
             val random = Random(config.seed)
             missingSet.addAll(allLetters.shuffled(random).take(countToHide))
@@ -284,9 +284,9 @@ object RibbonByPdfDrawer {
         })
 
         val text = when (config.case) {
-            RibbonCase.BOTH -> letter.char
-            RibbonCase.UPPERCASE -> letter.char.substring(0, 1)
-            RibbonCase.LOWERCASE -> letter.char.substring(letter.char.length - 1)
+            RibbonByCase.BOTH -> letter.char
+            RibbonByCase.UPPERCASE -> letter.char.substring(0, 1)
+            RibbonByCase.LOWERCASE -> letter.char.substring(letter.char.length - 1)
         }
         val textPaint = Paint().apply {
             isAntiAlias = true; textSize = h * textRatio; typeface = Typeface.DEFAULT_BOLD
