@@ -4,17 +4,13 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.collect
 
 private val Context.localeDataStore by preferencesDataStore(name = "locale_prefs")
 
 object LocaleManager {
-    val uiLanguage = MutableStateFlow(Language.BE)
-    private val KEY_LANG = stringPreferencesKey("app_language")
-
     enum class Language(val code: String, val titleRu: String, val titleBe: String) {
         RU("ru", "Русский", "Руская"),
         BE("be", "Белорусский", "Беларуская");
@@ -25,29 +21,36 @@ object LocaleManager {
         }
     }
 
-    private val KEY_SECTION_LANG = stringPreferencesKey("section_language")
+    private val sectionUiLanguages = mutableMapOf<String, MutableStateFlow<Language>>()
+    
+    private val sectionPdfLanguages = mutableMapOf<String, MutableStateFlow<Language>>()
 
-    suspend fun loadSectionLanguage(context: Context) {
+    fun getSectionUiLanguage(categoryId: String): MutableStateFlow<Language> {
+        return sectionUiLanguages.getOrPut(categoryId) { MutableStateFlow(Language.BE) }
+    }
+
+    fun getSectionPdfLanguage(categoryId: String): MutableStateFlow<Language> {
+        return sectionPdfLanguages.getOrPut(categoryId) { MutableStateFlow(Language.BE) }
+    }
+
+    suspend fun loadSectionLanguage(context: Context, categoryId: String) {
+        val key = stringPreferencesKey("section_ui_lang_$categoryId")
         context.localeDataStore.data.map { prefs ->
-            prefs[KEY_SECTION_LANG] ?: "be"
+            prefs[key] ?: "be"
         }.collect { code ->
-            uiLanguage.value = Language.values().find { it.code == code } ?: Language.BE
+            getSectionUiLanguage(categoryId).value = Language.values().find { it.code == code } ?: Language.BE
         }
     }
 
-    suspend fun setSectionLanguage(context: Context, lang: Language) {
-        uiLanguage.value = lang
-        context.localeDataStore.edit { it[KEY_SECTION_LANG] = lang.code }
+    suspend fun setSectionUiLanguage(context: Context, categoryId: String, lang: Language) {
+        getSectionUiLanguage(categoryId).value = lang
+        val key = stringPreferencesKey("section_ui_lang_$categoryId")
+        context.localeDataStore.edit { it[key] = lang.code }
     }
 
-    fun getLanguageFlow(context: Context): Flow<Language> {
-        return context.localeDataStore.data.map { prefs ->
-            val code = prefs[KEY_LANG] ?: "ru"
-            Language.values().find { it.code == code } ?: Language.RU
-        }
-    }
-
-    suspend fun setLanguage(context: Context, lang: Language) {
-        context.localeDataStore.edit { prefs -> prefs[KEY_LANG] = lang.code }
+    suspend fun setSectionPdfLanguage(context: Context, categoryId: String, lang: Language) {
+        getSectionPdfLanguage(categoryId).value = lang
+        val key = stringPreferencesKey("section_pdf_lang_$categoryId")
+        context.localeDataStore.edit { it[key] = lang.code }
     }
 }
