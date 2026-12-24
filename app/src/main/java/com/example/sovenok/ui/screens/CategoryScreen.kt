@@ -51,9 +51,6 @@ fun CategoryScreen(
     val compact = layout.compactTasks
     val searchEnabled = layout.searchEnabled
 
-    val uiLang by LocaleManager.uiLanguage.collectAsState()
-    val be = uiLang == LocaleManager.Language.BE
-
     val savedOrder = layout.taskOrder[categoryId] ?: emptyList()
     val savedHidden = layout.hiddenTasks[categoryId] ?: emptySet()
 
