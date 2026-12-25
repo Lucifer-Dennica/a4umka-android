@@ -40,6 +40,7 @@ fun RibbonByGeneratorScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val currentLang by LocaleManager.getSectionUiLanguage("reading-by").collectAsState()
 
     var config by remember { mutableStateOf(RibbonByConfig()) }
     var showInfoSheet by remember { mutableStateOf(false) }
@@ -56,24 +57,24 @@ fun RibbonByGeneratorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Стужка літар") },
+                title = { Text(LocalizedStrings.get(currentLang, "ribbon_title")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = LocalizedStrings.get(currentLang, "back"))
                     }
                 },
                 actions = {
                     IconButton(onClick = { showInfoSheet = true }) {
-                        Icon(Icons.Default.Info, contentDescription = "Справка")
+                        Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
                     }
                     IconButton(onClick = {
                         val result = PdfExporter.exportRibbonBy(context, config)
                         scope.launch {
-                            if (result != null) snackbarHostState.showSnackbar("Сохранено: $result")
-                            else snackbarHostState.showSnackbar("Ошибка сохранения")
+                            if (result != null) snackbarHostState.showSnackbar("${LocalizedStrings.get(currentLang, "saved")}: $result")
+                            else snackbarHostState.showSnackbar(LocalizedStrings.get(currentLang, "save_error"))
                         }
                     }) {
-                        Icon(Icons.Default.Save, contentDescription = "Сохранить в PDF")
+                        Icon(Icons.Default.Save, contentDescription = LocalizedStrings.get(currentLang, "save_pdf"))
                     }
                 }
             )
@@ -91,35 +92,35 @@ fun RibbonByGeneratorScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Что печатаем", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "ribbon_print_title"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.mode == RibbonByMode.DESK, onClick = { config = config.copy(mode = RibbonByMode.DESK) })
                                 Column {
-                                    Text("Лента на парту")
-                                    Text("вся лента на одном листе с подсказками", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_desk"))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_desk_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.mode == RibbonByMode.BOARD, onClick = { config = config.copy(mode = RibbonByMode.BOARD) })
                                 Column {
-                                    Text("Лента на доску")
-                                    Text("крупные буквы на 4 листах, повесить в ряд", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_board"))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_board_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.mode == RibbonByMode.COLORING, onClick = { config = config.copy(mode = RibbonByMode.COLORING) })
                                 Column {
-                                    Text("Раскрась ленту букв")
-                                    Text("задание + ответы", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_coloring"))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_coloring_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = config.mode == RibbonByMode.MISSING, onClick = { config = config.copy(mode = RibbonByMode.MISSING) })
                                 Column {
-                                    Text("Впиши пропущенные буквы")
-                                    Text("задание + ответы", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_missing"))
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_missing_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
                             }
                         }
@@ -133,7 +134,7 @@ fun RibbonByGeneratorScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Буквы", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "ribbon_letters"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = config.case == RibbonByCase.BOTH, onClick = { config = config.copy(case = RibbonByCase.BOTH) }, label = { Text("Аа") })
@@ -151,27 +152,27 @@ fun RibbonByGeneratorScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text("Ответы", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text(LocalizedStrings.get(currentLang, "ribbon_answers"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = config.showAnswers, onCheckedChange = { config = config.copy(showAnswers = it) })
-                                Text("Добавить отдельный лист с ответами")
+                                Text(LocalizedStrings.get(currentLang, "ribbon_add_answers"))
                             }
 
                             if (config.mode == RibbonByMode.MISSING) {
                                 Spacer(modifier = Modifier.height(12.dp))
-                                Text("Сколько букв спрятать:", style = MaterialTheme.typography.labelLarge)
+                                Text(LocalizedStrings.get(currentLang, "ribbon_how_many"), style = MaterialTheme.typography.labelLarge)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     FilterChip(selected = config.missingCount == MissingByCount.EIGHT, onClick = { config = config.copy(missingCount = MissingByCount.EIGHT) }, label = { Text("8") })
                                     FilterChip(selected = config.missingCount == MissingByCount.SIXTEEN, onClick = { config = config.copy(missingCount = MissingByCount.SIXTEEN) }, label = { Text("16") })
-                                    FilterChip(selected = config.missingCount == MissingByCount.ALL, onClick = { config = config.copy(missingCount = MissingByCount.ALL) }, label = { Text("Все") })
+                                    FilterChip(selected = config.missingCount == MissingByCount.ALL, onClick = { config = config.copy(missingCount = MissingByCount.ALL) }, label = { Text(LocalizedStrings.get(currentLang, "ribbon_all")) })
                                 }
                                 
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = config.showHint, onCheckedChange = { config = config.copy(showHint = it) })
-                                    Text("Подсказка: «Эти буквы потерялись»")
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_hint"))
                                 }
 
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -182,9 +183,9 @@ fun RibbonByGeneratorScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                                 ) {
-                                    Icon(Icons.Filled.Refresh, contentDescription = "Обновить")
+                                    Icon(Icons.Filled.Refresh, contentDescription = null)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Сгенерировать новый вариант")
+                                    Text(LocalizedStrings.get(currentLang, "ribbon_new_variant"))
                                 }
                             }
                         }
@@ -198,18 +199,18 @@ fun RibbonByGeneratorScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Фон листа", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "ribbon_bg"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = config.bgColor == RibbonBgByColor.WHITE, 
                                 onClick = { config = config.copy(bgColor = RibbonBgByColor.WHITE) }, 
-                                label = { Text("Белый (экономия краски)") }
+                                label = { Text(LocalizedStrings.get(currentLang, "ribbon_bg_white")) }
                             )
                             FilterChip(
                                 selected = config.bgColor == RibbonBgByColor.PEACH, 
                                 onClick = { config = config.copy(bgColor = RibbonBgByColor.PEACH) }, 
-                                label = { Text("Цветной") }
+                                label = { Text(LocalizedStrings.get(currentLang, "ribbon_bg_color")) }
                             )
                         }
                     }
@@ -218,7 +219,7 @@ fun RibbonByGeneratorScreen(
 
             item {
                 Text(
-                    text = "Все листы альбомные. При печати выберите масштаб 100%.",
+                    text = LocalizedStrings.get(currentLang, "ribbon_landscape_tip"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -233,18 +234,18 @@ fun RibbonByGeneratorScreen(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Решать на телефоне")
+                    Text(LocalizedStrings.get(currentLang, "ribbon_play"))
                 }
             }
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Предпросмотр:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(LocalizedStrings.get(currentLang, "ribbon_preview"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (previewPages.size > 1) {
-                        Text("Стр. ${pagerState.currentPage + 1} из ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                        Text("${LocalizedStrings.get(currentLang, "page")} ${pagerState.currentPage + 1} ${LocalizedStrings.get(currentLang, "of")} ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                     }
                 }
-                Text("Двумя пальцами можно приблизить лист", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                Text(LocalizedStrings.get(currentLang, "zoom_hint"), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -283,13 +284,13 @@ fun RibbonByGeneratorScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "Как заниматься по ленте",
+                                    text = LocalizedStrings.get(currentLang, "ribbon_how_to"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Text(
-                                    text = "Советы для родителей и педагогов",
+                                    text = LocalizedStrings.get(currentLang, "ribbon_tips"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -310,57 +311,29 @@ fun RibbonByGeneratorScreen(
                         .padding(16.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text("Стужка літар — распечатаць для пачатковай школы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        "Генератар друкуе стужку літар і гукаў, як у буквары для 1 класа: усе 32 літары ў адной табліцы, разкладзеныя па гуках. Галосныя — на чырвоным, зычныя — звонкія зверху, глухія знізу, заўсёды цвёрдыя сінім, заўсёды мяккія зялёным.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_1"), style = MaterialTheme.typography.bodyLarge)
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Як уладкавана стужка", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_2_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Галосныя — на чырвоным полі. Верхні рад — А, О, У, Ы, Э: пасля іх зычныя гучаць цвёрда. Ніжні рад — Я, Ё, Ю, І, Е: пасля іх зычныя гучаць мякка.\n\n" +
-                        "Звонкія і глухія зычныя. Над зычнымі стаіць званочак 🔔 — гэта звонкія, унізе навушнікі 🎧 — глухія. Пары стаяць адна над адной: Б і П, В і Ф, Г і К, Д і Т, Ж і Ш, З і С.\n\n" +
-                        "Непарныя зычныя: звонкія Л, М, Н, Р, Й — толькі ў верхнім радзе, глухія Х, Ц, Ч, Щ — толькі ў ніжнім.\n\n" +
-                        "Цвёрдыя і мяккія. Ж, Ш, Ц — заўсёды цвёрдыя, клетка сіняя. Й, Ч, Щ — заўсёды мяккія, клетка зялёная. Астатнія зычныя бываюць і цвёрдымі, і мяккімі — клетка сіне-зялёная.\n\n" +
-                        "Ь і Ъ гукаў не абазначаюць — белая клетка.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_2"), style = MaterialTheme.typography.bodyLarge)
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Віды лістоў", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_3_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "• Стужка на парту — уся стужка на адным альбомным лісце A4 з падказкамі: што значыць кожны колер і значок. Зручна пакласці на стол або ўклеіць у сшытак.\n\n" +
-                        "• Стужка на дошку — буйныя літары на чатырох лістах: галосныя, звонкія непарныя, пары звонкі — глухі, глухія непарныя з Ь і Ъ. Лісты вешаюцца ў рад і складваюцца ў доўгую стужку для класа.\n\n" +
-                        "• Расфарбуй стужку літар — контур стужкі. Дзіця сама расфарбоўвае клеткі па правілах і так запамінае, якая літара да якой групы адносіцца. На другім лісце — адказ.\n\n" +
-                        "• Упішы прапушчаныя літары — каляровая стужка, дзе схаваны 8, 16 ці ўсе 32 літары. Колер клеткі і суседзі падказваюць, якая літара павінна стаяць. Можна паказаць згубленыя літары пад стужкай. Адказы — на другім лісце.\n\n" +
-                        "Літары можна друкаваць парай «Аа», толькі вялікімі ці толькі малымі.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_3"), style = MaterialTheme.typography.bodyLarge)
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Для якога ўзросту", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_4_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "5–6 гадоў — стужка на сцяне каля стала. Дзіця прывыкае, што галосныя «чырвоныя», і сама пачынае паказваць іх у словах.\n\n" +
-                        "1 клас — галоўны памочнік пры гукавым аналізе: вучань шукае літару на стужцы і адразу бачыць, звонкі гук ці глухі, цвёрды ці мяккі.\n\n" +
-                        "2–3 клас — заданні «Расфарбуй» і «Упішы» для паўтарэння парных зычных і правілаў аб цвёрдасці і мяккасці.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_4"), style = MaterialTheme.typography.bodyLarge)
 
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Парады бацькам і настаўнікам", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_5_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "• Павесьце стужку там, дзе дзіця робіць урокі, — да яе будуць звяртацца часцей, чым да падручніка.\n\n" +
-                        "• Пачніце з галосных: знайдзіце на стужцы ўсе чырвоныя клеткі і разам іх «спявайце».\n\n" +
-                        "• Звонкія і глухія правярайце далонню на горле: на звонкіх горло дрыжыць, на глухіх — не.\n\n" +
-                        "• «Упішы прапушчаныя літары» пачынайце з 8 літар і падказкай, потым пераходзьце да 16 і да ўсёй стужкі.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Text(LocalizedStrings.get(currentLang, "ribbon_info_5"), style = MaterialTheme.typography.bodyLarge)
 
                     Spacer(modifier = Modifier.height(32.dp))
                 }
