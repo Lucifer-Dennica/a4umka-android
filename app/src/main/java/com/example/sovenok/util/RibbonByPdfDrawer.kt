@@ -375,8 +375,8 @@ object RibbonByPdfDrawer {
         var y = top + 34f
 
         legendItem(canvas, col1, y, colored, LegendKind.RED, "галосныя", " — А О У Ы Э — пасля цвёрдых,", "Я Ё Ю І Е — пасля мяккіх"); y += lh + 16f
-        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й Ч Щ"); y += lh
-        legendItem(canvas, col1, y, colored, LegendKind.WHITE, "гука не абазначаюць", " — Ь і Ъ"); y += lh
+        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й Ч"); y += lh
+        legendItem(canvas, col1, y, colored, LegendKind.WHITE, "гука не абазначае", " — Ь"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.ICON_HEADPHONES, "", "ніжні рад зычных — глухія")
 
         y = top + 34f
@@ -453,7 +453,7 @@ object RibbonByPdfDrawer {
         val sonorants = RibbonByData.topConsonants.subList(0, 5)
         val pairedVoiced = RibbonByData.topConsonants.subList(5, 11)
         val pairedVoiceless = RibbonByData.bottomConsonants.subList(0, 6)
-        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(6, 10)
+        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(6, 9)
         val signsVertical = RibbonByData.signs.map { listOf(it) }
 
         return listOf(
@@ -479,8 +479,8 @@ object RibbonByPdfDrawer {
                 showBell = true, showHeadphones = true
             ),
             BoardPage(
-                title = "Глухія непарныя, ь і ъ",
-                subtitle = "глухія зычныя без звонкай пары, ь і ъ гука не абазначае",
+                title = "Глухія непарныя і мяккі знак",
+                subtitle = "глухія зычныя без звонкай пары, Ь гука не абазначае",
                 category = "зычныя", categoryColor = COL_BLUE,
                 rows = listOf(unpairedVoiceless),
                 showBell = true, showHeadphones = true, rowAtBottom = true,
