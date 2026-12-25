@@ -17,7 +17,7 @@ object RibbonByData {
         RibbonByLetter("Яя", RibbonByColor.RED),
         RibbonByLetter("Ёё", RibbonByColor.RED),
         RibbonByLetter("Юю", RibbonByColor.RED),
-        RibbonByLetter("Іі", RibbonByColor.RED),  
+        RibbonByLetter("Іі", RibbonByColor.RED),
         RibbonByLetter("Ее", RibbonByColor.RED)
     )
 
@@ -49,6 +49,6 @@ object RibbonByData {
 
     val signs = listOf(
         RibbonByLetter("Ьь", RibbonByColor.WHITE),
-        RibbonByLetter("Ўў", RibbonByColor.WHITE) 
+        RibbonByLetter("Ўў", RibbonByColor.WHITE)
     )
 }
