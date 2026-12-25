@@ -25,6 +25,8 @@ import kotlin.random.Random
 fun InteractiveRibbonByScreen(
     onBack: () -> Unit
 ) {
+    val currentLang by LocaleManager.getSectionUiLanguage("reading-by").collectAsState()
+
     var config by remember { mutableStateOf(RibbonByConfig(mode = RibbonByMode.MISSING, missingCount = MissingByCount.EIGHT)) }
     
     val userAnswers = remember { mutableStateMapOf<String, Boolean>() }
@@ -54,10 +56,10 @@ fun InteractiveRibbonByScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Рашаем на экране") },
+                title = { Text(LocalizedStrings.get(currentLang, "interactive_ribbon_title")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = LocalizedStrings.get(currentLang, "back"))
                     }
                 }
             )
@@ -71,7 +73,7 @@ fun InteractiveRibbonByScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Нажми на знак вопроса, чтобы выбрать букву:",
+                text = LocalizedStrings.get(currentLang, "interactive_ribbon_hint"),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
@@ -96,7 +98,7 @@ fun InteractiveRibbonByScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "🎉 Маладзец! Усе літары на месцы!",
+                        text = LocalizedStrings.get(currentLang, "interactive_ribbon_success"),
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(16.dp).fillMaxWidth()
@@ -115,14 +117,14 @@ fun InteractiveRibbonByScreen(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Сгенерировать новый вариант")
+                Text(LocalizedStrings.get(currentLang, "interactive_ribbon_new_variant"))
             }
         }
 
         if (activeLetter != null) {
             AlertDialog(
                 onDismissRequest = { activeLetter = null },
-                title = { Text("Якая тут літара?") },
+                title = { Text(LocalizedStrings.get(currentLang, "interactive_ribbon_question")) },
                 text = {
                     Column {
                         Row(
@@ -154,7 +156,7 @@ fun InteractiveRibbonByScreen(
                         if (errorOption != null) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Паспрабуй другую літару!",
+                                text = LocalizedStrings.get(currentLang, "interactive_ribbon_try_again"),
                                 color = Color.Red,
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -164,7 +166,7 @@ fun InteractiveRibbonByScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { activeLetter = null }) {
-                        Text("Адмена")
+                        Text(LocalizedStrings.get(currentLang, "interactive_ribbon_cancel"))
                     }
                 }
             )
