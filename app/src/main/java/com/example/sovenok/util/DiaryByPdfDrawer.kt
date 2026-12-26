@@ -12,14 +12,14 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.res.ResourcesCompat
 import com.example.sovenok.R
-import com.example.sovenok.data.DiaryBook
-import com.example.sovenok.data.DiaryColor
-import com.example.sovenok.data.DiaryConfig
-import com.example.sovenok.data.DiaryFont
-import com.example.sovenok.data.DiaryPageType
-import com.example.sovenok.data.DiaryRuling
+import com.example.sovenok.data.DiaryByBook
+import com.example.sovenok.data.DiaryByColor
+import com.example.sovenok.data.DiaryByConfig
+import com.example.sovenok.data.DiaryByFont
+import com.example.sovenok.data.DiaryByPageType
+import com.example.sovenok.data.DiaryByRuling
 
-object DiaryPdfDrawer {
+object DiaryByPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
     private const val MARGIN = 40f
@@ -36,13 +36,13 @@ object DiaryPdfDrawer {
         return cachedCaveat ?: Typeface.create(Typeface.DEFAULT_BOLD, Typeface.ITALIC)
     }
 
-    private fun fontFor(context: Context, font: DiaryFont): Typeface =
-        if (font == DiaryFont.CAVEAT) caveatTypeface(context) else Typeface.DEFAULT_BOLD
+    private fun fontFor(context: Context, font: DiaryByFont): Typeface =
+        if (font == DiaryByFont.CAVEAT) caveatTypeface(context) else Typeface.DEFAULT_BOLD
 
-    private fun textSizeFor(font: DiaryFont, baseSize: Float): Float =
-        if (font == DiaryFont.CAVEAT) baseSize * 1.2f else baseSize
+    private fun textSizeFor(font: DiaryByFont, baseSize: Float): Float =
+        if (font == DiaryByFont.CAVEAT) baseSize * 1.2f else baseSize
 
-    fun generatePreview(config: DiaryConfig, context: Context): List<Bitmap> {
+    fun generatePreview(config: DiaryByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
         val renderers = getPageRenderers(config, context)
         for (renderer in renderers) {
@@ -59,7 +59,7 @@ object DiaryPdfDrawer {
         } else pages
     }
 
-    fun drawDocument(document: PdfDocument, config: DiaryConfig, context: Context) {
+    fun drawDocument(document: PdfDocument, config: DiaryByConfig, context: Context) {
         val renderers = getPageRenderers(config, context)
         var pageNum = 1
         for (renderer in renderers) {
@@ -72,7 +72,7 @@ object DiaryPdfDrawer {
         }
     }
 
-    private fun getPageRenderers(config: DiaryConfig, context: Context): List<(Canvas) -> Unit> {
+    private fun getPageRenderers(config: DiaryByConfig, context: Context): List<(Canvas) -> Unit> {
         val renderers = mutableListOf<(Canvas) -> Unit>()
         val colors = getColors(config.color)
         val titleTF = fontFor(context, config.titleFont)
@@ -83,8 +83,8 @@ object DiaryPdfDrawer {
             renderers.add { canvas -> drawTitlePage(canvas, config, colors, titleTF, labelTF, valueTF) }
         }
         for (i in 1..config.bookPagesCount) {
-            val book = config.books.getOrElse(i - 1) { DiaryBook() }
-            if (config.pageType == DiaryPageType.SCHOOL) {
+            val book = config.books.getOrElse(i - 1) { DiaryByBook() }
+            if (config.pageType == DiaryByPageType.SCHOOL) {
                 renderers.add { canvas -> drawSchoolBookPage(canvas, config, i, book, colors, titleTF, labelTF, valueTF) }
             } else {
                 renderers.add { canvas -> drawPictureBookPage(canvas, config, i, book, colors, titleTF, labelTF, valueTF) }
@@ -106,33 +106,33 @@ object DiaryPdfDrawer {
         val subtitleColor: Int
     )
 
-    private fun getColors(color: DiaryColor): PageColors = when (color) {
-        DiaryColor.GREEN -> PageColors(
+    private fun getColors(color: DiaryByColor): PageColors = when (color) {
+        DiaryByColor.GREEN -> PageColors(
             Color.parseColor("#1B5E20"), Color.parseColor("#8B7355"),
             Color.parseColor("#C8E6C9"), Color.parseColor("#8A8A8A"))
-        DiaryColor.ORANGE -> PageColors(
+        DiaryByColor.ORANGE -> PageColors(
             Color.parseColor("#E65100"), Color.parseColor("#8B7355"),
             Color.parseColor("#FFE0B2"), Color.parseColor("#8A8A8A"))
-        DiaryColor.BLUE -> PageColors(
+        DiaryByColor.BLUE -> PageColors(
             Color.parseColor("#0D47A1"), Color.parseColor("#5C7A99"),
             Color.parseColor("#B3CDE0"), Color.parseColor("#8A8A8A"))
-        DiaryColor.PINK -> PageColors(
+        DiaryByColor.PINK -> PageColors(
             Color.parseColor("#880E4F"), Color.parseColor("#8B7355"),
             Color.parseColor("#F8BBD0"), Color.parseColor("#8A8A8A"))
-        DiaryColor.BLACK_WHITE -> PageColors(
+        DiaryByColor.BLACK_WHITE -> PageColors(
             Color.BLACK, Color.DKGRAY, Color.LTGRAY, Color.GRAY)
     }
 
-    private fun getBgColor(color: DiaryColor): Int = when (color) {
-        DiaryColor.PINK -> Color.parseColor("#FFF5F7")
-        DiaryColor.GREEN -> Color.parseColor("#F9FBF9")
-        DiaryColor.BLUE -> Color.parseColor("#F5F8FB")
-        DiaryColor.ORANGE -> Color.parseColor("#FFF9F0")
-        DiaryColor.BLACK_WHITE -> Color.WHITE
+    private fun getBgColor(color: DiaryByColor): Int = when (color) {
+        DiaryByColor.PINK -> Color.parseColor("#FFF5F7")
+        DiaryByColor.GREEN -> Color.parseColor("#F9FBF9")
+        DiaryByColor.BLUE -> Color.parseColor("#F5F8FB")
+        DiaryByColor.ORANGE -> Color.parseColor("#FFF9F0")
+        DiaryByColor.BLACK_WHITE -> Color.WHITE
     }
 
     private fun drawTitlePage(
-        canvas: Canvas, config: DiaryConfig, colors: PageColors,
+        canvas: Canvas, config: DiaryByConfig, colors: PageColors,
         titleTF: Typeface, labelTF: Typeface, valueTF: Typeface
     ) {
         val titlePaint = Paint().apply {
@@ -142,7 +142,7 @@ object DiaryPdfDrawer {
             typeface = titleTF
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Читательский дневник", PAGE_WIDTH / 2f, 80f, titlePaint)
+        canvas.drawText("Чытацкі дзённік", PAGE_WIDTH / 2f, 80f, titlePaint)
 
         val subtitlePaint = Paint().apply {
             isAntiAlias = true
@@ -151,7 +151,7 @@ object DiaryPdfDrawer {
             typeface = Typeface.DEFAULT
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("мои книги за этот год", PAGE_WIDTH / 2f, 105f, subtitlePaint)
+        canvas.drawText("мае кнігі за гэты год", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
         val rectTop = 200f
         val rectBottom = 620f
@@ -169,7 +169,7 @@ object DiaryPdfDrawer {
             this.color = colors.subtitleColor
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("нарисуй обложку любимой книги", PAGE_WIDTH / 2f, rectBottom + 25f, hintPaint)
+        canvas.drawText("нарысуй вокладку любімай кнігі", PAGE_WIDTH / 2f, rectBottom + 25f, hintPaint)
 
         val labelPaint = Paint().apply {
             isAntiAlias = true
@@ -198,13 +198,13 @@ object DiaryPdfDrawer {
             canvas.drawLine(valueX, currentY + 6f, PAGE_WIDTH - MARGIN, currentY + 6f, linePaint)
             currentY += 50f
         }
-        field("Кто читал", config.childName)
-        field("Класс", config.childGrade)
-        field("Учебный год", config.academicYear)
+        field("Хто чытаў", config.childName)
+        field("Клас", config.childGrade)
+        field("Навучальны год", config.academicYear)
     }
 
     private fun drawSchoolBookPage(
-        canvas: Canvas, config: DiaryConfig, pageNum: Int, book: DiaryBook,
+        canvas: Canvas, config: DiaryByConfig, pageNum: Int, book: DiaryByBook,
         colors: PageColors, titleTF: Typeface, labelTF: Typeface, valueTF: Typeface
     ) {
         val titlePaint = Paint().apply {
@@ -214,7 +214,7 @@ object DiaryPdfDrawer {
             typeface = titleTF
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Прочитанная книга", PAGE_WIDTH / 2f, 50f, titlePaint)
+        canvas.drawText("Прачытаная кніга", PAGE_WIDTH / 2f, 50f, titlePaint)
 
         val subtitlePaint = Paint().apply {
             isAntiAlias = true
@@ -223,7 +223,7 @@ object DiaryPdfDrawer {
             typeface = Typeface.DEFAULT
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("страница $pageNum", PAGE_WIDTH / 2f, 72f, subtitlePaint)
+        canvas.drawText("старонка $pageNum", PAGE_WIDTH / 2f, 72f, subtitlePaint)
 
         var currentY = 100f
         val labelPaint = Paint().apply {
@@ -257,9 +257,9 @@ object DiaryPdfDrawer {
             val fieldTop = currentY
             val fieldHeight = linesCount * rowStep
             when (config.ruling) {
-                DiaryRuling.NONE -> { /* без линий */ }
+                DiaryByRuling.NONE -> { /* без ліній */ }
                 else -> {
-                    val step = if (config.ruling == DiaryRuling.WIDE) 40f else rowStep
+                    val step = if (config.ruling == DiaryByRuling.WIDE) 40f else rowStep
                     val n = (fieldHeight / step).toInt().coerceAtLeast(1)
                     for (i in 1..n) {
                         val y = fieldTop + fieldHeight * i / n
@@ -270,16 +270,16 @@ object DiaryPdfDrawer {
             currentY = fieldTop + fieldHeight + fieldGap
         }
 
-        if (config.showAuthor) drawField("Автор", book.author)
-        if (config.showTitle) drawField("Название", book.title)
+        if (config.showAuthor) drawField("Аўтар", book.author)
+        if (config.showTitle) drawField("Назва", book.title)
         if (config.showGenre) drawField("Жанр", book.genre)
-        if (config.showPages) drawField("Сколько страниц", book.pages)
-        if (config.showDates) drawField("Начал(а) / закончил(а)", book.dates)
-        if (config.showCharacters) drawField("Главные герои", book.characters, 1)
-        if (config.showPlot) drawField("О чём эта книга", book.plot, 4)
-        if (config.showMemorable) drawField("Что запомнилось больше всего", book.memorable, 3)
-        if (config.showLesson) drawField("Чему научила эта книга", book.lesson, 2)
-        if (config.showNewWords) drawField("Новые слова", book.newWords, 1)
+        if (config.showPages) drawField("Колькі старонак", book.pages)
+        if (config.showDates) drawField("Пачаў(ла) / закончыў(ла)", book.dates)
+        if (config.showCharacters) drawField("Галоўныя героі", book.characters, 1)
+        if (config.showPlot) drawField("Пра што гэтая кніга", book.plot, 4)
+        if (config.showMemorable) drawField("Што запомнілася больш за ўсё", book.memorable, 3)
+        if (config.showLesson) drawField("Чаму навучыла гэтая кніга", book.lesson, 2)
+        if (config.showNewWords) drawField("Новыя словы", book.newWords, 1)
 
         val ratingReserve = if (config.showRating) 64f else 0f
         val usableBottom = PAGE_HEIGHT - 40f - ratingReserve
@@ -287,7 +287,7 @@ object DiaryPdfDrawer {
         val drawingFits = config.showDrawing && boxTop + 55f <= usableBottom
 
         if (drawingFits) {
-            canvas.drawText("Рисунок к книге", MARGIN, currentY + labelGap, labelPaint)
+            canvas.drawText("Малюнак да кнігі", MARGIN, currentY + labelGap, labelPaint)
             val framePaint = Paint().apply {
                 this.color = colors.lineColor
                 style = Paint.Style.STROKE
@@ -299,9 +299,9 @@ object DiaryPdfDrawer {
             val areaTop = currentY + 10f
             val areaBottom = usableBottom
             when (config.ruling) {
-                DiaryRuling.NONE -> { /* пусто */ }
+                DiaryByRuling.NONE -> { /* пуста */ }
                 else -> {
-                    val step = if (config.ruling == DiaryRuling.WIDE) 40f else rowStep
+                    val step = if (config.ruling == DiaryByRuling.WIDE) 40f else rowStep
                     var y = areaTop
                     while (y + step <= areaBottom) {
                         y += step
@@ -313,7 +313,7 @@ object DiaryPdfDrawer {
 
         if (config.showRating) {
             val ratingLabelY = PAGE_HEIGHT - 40f - 44f
-            canvas.drawText("Моя оценка", MARGIN, ratingLabelY, labelPaint)
+            canvas.drawText("Мая ацэнка", MARGIN, ratingLabelY, labelPaint)
             val starR = 13f
             val starStep = 38f
             val starCy = ratingLabelY + 8f + starR
@@ -330,7 +330,7 @@ object DiaryPdfDrawer {
                 textSize = 10f
                 this.color = colors.subtitleColor
             }
-            canvas.drawText("раскрась звёзды — от 1 до 5", MARGIN, starCy + starR + 12f, hintPaint)
+            canvas.drawText("расфарбуй зоркі — ад 1 да 5", MARGIN, starCy + starR + 12f, hintPaint)
         }
     }
 
@@ -368,7 +368,7 @@ object DiaryPdfDrawer {
     }
 
     private fun drawPictureBookPage(
-        canvas: Canvas, config: DiaryConfig, pageNum: Int, book: DiaryBook,
+        canvas: Canvas, config: DiaryByConfig, pageNum: Int, book: DiaryByBook,
         colors: PageColors, titleTF: Typeface, labelTF: Typeface, valueTF: Typeface
     ) {
         val titlePaint = Paint().apply {
@@ -378,7 +378,7 @@ object DiaryPdfDrawer {
             typeface = titleTF
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Книга, которую я прочитал(а)", PAGE_WIDTH / 2f, 50f, titlePaint)
+        canvas.drawText("Кніга, якую я прачытаў(ла)", PAGE_WIDTH / 2f, 50f, titlePaint)
 
         val subtitlePaint = Paint().apply {
             isAntiAlias = true
@@ -387,7 +387,7 @@ object DiaryPdfDrawer {
             typeface = Typeface.DEFAULT
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("страница $pageNum", PAGE_WIDTH / 2f, 75f, subtitlePaint)
+        canvas.drawText("старонка $pageNum", PAGE_WIDTH / 2f, 75f, subtitlePaint)
 
         val labelPaint = Paint().apply {
             isAntiAlias = true
@@ -415,7 +415,7 @@ object DiaryPdfDrawer {
 
         var currentY = 110f
 
-        canvas.drawText("Книга называется", MARGIN, currentY, labelPaint)
+        canvas.drawText("Кніга называецца", MARGIN, currentY, labelPaint)
         currentY += 18f
         if (book.title.isNotBlank()) {
             canvas.drawText(book.title, MARGIN + 4f, currentY + 14f, valuePaint)
@@ -423,21 +423,21 @@ object DiaryPdfDrawer {
         canvas.drawLine(MARGIN, currentY + 20f, PAGE_WIDTH - MARGIN, currentY + 20f, linePaint)
         currentY += 40f
 
-        canvas.drawText("Нарисуй, что запомнилось", MARGIN, currentY, labelPaint)
+        canvas.drawText("Намалюй, што запомнілася", MARGIN, currentY, labelPaint)
         currentY += 10f
         val drawingTop = currentY
         val drawingBottom = drawingTop + 300f
         canvas.drawRoundRect(RectF(MARGIN, drawingTop, PAGE_WIDTH - MARGIN, drawingBottom), 10f, 10f, framePaint)
         currentY = drawingBottom + 20f
 
-        canvas.drawText("Про что книга", MARGIN, currentY, labelPaint)
+        canvas.drawText("Пра што кніга", MARGIN, currentY, labelPaint)
         currentY += 18f
         if (book.plot.isNotBlank()) {
             canvas.drawText(book.plot, MARGIN + 4f, currentY + 14f, valuePaint)
         }
         val plotLinesCount = when (config.ruling) {
-            DiaryRuling.WIDE -> 5
-            DiaryRuling.NONE -> 0
+            DiaryByRuling.WIDE -> 5
+            DiaryByRuling.NONE -> 0
             else -> 7
         }
         val plotLineStep = 28f
@@ -447,7 +447,7 @@ object DiaryPdfDrawer {
         }
         currentY += 30f
 
-        canvas.drawText("Понравилась книга? Обведи ответ", MARGIN, currentY, labelPaint)
+        canvas.drawText("Спадобілася кніга? Абвядзі адказ", MARGIN, currentY, labelPaint)
         currentY += 30f
         val smileyR = 22f
         val smileyStep = 70f
@@ -493,7 +493,7 @@ object DiaryPdfDrawer {
     private fun drawTable(
         canvas: Canvas, title: String, subtitle: String,
         headers: List<String>, colWidths: List<Float>, rowsIn: Int,
-        colors: PageColors, titleTF: Typeface, titleFont: DiaryFont, withNumbers: Boolean,
+        colors: PageColors, titleTF: Typeface, titleFont: DiaryByFont, withNumbers: Boolean,
         filledRows: List<FilledTableRow> = emptyList()
     ) {
         val rows = rowsIn.coerceAtLeast(1)
@@ -596,7 +596,7 @@ object DiaryPdfDrawer {
 
     data class FilledTableRow(val cells: List<String>)
 
-    private fun drawListPage(canvas: Canvas, config: DiaryConfig, colors: PageColors, titleTF: Typeface) {
+    private fun drawListPage(canvas: Canvas, config: DiaryByConfig, colors: PageColors, titleTF: Typeface) {
         val filledRows = mutableListOf<FilledTableRow>()
         for (book in config.books) {
             if (book.isEmpty()) continue
@@ -617,9 +617,9 @@ object DiaryPdfDrawer {
         }
         drawTable(
             canvas,
-            title = "Список прочитанного",
-            subtitle = "мои книги за этот год",
-            headers = listOf("№", "Дата", "Автор и название", "Стр.", "Оценка", "Подпись\nвзрослого"),
+            title = "Спіс прачытанага",
+            subtitle = "мае кнігі за гэты год",
+            headers = listOf("№", "Дата", "Аўтар і назва", "Стар.", "Ацэнка", "Подпіс\nдарослага"),
             colWidths = listOf(28f, 75f, 205f, 45f, 55f, 107f),
             rowsIn = config.listRowsCount,
             colors = colors,
@@ -635,12 +635,12 @@ object DiaryPdfDrawer {
         return "★".repeat(rating) + "☆".repeat(5 - rating)
     }
 
-    private fun drawSpeedTestPage(canvas: Canvas, config: DiaryConfig, colors: PageColors, titleTF: Typeface) {
+    private fun drawSpeedTestPage(canvas: Canvas, config: DiaryByConfig, colors: PageColors, titleTF: Typeface) {
         drawTable(
             canvas,
-            title = "Техника чтения",
-            subtitle = "сколько слов в минуту получается сегодня",
-            headers = listOf("Дата", "Что читал(а)", "слов в минуту", "Отметка\nвзрослого"),
+            title = "Тэхніка чытання",
+            subtitle = "колькі слоў у хвіліну атрымліваецца сёння",
+            headers = listOf("Дата", "Што чытаў(ла)", "слоў у хвіліну", "Адметка\nдарослага"),
             colWidths = listOf(80f, 230f, 100f, 105f),
             rowsIn = 12,
             colors = colors,
