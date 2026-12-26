@@ -1,11 +1,11 @@
 package com.example.sovenok.data
 
-enum class DiaryPageType { SCHOOL, PICTURES }
-enum class DiaryRuling { STANDARD, WIDE, NONE }
-enum class DiaryColor { GREEN, ORANGE, BLUE, PINK, BLACK_WHITE }
-enum class DiaryFont { SYSTEM, CAVEAT }
+enum class DiaryByPageType { SCHOOL, PICTURES }
+enum class DiaryByRuling { STANDARD, WIDE, NONE }
+enum class DiaryByColor { GREEN, ORANGE, BLUE, PINK, BLACK_WHITE }
+enum class DiaryByFont { SYSTEM, CAVEAT }
 
-data class DiaryBook(
+data class DiaryByBook(
     val author: String = "",
     val title: String = "",
     val genre: String = "",
@@ -25,22 +25,22 @@ data class DiaryBook(
 
     fun statusText(): String = when {
         title.isNotBlank() -> title
-        !isEmpty() -> "заполнена"
-        else -> "не заполнена"
+        !isEmpty() -> "запоўнена"
+        else -> "не запоўнена"
     }
 }
 
-data class DiaryConfig(
-    val pageType: DiaryPageType = DiaryPageType.SCHOOL,
+data class DiaryByConfig(
+    val pageType: DiaryByPageType = DiaryByPageType.SCHOOL,
     val childName: String = "",
     val childGrade: String = "",
     val academicYear: String = "",
     val bookPagesCount: Int = 8,
-    val ruling: DiaryRuling = DiaryRuling.STANDARD,
-    val color: DiaryColor = DiaryColor.GREEN,
-    val titleFont: DiaryFont = DiaryFont.CAVEAT,
-    val labelFont: DiaryFont = DiaryFont.SYSTEM,
-    val valueFont: DiaryFont = DiaryFont.CAVEAT,
+    val ruling: DiaryByRuling = DiaryByRuling.STANDARD,
+    val color: DiaryByColor = DiaryByColor.GREEN,
+    val titleFont: DiaryByFont = DiaryByFont.CAVEAT,
+    val labelFont: DiaryByFont = DiaryByFont.SYSTEM,
+    val valueFont: DiaryByFont = DiaryByFont.CAVEAT,
     val includeTitlePage: Boolean = true,
     val includeBookList: Boolean = true,
     val includeSpeedTest: Boolean = false,
@@ -57,5 +57,5 @@ data class DiaryConfig(
     val showNewWords: Boolean = false,
     val showDrawing: Boolean = true,
     val showRating: Boolean = true,
-    val books: List<DiaryBook> = List(16) { DiaryBook() }
+    val books: List<DiaryByBook> = List(16) { DiaryByBook() }
 )
