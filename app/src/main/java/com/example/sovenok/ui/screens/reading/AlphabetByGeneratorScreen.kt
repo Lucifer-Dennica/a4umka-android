@@ -61,7 +61,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                         Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
                     }
                     IconButton(onClick = {
-                        val result = PdfExporter.exportAlphabetByPoster(context, config)
+                        val result = PdfExporter.exportAlphabetByPoster(context, config, currentLang)
                         scope.launch {
                             if (result != null) snackbarHostState.showSnackbar("${LocalizedStrings.get(currentLang, "saved")}: $result")
                             else snackbarHostState.showSnackbar(LocalizedStrings.get(currentLang, "save_error"))
