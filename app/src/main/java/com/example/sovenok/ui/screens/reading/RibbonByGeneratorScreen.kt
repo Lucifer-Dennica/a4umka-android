@@ -68,7 +68,7 @@ fun RibbonByGeneratorScreen(
                         Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
                     }
                     IconButton(onClick = {
-                        val result = PdfExporter.exportRibbonBy(context, config)
+                        val result = PdfExporter.exportRibbonBy(context, config, currentLang)
                         scope.launch {
                             if (result != null) snackbarHostState.showSnackbar("${LocalizedStrings.get(currentLang, "saved")}: $result")
                             else snackbarHostState.showSnackbar(LocalizedStrings.get(currentLang, "save_error"))
