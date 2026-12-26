@@ -290,4 +290,10 @@ object PdfExporter {
         RibbonByPdfDrawer.drawDocument(document, config, context)
         return saveDocument(context, document, "ribbon_by_${System.currentTimeMillis()}.pdf")
     }
+    
+    fun exportDiaryBy(context: Context, config: DiaryByConfig): String? {
+        val document = PdfDocument()
+        DiaryByPdfDrawer.drawDocument(document, config, context)
+        return saveDocument(context, document, "diary_by_${System.currentTimeMillis()}.pdf")
+    }
 }
