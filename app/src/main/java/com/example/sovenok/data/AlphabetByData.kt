@@ -60,8 +60,14 @@ object AlphabetByData {
     private const val PADDING_RATIO = 0.06f
     private val normalizedCache = mutableMapOf<String, Bitmap>()
 
-    fun effectivePack(packNum: Int, seed: Long, letter: Char): Int =
-        if (packNum == 2) 2 else 1
+    fun effectivePack(packNum: Int, seed: Long, letter: Char): Int {
+        if (packNum in 1..2) return packNum
+        if (packNum == 3) {
+            val x = (seed * 31L + letter.code.toLong())
+            return (1 + ((x % 2).toInt() + 2) % 2) + 1
+        }
+        return 1
+    }
 
     fun getLettersByRangeWithPack(
         startIndex: Int,
