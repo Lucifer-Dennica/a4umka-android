@@ -218,6 +218,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                             OutlinedTextField(
                                 value = when(config.iconPack) {
                                     2 -> LocalizedStrings.get(currentLang, "pack_2")
+                                    3 -> LocalizedStrings.get(currentLang, "pack_3")
                                     else -> LocalizedStrings.get(currentLang, "pack_1")
                                 },
                                 onValueChange = {},
@@ -229,7 +230,8 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                             ExposedDropdownMenu(expanded = packExpanded, onDismissRequest = { packExpanded = false }) {
                                 listOf(
                                     1 to LocalizedStrings.get(currentLang, "pack_1"),
-                                    2 to LocalizedStrings.get(currentLang, "pack_2")
+                                    2 to LocalizedStrings.get(currentLang, "pack_2"),
+                                    3 to LocalizedStrings.get(currentLang, "pack_3")
                                 ).forEach { (num, text) ->
                                     DropdownMenuItem(
                                         text = { Text(text) },
@@ -237,7 +239,19 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                                     )
                                 }
                             }
-                        }
+                        if (config.iconPack == 3) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    config = config.copy(randomSeed = System.currentTimeMillis())
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(LocalizedStrings.get(currentLang, "refresh_images"))
+                            }
+                        }    
                     }
                 }
             }
