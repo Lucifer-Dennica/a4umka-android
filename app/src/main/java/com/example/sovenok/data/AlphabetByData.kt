@@ -3,6 +3,10 @@ package com.example.sovenok.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 
 object AlphabetByData {
     data class AlphabetByLetter(
@@ -52,6 +56,8 @@ object AlphabetByData {
         )
     )
 
+    private const val TARGET_SIZE = 256
+
     fun effectivePack(packNum: Int, seed: Long, letter: Char): Int =
         if (packNum == 2) 2 else 1
 
@@ -87,21 +93,33 @@ object AlphabetByData {
     fun loadImageFromAssets(context: Context, letter: Char, packNum: Int, seed: Long = 0L): Bitmap? {
         val fileName = letterToFile[letter] ?: return null
         val eff = effectivePack(packNum, seed, letter)
-        val primaryPath = "Alfavit${eff}By/$fileName.png"
-        try {
-            val inputStream = context.assets.open(primaryPath)
-            return BitmapFactory.decodeStream(inputStream)
-        } catch (e: Exception) {
-            if (eff != 1) {
-                try {
-                    val fallbackPath = "Alfavit1By/$fileName.png"
-                    val inputStream = context.assets.open(fallbackPath)
-                    return BitmapFactory.decodeStream(inputStream)
-                } catch (e2: Exception) {
-                    return null
-                }
-            }
-            return null
-        }
+        
+        val raw = openBitmap(context, "Alfavit${eff}By/$fileName.png")
+            ?: openBitmap(context, "Alfavit1By/$fileName.png")
+            ?: return null
+        
+        return normalizeToSquare(raw, TARGET_SIZE)
+    }
+
+    private fun openBitmap(context: Context, path: String): Bitmap? = try {
+        context.assets.open(path).use { BitmapFactory.decodeStream(it) }
+    } catch (e: Exception) { null }
+
+    private fun normalizeToSquare(src: Bitmap, size: Int): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawColor(Color.WHITE)
+        
+        val scale = minOf(size.toFloat() / src.width, size.toFloat() / src.height)
+        val w = (src.width * scale).toInt()
+        val h = (src.height * scale).toInt()
+        val left = (size - w) / 2
+        val top = (size - h) / 2
+        
+        val rect = RectF(left.toFloat(), top.toFloat(), (left + w).toFloat(), (top + h).toFloat())
+        canvas.drawBitmap(src, null, rect, Paint(Paint.FILTER_BITMAP_FLAG))
+        
+        if (src != out) src.recycle()
+        return out
     }
 }
