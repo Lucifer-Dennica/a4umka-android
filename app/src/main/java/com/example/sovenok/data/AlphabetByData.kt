@@ -57,6 +57,8 @@ object AlphabetByData {
     )
 
     private const val TARGET_SIZE = 256
+    private const val PADDING_RATIO = 0.06f
+    private val normalizedCache = mutableMapOf<String, Bitmap>()
 
     fun effectivePack(packNum: Int, seed: Long, letter: Char): Int =
         if (packNum == 2) 2 else 1
@@ -93,33 +95,68 @@ object AlphabetByData {
     fun loadImageFromAssets(context: Context, letter: Char, packNum: Int, seed: Long = 0L): Bitmap? {
         val fileName = letterToFile[letter] ?: return null
         val eff = effectivePack(packNum, seed, letter)
-        
+        val cacheKey = "${eff}_${fileName}"
+        normalizedCache[cacheKey]?.let { return it }
+
         val raw = openBitmap(context, "Alfavit${eff}By/$fileName.png")
             ?: openBitmap(context, "Alfavit1By/$fileName.png")
             ?: return null
-        
-        return normalizeToSquare(raw, TARGET_SIZE)
+
+        val trimmed = trimWhite(raw) ?: raw
+        val result = normalizeToSquare(trimmed, TARGET_SIZE)
+        if (trimmed != raw) trimmed.recycle()
+        if (result != raw) raw.recycle()
+        normalizedCache[cacheKey] = result
+        return result
     }
 
     private fun openBitmap(context: Context, path: String): Bitmap? = try {
         context.assets.open(path).use { BitmapFactory.decodeStream(it) }
     } catch (e: Exception) { null }
 
+    private fun trimWhite(src: Bitmap): Bitmap? {
+        val w = src.width
+        val h = src.height
+        if (w == 0 || h == 0) return null
+
+        var minX = w; var minY = h; var maxX = -1; var maxY = -1
+        val px = IntArray(w)
+
+        for (y in 0 until h) {
+            src.getPixels(px, 0, w, 0, y, w, 1)
+            for (x in 0 until w) {
+                val c = px[x]
+                val r = (c shr 16) and 0xFF
+                val g = (c shr 8) and 0xFF
+                val b = c and 0xFF
+                if (r < 245 || g < 245 || b < 245) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y < minY) minY = y
+                    if (y > maxY) maxY = y
+                }
+            }
+        }
+
+        if (maxX < minX || maxY < minY) return null
+        val cw = maxX - minX + 1
+        val ch = maxY - minY + 1
+        if (cw >= w * 0.95 && ch >= h * 0.95) return null
+        return Bitmap.createBitmap(src, minX, minY, cw, ch)
+    }
+
     private fun normalizeToSquare(src: Bitmap, size: Int): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.drawColor(Color.WHITE)
-        
-        val scale = minOf(size.toFloat() / src.width, size.toFloat() / src.height)
+        val usable = (size * (1f - PADDING_RATIO)).toInt()
+        val scale = minOf(usable.toFloat() / src.width, usable.toFloat() / src.height)
         val w = (src.width * scale).toInt()
         val h = (src.height * scale).toInt()
         val left = (size - w) / 2
         val top = (size - h) / 2
-        
         val rect = RectF(left.toFloat(), top.toFloat(), (left + w).toFloat(), (top + h).toFloat())
         canvas.drawBitmap(src, null, rect, Paint(Paint.FILTER_BITMAP_FLAG))
-        
-        if (src != out) src.recycle()
         return out
     }
 }
