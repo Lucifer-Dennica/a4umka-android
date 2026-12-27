@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -79,7 +78,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // БЛОК: Вид листа
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -123,7 +121,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            // БЛОК: Диапазон букв
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -148,7 +145,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            // БЛОК: Фильтр и регистр
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -177,7 +173,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            // БЛОК: Оформление
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -210,7 +205,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            // БЛОК: Набор картинок
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -223,11 +217,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                         ExposedDropdownMenuBox(expanded = packExpanded, onExpandedChange = { packExpanded = it }) {
                             OutlinedTextField(
                                 value = when(config.iconPack) {
-                                    1 -> LocalizedStrings.get(currentLang, "pack_1")
                                     2 -> LocalizedStrings.get(currentLang, "pack_2")
-                                    3 -> LocalizedStrings.get(currentLang, "pack_3")
-                                    4 -> LocalizedStrings.get(currentLang, "pack_4")
-                                    5 -> LocalizedStrings.get(currentLang, "random")
                                     else -> LocalizedStrings.get(currentLang, "pack_1")
                                 },
                                 onValueChange = {},
@@ -239,10 +229,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                             ExposedDropdownMenu(expanded = packExpanded, onDismissRequest = { packExpanded = false }) {
                                 listOf(
                                     1 to LocalizedStrings.get(currentLang, "pack_1"),
-                                    2 to LocalizedStrings.get(currentLang, "pack_2"),
-                                    3 to LocalizedStrings.get(currentLang, "pack_3"),
-                                    4 to LocalizedStrings.get(currentLang, "pack_4"),
-                                    5 to LocalizedStrings.get(currentLang, "random")
+                                    2 to LocalizedStrings.get(currentLang, "pack_2")
                                 ).forEach { (num, text) ->
                                     DropdownMenuItem(
                                         text = { Text(text) },
@@ -251,24 +238,10 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                        if (config.iconPack == 5) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedButton(
-                                onClick = {
-                                    config = config.copy(randomSeed = System.currentTimeMillis())
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(Icons.Default.Refresh, contentDescription = null)
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(LocalizedStrings.get(currentLang, "refresh_images"))
-                            }
-                        }
                     }
                 }
             }
 
-            // СОВЕТ
             item {
                 Text(
                     text = LocalizedStrings.get(currentLang, "tip"),
@@ -278,7 +251,6 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                 )
             }
 
-            // ПРЕДПРОСМОТР
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(LocalizedStrings.get(currentLang, "preview"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
