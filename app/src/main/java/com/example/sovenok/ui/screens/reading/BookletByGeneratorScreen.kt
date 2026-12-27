@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -44,17 +45,18 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.sovenok.R
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.components.ZoomableImage
-import com.example.sovenok.util.BookletPdfDrawer
+import com.example.sovenok.util.BookletByPdfDrawer
 import com.example.sovenok.util.PdfExporter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun BookletGeneratorScreen(onBack: () -> Unit) {
+fun BookletByGeneratorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var config by remember { mutableStateOf(BookletConfig()) }
+    val currentLang by LocaleManager.getSectionUiLanguage("reading-by").collectAsState()
+    var config by remember { mutableStateOf(BookletByConfig()) }
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingCoverUri by remember { mutableStateOf<Uri?>(null) }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -64,7 +66,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 file.outputStream().use { output -> input.copyTo(output) }
             }
-            config = config.copy(customCoverImage = name, character = BookletCharacter.NONE)
+            config = config.copy(customCoverImage = name, character = BookletByCharacter.NONE)
         }
     }
     var showInfoSheet by remember { mutableStateOf(false) }
@@ -74,7 +76,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
     var previewPages by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     LaunchedEffect(config) {
         delay(300)
-        previewPages = BookletPdfDrawer.generatePreview(config, context)
+        previewPages = BookletByPdfDrawer.generatePreview(config, context)
     }
 
     val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
@@ -82,24 +84,24 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Книжка-малышка") },
+                title = { Text(LocalizedStrings.get(currentLang, "booklet_title")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = LocalizedStrings.get(currentLang, "back"))
                     }
                 },
                 actions = {
                     IconButton(onClick = { showInfoSheet = true }) {
-                        Icon(Icons.Default.Info, contentDescription = "Справка")
+                        Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
                     }
                     IconButton(onClick = {
-                        val result = PdfExporter.exportBooklet(context, config)
+                        val result = PdfExporter.exportBookletBy(context, config, currentLang)
                         scope.launch {
-                            if (result != null) snackbarHostState.showSnackbar("Сохранено: $result")
-                            else snackbarHostState.showSnackbar("Ошибка сохранения")
+                            if (result != null) snackbarHostState.showSnackbar("${LocalizedStrings.get(currentLang, "saved")}: $result")
+                            else snackbarHostState.showSnackbar(LocalizedStrings.get(currentLang, "save_error"))
                         }
                     }) {
-                        Icon(Icons.Default.Save, contentDescription = "Сохранить в PDF")
+                        Icon(Icons.Default.Save, contentDescription = LocalizedStrings.get(currentLang, "save_pdf"))
                     }
                 }
             )
@@ -111,33 +113,32 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // БЛОК: Что внутри
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Что внутри", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "booklet_inside"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(
-                                BookletType.STORY to "Своя сказка",
-                                BookletType.ABOUT_ME to "Про меня",
-                                BookletType.FAMILY to "Моя семья",
-                                BookletType.GRANDMA to "Бабушке",
-                                BookletType.GRANDPA to "Дедушке",
-                                BookletType.FRIENDS to "Друзья",
-                                BookletType.DREAMS to "Мечты",
-                                BookletType.RIDDLES to "Загадки",
-                                BookletType.BLANK to "Чистая"
+                                BookletByType.STORY to LocalizedStrings.get(currentLang, "booklet_type_story"),
+                                BookletByType.ABOUT_ME to LocalizedStrings.get(currentLang, "booklet_type_about"),
+                                BookletByType.FAMILY to LocalizedStrings.get(currentLang, "booklet_type_family"),
+                                BookletByType.GRANDMA to LocalizedStrings.get(currentLang, "booklet_type_grandma"),
+                                BookletByType.GRANDPA to LocalizedStrings.get(currentLang, "booklet_type_grandpa"),
+                                BookletByType.FRIENDS to LocalizedStrings.get(currentLang, "booklet_type_friends"),
+                                BookletByType.DREAMS to LocalizedStrings.get(currentLang, "booklet_type_dreams"),
+                                BookletByType.RIDDLES to LocalizedStrings.get(currentLang, "booklet_type_riddles"),
+                                BookletByType.BLANK to LocalizedStrings.get(currentLang, "booklet_type_blank")
                             ).forEach { (type, name) ->
                                 FilterChip(
                                     selected = config.type == type,
                                     onClick = {
-                                        val currentDefault = BookletData.defaultTitles[config.type]
-                                        val newDefault = BookletData.defaultTitles[type]
-                                        val newTitle = if (config.title == currentDefault || config.title == "Моя сказка") {
+                                        val currentDefault = BookletByData.defaultTitles[config.type]
+                                        val newDefault = BookletByData.defaultTitles[type]
+                                        val newTitle = if (config.title == currentDefault || config.title == "Мая казка") {
                                             newDefault ?: config.title
                                         } else {
                                             config.title
@@ -148,37 +149,36 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                 )
                             }
                         }
-                        if (config.type == BookletType.RIDDLES) {
+                        if (config.type == BookletByType.RIDDLES) {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(onClick = {
                                 config = config.copy(riddleSeed = config.riddleSeed + 1)
                             }) {
-                                Text("🎲  Новые загадки")
+                                Text("🎲  " + LocalizedStrings.get(currentLang, "booklet_new_riddles"))
                             }
                         }
                     }
                 }
             }
 
-            // БЛОК: Обложка
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Обложка", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "booklet_cover"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = config.title,
                                 onValueChange = { config = config.copy(title = it) },
-                                label = { Text("Название") },
+                                label = { Text(LocalizedStrings.get(currentLang, "booklet_title_field")) },
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = config.author,
                                 onValueChange = { config = config.copy(author = it) },
-                                label = { Text("Автор") },
+                                label = { Text(LocalizedStrings.get(currentLang, "booklet_author")) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -195,19 +195,19 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             ) {
                                 OutlinedTextField(
                                     value = when(config.character) {
-                                        BookletCharacter.NONE -> "Без героя"
-                                        BookletCharacter.BOY -> "Мальчик"
-                                        BookletCharacter.GIRL -> "Девочка"
+                                        BookletByCharacter.NONE -> LocalizedStrings.get(currentLang, "booklet_char_none")
+                                        BookletByCharacter.BOY -> LocalizedStrings.get(currentLang, "booklet_char_boy")
+                                        BookletByCharacter.GIRL -> LocalizedStrings.get(currentLang, "booklet_char_girl")
                                     }, onValueChange = {}, readOnly = true,
-                                    label = { Text("Герой") },
+                                    label = { Text(LocalizedStrings.get(currentLang, "booklet_char")) },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = charExpanded) },
                                     modifier = Modifier.menuAnchor().fillMaxWidth().fillMaxHeight()
                                 )
                                 ExposedDropdownMenu(expanded = charExpanded, onDismissRequest = { charExpanded = false }) {
                                     listOf(
-                                        BookletCharacter.NONE to "Без героя",
-                                        BookletCharacter.BOY to "Мальчик",
-                                        BookletCharacter.GIRL to "Девочка"
+                                        BookletByCharacter.NONE to LocalizedStrings.get(currentLang, "booklet_char_none"),
+                                        BookletByCharacter.BOY to LocalizedStrings.get(currentLang, "booklet_char_boy"),
+                                        BookletByCharacter.GIRL to LocalizedStrings.get(currentLang, "booklet_char_girl")
                                     ).forEach { (c, name) ->
                                         DropdownMenuItem(text = { Text(name) }, onClick = { config = config.copy(character = c); charExpanded = false })
                                     }
@@ -220,7 +220,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier.weight(1f).fillMaxHeight()
                             ) {
                                 Text(
-                                    "Своя картинка",
+                                    LocalizedStrings.get(currentLang, "booklet_custom_image"),
                                     maxLines = 1,
                                     fontSize = 13.sp,
                                     textAlign = TextAlign.Center,
@@ -230,11 +230,11 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                         }
                         if (config.customCoverImage != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Картинка загружена", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                                Text(LocalizedStrings.get(currentLang, "booklet_image_loaded"), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                                 TextButton(onClick = { config = config.copy(customCoverImage = null) }) {
                                     Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Убрать")
+                                    Text(LocalizedStrings.get(currentLang, "booklet_remove"))
                                 }
                             }
                         }
@@ -242,32 +242,31 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                 }
             }
 
-            // БЛОК: Разлиновка и опции
             item {
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Разлиновка страниц", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "booklet_ruling"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = config.ruling == BookletRuling.LINE_8MM, onClick = { config = config.copy(ruling = BookletRuling.LINE_8MM) }, label = { Text("Линия 8 мм") })
-                            FilterChip(selected = config.ruling == BookletRuling.WIDE_10MM, onClick = { config = config.copy(ruling = BookletRuling.WIDE_10MM) }, label = { Text("Широкая 10 мм") })
-                            FilterChip(selected = config.ruling == BookletRuling.GRID_5MM, onClick = { config = config.copy(ruling = BookletRuling.GRID_5MM) }, label = { Text("Клетка 5 мм") })
-                            FilterChip(selected = config.ruling == BookletRuling.NONE, onClick = { config = config.copy(ruling = BookletRuling.NONE) }, label = { Text("Без линий") })
+                            FilterChip(selected = config.ruling == BookletByRuling.LINE_8MM, onClick = { config = config.copy(ruling = BookletByRuling.LINE_8MM) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_ruling_8")) })
+                            FilterChip(selected = config.ruling == BookletByRuling.WIDE_10MM, onClick = { config = config.copy(ruling = BookletByRuling.WIDE_10MM) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_ruling_10")) })
+                            FilterChip(selected = config.ruling == BookletByRuling.GRID_5MM, onClick = { config = config.copy(ruling = BookletByRuling.GRID_5MM) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_ruling_5")) })
+                            FilterChip(selected = config.ruling == BookletByRuling.NONE, onClick = { config = config.copy(ruling = BookletByRuling.NONE) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_ruling_none")) })
                         }
 
-                        Text("Шрифт заголовков", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(LocalizedStrings.get(currentLang, "booklet_title_font"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = config.titleFont == BookletFont.SYSTEM, onClick = { config = config.copy(titleFont = BookletFont.SYSTEM) }, label = { Text("Обычный") })
-                            FilterChip(selected = config.titleFont == BookletFont.CAVEAT, onClick = { config = config.copy(titleFont = BookletFont.CAVEAT) }, label = { Text("Рукописный") })
+                            FilterChip(selected = config.titleFont == BookletByFont.SYSTEM, onClick = { config = config.copy(titleFont = BookletByFont.SYSTEM) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_font_system")) })
+                            FilterChip(selected = config.titleFont == BookletByFont.CAVEAT, onClick = { config = config.copy(titleFont = BookletByFont.CAVEAT) }, label = { Text(LocalizedStrings.get(currentLang, "booklet_font_hand")) })
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.showDrawing, onCheckedChange = { config = config.copy(showDrawing = it) })
                             Column {
-                                Text("Место для рисунка", fontWeight = FontWeight.Bold)
-                                Text("Если выключить — строки займут весь лист", fontSize = 12.sp)
+                                Text(LocalizedStrings.get(currentLang, "booklet_drawing"), fontWeight = FontWeight.Bold)
+                                Text(LocalizedStrings.get(currentLang, "booklet_drawing_sub"), fontSize = 12.sp)
                             }
                         }
 
@@ -275,8 +274,8 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                             OutlinedTextField(
                                 value = config.drawingOffPages,
                                 onValueChange = { config = config.copy(drawingOffPages = it) },
-                                label = { Text("Номера страниц без рисунка") },
-                                placeholder = { Text("например: 3, 5") },
+                                label = { Text(LocalizedStrings.get(currentLang, "booklet_drawing_off")) },
+                                placeholder = { Text("3, 5") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true
                             )
@@ -285,22 +284,21 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.showFoldLines, onCheckedChange = { config = config.copy(showFoldLines = it) })
                             Column {
-                                Text("Линии сгиба и надреза", fontWeight = FontWeight.Bold)
-                                Text("Подсказывают, где складывать и резать", fontSize = 12.sp)
+                                Text(LocalizedStrings.get(currentLang, "booklet_fold"), fontWeight = FontWeight.Bold)
+                                Text(LocalizedStrings.get(currentLang, "booklet_fold_sub"), fontSize = 12.sp)
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = config.isBlackAndWhite, onCheckedChange = { config = config.copy(isBlackAndWhite = it) })
                             Column {
-                                Text("Чёрно-белый режим", fontWeight = FontWeight.Bold)
-                                Text("Экономит картридж", fontSize = 12.sp)
+                                Text(LocalizedStrings.get(currentLang, "booklet_bw"), fontWeight = FontWeight.Bold)
+                                Text(LocalizedStrings.get(currentLang, "booklet_bw_sub"), fontSize = 12.sp)
                             }
                         }
                     }
                 }
             }
 
-            // БЛОК: Свои настройки
             item {
                 var customExpanded by remember { mutableStateOf(false) }
                 OutlinedCard(
@@ -318,16 +316,15 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                 modifier = Modifier.rotate(if (customExpanded) 90f else 0f)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Свои настройки", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            Text(LocalizedStrings.get(currentLang, "booklet_custom"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         }
                         if (customExpanded) {
                             Spacer(modifier = Modifier.height(12.dp))
                             
-                            // Свои заголовки (для темы "Своя сказка")
-                            if (config.type == BookletType.STORY) {
-                                Text("Свои заголовки страниц", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                            if (config.type == BookletByType.STORY) {
+                                Text(LocalizedStrings.get(currentLang, "booklet_custom_titles"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("Добавьте до 6 заголовков для страниц вашей сказки", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                                Text(LocalizedStrings.get(currentLang, "booklet_custom_titles_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                                 Spacer(modifier = Modifier.height(8.dp))
                     
                                 config.customTitles.forEachIndexed { index, title ->
@@ -339,7 +336,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                                 newList[index] = newTitle
                                                 config = config.copy(customTitles = newList)
                                             },
-                                            label = { Text("Заголовок ${index + 1}") },
+                                            label = { Text("${LocalizedStrings.get(currentLang, "booklet_title_field")} ${index + 1}") },
                                             modifier = Modifier.weight(1f),
                                             singleLine = true
                                         )
@@ -361,17 +358,16 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }) {
                                         Icon(Icons.Default.Add, contentDescription = null)
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Добавить заголовок")
+                                        Text(LocalizedStrings.get(currentLang, "booklet_add_title"))
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(16.dp))
                             }
                 
-                            // Свои загадки (для темы "Загадки")
-                            if (config.type == BookletType.RIDDLES) {
-                                Text("Свои загадки", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                            if (config.type == BookletByType.RIDDLES) {
+                                Text(LocalizedStrings.get(currentLang, "booklet_custom_riddles"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("Добавьте до 6 загадок с ответами", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                                Text(LocalizedStrings.get(currentLang, "booklet_custom_riddles_sub"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                                 Spacer(modifier = Modifier.height(8.dp))
                     
                                 config.customRiddles.forEachIndexed { index, riddle ->
@@ -381,7 +377,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     ) {
                                         Column(modifier = Modifier.padding(8.dp)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text("Загадка ${index + 1}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                                Text("${LocalizedStrings.get(currentLang, "booklet_riddle")} ${index + 1}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                                 IconButton(onClick = {
                                                     val newList = config.customRiddles.toMutableList()
                                                     newList.removeAt(index)
@@ -397,7 +393,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                                     newList[index] = newQuestion to newList[index].second
                                                     config = config.copy(customRiddles = newList)
                                                 },
-                                                label = { Text("Вопрос") },
+                                                label = { Text(LocalizedStrings.get(currentLang, "booklet_question")) },
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                             Spacer(modifier = Modifier.height(4.dp))
@@ -408,7 +404,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                                     newList[index] = newList[index].first to newAnswer
                                                     config = config.copy(customRiddles = newList)
                                                 },
-                                                label = { Text("Ответ") },
+                                                label = { Text(LocalizedStrings.get(currentLang, "booklet_answer")) },
                                                 modifier = Modifier.fillMaxWidth(),
                                                 singleLine = true
                                             )
@@ -425,20 +421,19 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                                     }) {
                                         Icon(Icons.Default.Add, contentDescription = null)
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Добавить загадку")
+                                        Text(LocalizedStrings.get(currentLang, "booklet_add_riddle"))
                                     }
                                 }
                             }
                 
-                            if (config.type != BookletType.STORY && config.type != BookletType.RIDDLES) {
-                                Text("Свои настройки доступны для тем «Своя сказка» и «Загадки»", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                            if (config.type != BookletByType.STORY && config.type != BookletByType.RIDDLES) {
+                                Text(LocalizedStrings.get(currentLang, "booklet_custom_hint"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                             }
                         }
                     }
                 }
             }
 
-            // КНОПКА ИНСТРУКЦИИ
             item {
                 OutlinedButton(
                     onClick = { showFoldInstructions = true },
@@ -446,19 +441,18 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Default.HelpOutline, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Как сложить книжку?")
+                    Text(LocalizedStrings.get(currentLang, "booklet_how_to_fold"))
                 }
             }
 
-            // ПРЕДПРОСМОТР
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Предпросмотр листа A4 (альбомный, 4K):", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    Text(LocalizedStrings.get(currentLang, "booklet_preview"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                     if (previewPages.size > 1) {
-                        Text("Стр. ${pagerState.currentPage + 1} из ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                        Text("${LocalizedStrings.get(currentLang, "page")} ${pagerState.currentPage + 1} ${LocalizedStrings.get(currentLang, "of")} ${previewPages.size}", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                     }
                 }
-                Text("Двумя пальцами можно приблизить лист", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                Text(LocalizedStrings.get(currentLang, "zoom_hint"), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -466,7 +460,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                 if (previewPages.isNotEmpty()) {
                     HorizontalPager(
                         state = pagerState,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(BookletPdfDrawer.PAGE_WIDTH / BookletPdfDrawer.PAGE_HEIGHT)
+                        modifier = Modifier.fillMaxWidth().aspectRatio(BookletByPdfDrawer.PAGE_WIDTH / BookletByPdfDrawer.PAGE_HEIGHT)
                     ) { page ->
                         if (page < previewPages.size) {
                             ZoomableImage(
@@ -483,10 +477,10 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
         if (showFoldInstructions) {
             ModalBottomSheet(onDismissRequest = { showFoldInstructions = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Как сложить книжку", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_fold_title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("1. Отрежьте нижнюю полоску с инструкцией.", style = MaterialTheme.typography.bodyLarge)
+                    Text(LocalizedStrings.get(currentLang, "booklet_fold_1"), style = MaterialTheme.typography.bodyLarge)
                     Spacer(modifier = Modifier.height(4.dp))
                     Image(
                         painter = painterResource(id = R.drawable.booklet_step1),
@@ -496,7 +490,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("2. Сложите лист пополам поперёк, потом ещё пополам и ещё раз — выйдет восемь клеток.", style = MaterialTheme.typography.bodyLarge)
+                    Text(LocalizedStrings.get(currentLang, "booklet_fold_2"), style = MaterialTheme.typography.bodyLarge)
                     Spacer(modifier = Modifier.height(4.dp))
                     Image(
                         painter = painterResource(id = R.drawable.booklet_step2),
@@ -506,7 +500,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("3. Разверните до первого сгиба и надрежьте по жирной линии в середине.", style = MaterialTheme.typography.bodyLarge)
+                    Text(LocalizedStrings.get(currentLang, "booklet_fold_3"), style = MaterialTheme.typography.bodyLarge)
                     Spacer(modifier = Modifier.height(4.dp))
                     Image(
                         painter = painterResource(id = R.drawable.booklet_step3),
@@ -516,7 +510,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("4. Разверните лист, сложите вдоль и сдвиньте края друг к другу — надрез раскроется. Сложите книжку и прогладьте сгибы.", style = MaterialTheme.typography.bodyLarge)
+                    Text(LocalizedStrings.get(currentLang, "booklet_fold_4"), style = MaterialTheme.typography.bodyLarge)
                     Spacer(modifier = Modifier.height(4.dp))
                     Image(
                         painter = painterResource(id = R.drawable.booklet_step4),
@@ -527,7 +521,7 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        "Совет: страницы нижнего ряда напечатаны перевёрнутыми — так и задумано! После складывания они встанут правильной стороной.",
+                        LocalizedStrings.get(currentLang, "booklet_fold_tip"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -587,83 +581,75 @@ fun BookletGeneratorScreen(onBack: () -> Unit) {
         if (showInfoSheet) {
             ModalBottomSheet(onDismissRequest = { showInfoSheet = false }) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState())) {
-                    Text("Книжка-малышка своими руками", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        "Приложение собирает лист A4, который складывается в книжку на восемь страниц — без клея, скотча и степлера. Нужны только принтер и ножницы: сделать сгибы по разметке, надрезать по отмеченной линии, сложить ещё раз — и в руках настоящая маленькая книжка с обложкой, страницами и словом «Конец» в конце. Всё бесплатно и без регистрации.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_1"), style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Зачем делать книжку с ребёнком", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Книжка-малышка — задание, которое часто приносят из детского сада, но польза у него шире, чем «сделать поделку». Ребёнок впервые оказывается по другую сторону книги: он не читатель, а автор. Историю надо придумать, разложить по страницам и довести до конца — это самая честная тренировка связной речи, которую можно устроить дома.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2"), style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• связная речь: придумать историю и уложить её в шесть страниц", style = MaterialTheme.typography.bodySmall)
-                    Text("• мелкая моторика — складывание по сгибу и работа ножницами", style = MaterialTheme.typography.bodySmall)
-                    Text("• понимание, как устроена книга: обложка, страницы, порядок, конец", style = MaterialTheme.typography.bodySmall)
-                    Text("• рисование по замыслу, а не по образцу", style = MaterialTheme.typography.bodySmall)
-                    Text("• письмо: подписать страницу своими словами — законный повод писать", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_1"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_2"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_3"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_4"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_2_5"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Для какого возраста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_3_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("5 лет. Книжка с рисунками: ребёнок рисует, взрослый записывает под диктовку. Складывает лист тоже взрослый — сгибы получаются аккуратнее.", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_3"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("6 лет. «Книжка про меня»: на каждой странице подсказка — «Меня зовут», «Моя семья», «Мой день». Отвечать на такие вопросы можно сразу, не задумываясь.", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_3_2"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("7 лет и старше. Своя сказка от начала до конца и книжка с загадками — её приятно давать разгадывать другим: загадка на странице, отгадка на следующей.", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_3_3"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Как пользоваться приложением", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_4_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Выберите, что внутри, впишите название и имя автора, задайте разлиновку — лист внизу страницы перерисовывается сразу. Нажмите «Сохранить в PDF» и печатайте альбомно, масштаб 100%, без «вписать в страницу».", style = MaterialTheme.typography.bodyMedium)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_4"), style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Что можно настроить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• Своя сказка — рамка под рисунок и строки для текста на каждой странице", style = MaterialTheme.typography.bodySmall)
-                    Text("• Книжка про меня — шесть подсказок, по одной на страницу", style = MaterialTheme.typography.bodySmall)
-                    Text("• Моя семья — страницы с подсказками про близких и любимые занятия", style = MaterialTheme.typography.bodySmall)
-                    Text("• Подарок бабушке — рисунки, воспоминания и пожелания для бабушки", style = MaterialTheme.typography.bodySmall)
-                    Text("• Подарок дедушке — то же самое для дедушки", style = MaterialTheme.typography.bodySmall)
-                    Text("• Мои друзья и Мои мечты — дополнительные темы с подсказками", style = MaterialTheme.typography.bodySmall)
-                    Text("• Загадки — готовый банк загадок, отгадка печатается на последней странице; номер начала можно сдвинуть и получить другую книжку", style = MaterialTheme.typography.bodySmall)
-                    Text("• Чистая — только рамки и строки, без подписей", style = MaterialTheme.typography.bodySmall)
-                    Text("• разлиновка: линия 8 мм, широкая 10 мм, клетка 5 мм или совсем без линий", style = MaterialTheme.typography.bodySmall)
-                    Text("• чёрно-белый режим и линии сгиба с надрезом — их можно выключить", style = MaterialTheme.typography.bodySmall)
-                    Text("• место для рисунка — можно выключить или указать номера страниц без рисунка", style = MaterialTheme.typography.bodySmall)
-                    Text("• шрифт заголовков — обычный или рукописный", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_2"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_3"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_4"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_5"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_6"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_7"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_8"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_9"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_5_10"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Как сложить", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("1. Отрежьте нижнюю полоску с инструкцией.", style = MaterialTheme.typography.bodySmall)
-                    Text("2. Сложите лист пополам поперёк, потом ещё пополам и ещё раз — выйдет восемь клеток.", style = MaterialTheme.typography.bodySmall)
-                    Text("3. Разверните до первого сгиба и надрежьте по жирной линии в середине.", style = MaterialTheme.typography.bodySmall)
-                    Text("4. Разверните лист, сложите вдоль и сдвиньте края друг к другу — надрез раскроется.", style = MaterialTheme.typography.bodySmall)
-                    Text("5. Сложите книжку и прогладьте сгибы: страницы встанут по порядку сами.", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6_2"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6_3"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6_4"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_6_5"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Какой навык развивает", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_7_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Главное здесь — доведение замысла до конца. Придумать начало легко, а вот дотянуть историю до восьмой страницы, где написано «Конец», уже работа. Заодно ребёнок на собственных руках понимает, почему в книге страницы идут по порядку: половина страниц на листе напечатана вверх ногами, и только после правильной сборки всё встаёт на места.", style = MaterialTheme.typography.bodyMedium)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_7"), style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Подготовка к школе", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_8_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Книжка-малышка закрывает сразу три школьных умения: рассказать связную историю, написать её печатными буквами и аккуратно поработать руками. Готовая книжка — хороший аргумент и для самого ребёнка: он видит результат, который можно показать и подарить.", style = MaterialTheme.typography.bodyMedium)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_8"), style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Советы родителям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• первую книжку сложите сами, пока ребёнок смотрит, — дальше он справится", style = MaterialTheme.typography.bodySmall)
-                    Text("• не исправляйте орфографию в его книжке: она авторская", style = MaterialTheme.typography.bodySmall)
-                    Text("• печатайте на обычной бумаге — плотная плохо держит тройной сгиб", style = MaterialTheme.typography.bodySmall)
-                    Text("• делайте серию: «книжка про лето», «книжка про кота» — их приятно складывать в стопку", style = MaterialTheme.typography.bodySmall)
-                    Text("• если книжка делается в сад, впишите имя автора на обложке сразу", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9_2"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9_3"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9_4"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_9_5"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text("Где пригодится", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_10_title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("• задание из детского сада — сделать книжку-малышку", style = MaterialTheme.typography.bodySmall)
-                    Text("• подарок бабушке или дедушке: книжка про них", style = MaterialTheme.typography.bodySmall)
-                    Text("• в дорогу — сложить и заполнить в поезде", style = MaterialTheme.typography.bodySmall)
-                    Text("• как читательский отчёт: пересказать прочитанное своей книжкой", style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_10"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_10_2"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_10_3"), style = MaterialTheme.typography.bodySmall)
+                    Text(LocalizedStrings.get(currentLang, "booklet_info_10_4"), style = MaterialTheme.typography.bodySmall)
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
