@@ -2,29 +2,29 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-enum class BookletType { STORY, ABOUT_ME, FAMILY, GRANDMA, GRANDPA, FRIENDS, DREAMS, RIDDLES, BLANK }
-enum class BookletRuling { LINE_8MM, WIDE_10MM, GRID_5MM, NONE }
-enum class BookletCharacter { NONE, BOY, GIRL }
-enum class BookletFont { SYSTEM, CAVEAT }
+enum class BookletByType { STORY, ABOUT_ME, FAMILY, GRANDMA, GRANDPA, FRIENDS, DREAMS, RIDDLES, BLANK }
+enum class BookletByRuling { LINE_8MM, WIDE_10MM, GRID_5MM, NONE }
+enum class BookletByCharacter { NONE, BOY, GIRL }
+enum class BookletByFont { SYSTEM, CAVEAT }
 
-data class BookletConfig(
-    val type: BookletType = BookletType.STORY,
-    val title: String = "Моя сказка",
+data class BookletByConfig(
+    val type: BookletByType = BookletByType.STORY,
+    val title: String = "Мая казка",
     val author: String = "",
-    val character: BookletCharacter = BookletCharacter.GIRL,
-    val ruling: BookletRuling = BookletRuling.LINE_8MM,
+    val character: BookletByCharacter = BookletByCharacter.GIRL,
+    val ruling: BookletByRuling = BookletByRuling.LINE_8MM,
     val showFoldLines: Boolean = true,
     val isBlackAndWhite: Boolean = false,
     val showDrawing: Boolean = true,
     val drawingOffPages: String = "",
-    val titleFont: BookletFont = BookletFont.SYSTEM,
+    val titleFont: BookletByFont = BookletByFont.SYSTEM,
     val riddleSeed: Int = 0,
     val customTitles: List<String> = emptyList(),
     val customRiddles: List<Pair<String, String>> = emptyList(),
     val customCoverImage: String? = null,
 )
 
-data class PageContent(
+data class PageByContent(
     val title: String? = null,
     val prompt: String? = null,
     val previousAnswer: String? = null,
@@ -37,20 +37,20 @@ data class PageContent(
     val fullPageLines: Boolean = false
 )
 
-object BookletData {
+object BookletByData {
     val defaultTitles = mapOf(
-        BookletType.STORY to "Моя сказка",
-        BookletType.ABOUT_ME to "Всё обо мне",
-        BookletType.FAMILY to "Моя семья",
-        BookletType.GRANDMA to "Для бабушки",
-        BookletType.GRANDPA to "Подарок дедушке",
-        BookletType.FRIENDS to "Мои друзья",
-        BookletType.DREAMS to "Мои мечты",
-        BookletType.RIDDLES to "Загадки",
-        BookletType.BLANK to "Моя книжка"
+        BookletByType.STORY to "Мая казка",
+        BookletByType.ABOUT_ME to "Усё пра мяне",
+        BookletByType.FAMILY to "Мая сям'я",
+        BookletByType.GRANDMA to "Для бабулі",
+        BookletByType.GRANDPA to "Падарунак дзядулю",
+        BookletByType.FRIENDS to "Мае сябры",
+        BookletByType.DREAMS to "Мае мары",
+        BookletByType.RIDDLES to "Загадкі",
+        BookletByType.BLANK to "Мая кніжка"
     )
 
-    private fun applyDrawingRules(pages: MutableList<PageContent>, config: BookletConfig): List<PageContent> {
+    private fun applyDrawingRules(pages: MutableList<PageByContent>, config: BookletByConfig): List<PageByContent> {
         val offPages = config.drawingOffPages
             .split(",", ";", " ")
             .mapNotNull { it.trim().toIntOrNull() }
@@ -67,80 +67,79 @@ object BookletData {
         return pages
     }
 
-    fun getPages(config: BookletConfig): List<PageContent> {
-        val pages = mutableListOf<PageContent>()
-        pages.add(PageContent(isCover = true, showLines = false, showDrawingBox = true))
+    fun getPages(config: BookletByConfig): List<PageByContent> {
+        val pages = mutableListOf<PageByContent>()
+        pages.add(PageByContent(isCover = true, showLines = false, showDrawingBox = true))
 
-        if (config.type == BookletType.STORY && config.customTitles.isNotEmpty()) {
+        if (config.type == BookletByType.STORY && config.customTitles.isNotEmpty()) {
             config.customTitles.take(6).forEach { title ->
-                pages.add(PageContent(title = title, showLines = true, showDrawingBox = true))
+                pages.add(PageByContent(title = title, showLines = true, showDrawingBox = true))
             }
             val remaining = 6 - config.customTitles.size.coerceAtMost(6)
             for (i in 1..remaining) {
-                pages.add(PageContent(showLines = true, showDrawingBox = true))
+                pages.add(PageByContent(showLines = true, showDrawingBox = true))
             }
         } else {
             when (config.type) {
-                BookletType.STORY -> {
-                    for (i in 1..6) pages.add(PageContent(showLines = true, showDrawingBox = true))
+                BookletByType.STORY -> {
+                    for (i in 1..6) pages.add(PageByContent(showLines = true, showDrawingBox = true))
                 }
-                BookletType.ABOUT_ME -> {
-                    val titles = listOf("Меня зовут", "Моя семья", "Что я люблю есть", "Мой день", "Моя любимая игра", "Кем я стану")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.ABOUT_ME -> {
+                    val titles = listOf("Мяне завуць", "Мая сям'я", "Што я люблю есці", "Мой дзень", "Мая любімая гульня", "Кем я стану")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.FAMILY -> {
-                    val titles = listOf("Это я", "Моя мама", "Мой папа", "Вместе мы любим", "Наше любимое место", "За что я люблю семью")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.FAMILY -> {
+                    val titles = listOf("Гэта я", "Мая мама", "Мой тата", "Разам мы любім", "Наша любімае месца", "За што я люблю сям'ю")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.GRANDMA -> {
-                    val titles = listOf("Моя бабушка", "За что я её люблю", "Мы вместе играем", "Её любимое блюдо", "Мой подарок", "Я желаю бабушке")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.GRANDMA -> {
+                    val titles = listOf("Мая бабуля", "За што я яе люблю", "Мы разам гуляем", "Яе любімая страва", "Мой падарунак", "Я жадаю бабулі")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.GRANDPA -> {
-                    val titles = listOf("Мой дедушка", "За что я его люблю", "Мы вместе играем", "Его любимое блюдо", "Мой подарок", "Я желаю дедушке")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.GRANDPA -> {
+                    val titles = listOf("Мой дзядуля", "За што я яго люблю", "Мы разам гуляем", "Яго любімая страва", "Мой падарунак", "Я жадаю дзядулю")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.FRIENDS -> {
-                    val titles = listOf("Мой лучший друг", "Как мы познакомились", "Во что мы играем", "Что любим вместе", "Я хочу ему пожелать", "Наш секрет")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.FRIENDS -> {
+                    val titles = listOf("Мой лепшы сябар", "Як мы пазнаёміліся", "У што мы гуляем", "Што любім разам", "Я хачу яму пажадаць", "Наш сакрэт")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.DREAMS -> {
-                    val titles = listOf("Кем я хочу стать", "Где я хочу побывать", "Чему хочу научиться", "Мой питомец мечты", "Что я подарю миру", "Когда я вырасту")
-                    titles.forEach { pages.add(PageContent(title = it, showLines = true, showDrawingBox = true)) }
+                BookletByType.DREAMS -> {
+                    val titles = listOf("Кем я хачу стаць", "Дзе я хачу пабываць", "Чаму хачу навучыцца", "Мой хатні жывёла мары", "Што я падару свету", "Калі я вырасту")
+                    titles.forEach { pages.add(PageByContent(title = it, showLines = true, showDrawingBox = true)) }
                 }
-                BookletType.RIDDLES -> {
+                BookletByType.RIDDLES -> {
                     val baseRiddles = if (config.customRiddles.isNotEmpty()) {
                         config.customRiddles.take(6)
                     } else {
                         val allRiddles = listOf(
-                            "Рыжая, с пушистым хвостом, живёт в лесу, а кур считает лучше всех." to "лиса",
-                            "Не котёнок, а мурлычет, любит рыбу и тепло." to "кот",
-                            "Зимой лежит, весной бежит, а летом его не найдёшь." to "снег",
-                            "Днём светит, греет, а ночью спать уходит." to "солнце",
-                            "Сам деревянный, а голова железная, гвозди забивает." to "молоток",
-                            "Без крыльев летит, без ног бежит, без рук рисует на стекле." to "мороз",
-                            "Не портной, а всю жизнь с иголками ходит." to "ёж",
-                            "Зимой спит, летом ульи ворошит." to "медведь",
-                            "Кто зимой холодной ходит злой, голодный?" to "волк",
-                            "Красная девица сидит в темнице, а коса на улице." to "морковь",
-                            "Стоит в лесу кудряшка — белая рубашка, сердечко золотое." to "ромашка",
-                            "Сидит дед во сто шуб одет." to "лук",
-                            "Висит груша — нельзя скушать." to "лампочка",
-                            "Шесть ног, а не паук; летает, а не птица." to "муха",
-                            "Висит на ноге, обтянута кожей." to "барабан"
+                            "Рудая, з пухнатым хвастом, жыве ў лесе, а кур лічыць лепш за ўсіх." to "ліса",
+                            "Не кацяня, а мурлыча, любіць рыбу і цяпло." to "кот",
+                            "Зімой ляжыць, вясной бяжыць, а летам яго не знойдзеш." to "снег",
+                            "Днём свеціць, грэе, а ноччу спаць ідзе." to "сонца",
+                            "Сам драўляны, а галоўка жалезная, цвікі забівае." to "малаток",
+                            "Без крылаў ляціць, без ног бяжыць, без рук малюе на шкле." to "мароз",
+                            "Не кравец, а ўсё жыццё з іголкамі ходзіць." to "вожык",
+                            "Зімой спіць, летам вуллі варушыць." to "мядзведзь",
+                            "Хто зімой халоднай ходзіць злы, галодны?" to "воўк",
+                            "Чырвоная дзяўчына сядзіць у цямніцы, а каса на вуліцы." to "морква",
+                            "Стаіць у лесе кудрашка — белая кашуля, сэрца залатое." to "рамонкі",
+                            "Сядзіць дзед у сто шуб адзеты." to "цыбуля",
+                            "Вісіць груша — нельга з'есці." to "лямпа",
+                            "Шэсць ног, а не павук; ляціць, а не птушка." to "муха",
+                            "Вісіць на назе, абцягнута скурай." to "барабан"
                         )
                         if (config.riddleSeed == 0) allRiddles.shuffled()
                         else allRiddles.shuffled(Random(config.riddleSeed))
                     }
-                    // ★ ГЛАВНЫЙ ФИКС: всегда ровно 6 загадок — дополняем пустыми, если пользователь добавил меньше
                     val riddlesToUse = baseRiddles.take(6) +
                         List((6 - baseRiddles.size.coerceAtMost(6)).coerceAtLeast(0)) { "" to "" }
 
                     riddlesToUse.forEachIndexed { i, riddle ->
                         if (i == 0) {
-                            pages.add(PageContent(prompt = riddle.first, showLines = true, showDrawingBox = true))
+                            pages.add(PageByContent(prompt = riddle.first, showLines = true, showDrawingBox = true))
                         } else {
-                            pages.add(PageContent(
+                            pages.add(PageByContent(
                                 prompt = riddle.first,
                                 previousAnswer = riddlesToUse[i - 1].second,
                                 showLines = true,
@@ -148,7 +147,7 @@ object BookletData {
                             ))
                         }
                     }
-                    pages.add(PageContent(
+                    pages.add(PageByContent(
                         isEnd = true,
                         showLines = false,
                         showDrawingBox = false,
@@ -156,14 +155,14 @@ object BookletData {
                     ))
                     return pages
                 }
-                BookletType.BLANK -> {
-                    for (i in 1..6) pages.add(PageContent(showLines = true, showDrawingBox = true))
+                BookletByType.BLANK -> {
+                    for (i in 1..6) pages.add(PageByContent(showLines = true, showDrawingBox = true))
                 }
                 else -> {}
             }
         }
 
-        pages.add(PageContent(isEnd = true, showLines = false, showDrawingBox = true))
+        pages.add(PageByContent(isEnd = true, showLines = false, showDrawingBox = true))
         return applyDrawingRules(pages, config)
     }
 }
