@@ -3,6 +3,8 @@ package com.example.sovenok.data
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.sovenok.data.LocaleManager
+import com.example.sovenok.data.LocalizedStrings
 
 data class Category(val id: String, val title: String, val icon: ImageVector, val isReady: Boolean = true)
 data class TaskItem(
@@ -123,11 +125,19 @@ object AppContent {
         }
         if (categoryId != "reading-by") return base
         return base.map { t ->
-            t.copy(
+            TaskItem(
+                id = t.id,
                 title = loc(lang, "task_${t.id}_title", t.title),
-                description = loc(lang, "task_${t.id}_desc", t.description)
+                description = loc(lang, "task_${t.id}_desc", t.description),
+                emoji = t.emoji,
+                isInteractive = t.isInteractive
             )
         }
+    }
+
+    private fun loc(lang: LocaleManager.Language, key: String, fallback: String): String {
+        val v = LocalizedStrings.get(lang, key)
+        return if (v == key) fallback else v
     }
 
     private val readingByTasks = listOf(
