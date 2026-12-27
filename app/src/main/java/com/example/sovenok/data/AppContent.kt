@@ -3,8 +3,6 @@ package com.example.sovenok.data
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.sovenok.data.LocaleManager
-import com.example.sovenok.data.LocalizedStrings
 
 data class Category(val id: String, val title: String, val icon: ImageVector, val isReady: Boolean = true)
 data class TaskItem(
@@ -26,6 +24,7 @@ object AppContent {
         Category("english", "Английский", Icons.Default.Translate, isReady = false),
         Category("parents", "Родителям", Icons.Default.FamilyRestroom, isReady = false)
     )
+
     private val readingTasks = listOf(
         TaskItem("alphabet_poster", "Алфавит-плакат", "Генератор плакатов и карточек с буквами", "🔤"),
         TaskItem("letter_ribbon", "Лента букв", "Гласные и согласные, звонкие и глухие", "🏷️", isInteractive = true),
@@ -63,6 +62,13 @@ object AppContent {
         TaskItem("cases", "Падежи", "Таблица падежей и задания к ней", "📋", isInteractive = false),
         TaskItem("vocab", "Словарные слова", "Карточки и диктанты со словарными словами", "📒", isInteractive = false),
         TaskItem("missing-letter", "Пропущенная буква", "Под картинкой слово с пропущенной буквой — впиши её", "🔤", isInteractive = false)
+    )
+
+    private val readingByTasks = listOf(
+        TaskItem("alphabet-by", "Алфавіт-плакат", "Генератар плакатаў і картак з літарамі", "🔤"),
+        TaskItem("letter_ribbon-by", "Стужка літар", "Галосныя і зычныя, звонкія і глухія", "🏷️", isInteractive = true),
+        TaskItem("diary-by", "Чытацкі дзённік", "Шаблоны для запаўнення пасля прачытання кніг", "📚"),
+        TaskItem("booklet-by", "Кніжка-малышка", "Складзі ліст А4 у міні-кніжку на 8 старонак", "📕")
     )
 
     private val handTasks = listOf(
@@ -104,7 +110,7 @@ object AppContent {
         TaskItem("about", "О приложении", "Информация и обратная связь", "ℹ️")
     )
 
-        fun categoryById(id: String): Category? = getCategories(LocaleManager.Language.RU).find { it.id == id }
+    fun categoryById(id: String): Category? = getCategories(LocaleManager.Language.RU).find { it.id == id }
 
     private fun loc(lang: LocaleManager.Language, key: String, fallback: String): String {
         val v = LocalizedStrings.get(lang, key)
@@ -124,7 +130,7 @@ object AppContent {
             else -> emptyList()
         }
         if (categoryId != "reading-by") return base
-        return base.map { t ->
+        return base.map { t: TaskItem ->
             TaskItem(
                 id = t.id,
                 title = loc(lang, "task_${t.id}_title", t.title),
@@ -134,16 +140,4 @@ object AppContent {
             )
         }
     }
-
-    private fun loc(lang: LocaleManager.Language, key: String, fallback: String): String {
-        val v = LocalizedStrings.get(lang, key)
-        return if (v == key) fallback else v
-    }
-
-    private val readingByTasks = listOf(
-        TaskItem("alphabet-by", "Алфавіт-плакат", "Генератар плакатаў і картак з літарамі", "🔤"),
-        TaskItem("letter_ribbon-by", "Стужка літар", "Галосныя і зычныя, звонкія і глухія", "🏷️", isInteractive = true),
-        TaskItem("diary-by", "Чытацкі дзённік", "Шаблоны для запаўнення пасля прачытання кніг", "📚")
-        TaskItem("booklet-by", "Кніжка-малышка", "Складзі ліст А4 у міні-кніжку на 8 старонак", "📕")
-    )
 }
