@@ -158,7 +158,7 @@ object AlphabetByPdfDrawer {
 
         var imageWidth = 0f
         if (config.showImage) {
-            val picSize = 120f
+            val picSize = 140f
             val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack, config.randomSeed)
             val picCenterX = if (config.case == AlphabetByCase.BOTH) centerX + sideOffset - 20f else centerX - 60f
             if (bitmap != null) {
@@ -350,8 +350,8 @@ object AlphabetByPdfDrawer {
             }
 
             if (config.showImage) {
-                val picSize = minOf(cellWidth, cellHeight) * 0.38f
-                val picCenterY = top + cellHeight * 0.69f
+                val picSize = minOf(cellWidth, cellHeight) * 0.45f
+                val picCenterY = top + cellHeight * 0.65f
                 val bitmap = AlphabetByData.loadImageFromAssets(context, item.uppercase[0], config.iconPack, config.randomSeed)
 
                 if (bitmap != null) {
