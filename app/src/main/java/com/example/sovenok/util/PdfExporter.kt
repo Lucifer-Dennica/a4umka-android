@@ -310,4 +310,14 @@ object PdfExporter {
         }
         return saveDocument(context, document, fileName)
     }
+
+    fun exportBookletBy(context: Context, config: BookletByConfig, lang: LocaleManager.Language): String? {
+        val document = PdfDocument()
+        BookletByPdfDrawer.drawDocument(document, config, context)
+        val fileName = when (lang) {
+            LocaleManager.Language.RU -> "Книжка_малышка_${System.currentTimeMillis()}.pdf"
+            LocaleManager.Language.BE -> "Кніжка_малышка_${System.currentTimeMillis()}.pdf"
+        }
+        return saveDocument(context, document, fileName)
+    }
 }
