@@ -15,7 +15,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.example.sovenok.R
 import com.example.sovenok.data.*
 
-object BookletPdfDrawer {
+object BookletByPdfDrawer {
     const val PAGE_WIDTH = 842f
     const val PAGE_HEIGHT = 595f
     private const val INSTRUCTION_HEIGHT = 30f
@@ -33,13 +33,13 @@ object BookletPdfDrawer {
         return cachedCaveat ?: Typeface.create(Typeface.DEFAULT_BOLD, Typeface.ITALIC)
     }
 
-    private fun titleTypeface(context: Context, font: BookletFont): Typeface =
-        if (font == BookletFont.CAVEAT) caveatTypeface(context) else Typeface.DEFAULT_BOLD
+    private fun titleTypeface(context: Context, font: BookletByFont): Typeface =
+        if (font == BookletByFont.CAVEAT) caveatTypeface(context) else Typeface.DEFAULT_BOLD
 
-    private fun ts(font: BookletFont, baseSize: Float): Float =
-        if (font == BookletFont.CAVEAT) baseSize * 1.15f else baseSize
+    private fun ts(font: BookletByFont, baseSize: Float): Float =
+        if (font == BookletByFont.CAVEAT) baseSize * 1.15f else baseSize
 
-    fun generatePreview(config: BookletConfig, context: Context): List<Bitmap> {
+    fun generatePreview(config: BookletByConfig, context: Context): List<Bitmap> {
         val scale = 1f
         val pw = (PAGE_WIDTH * scale).toInt()
         val ph = (PAGE_HEIGHT * scale).toInt()
@@ -50,19 +50,19 @@ object BookletPdfDrawer {
         return listOf(bmp)
     }
 
-    fun drawDocument(document: PdfDocument, config: BookletConfig, context: Context) {
+    fun drawDocument(document: PdfDocument, config: BookletByConfig, context: Context) {
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), 1).create()
         val page = document.startPage(pageInfo)
         drawPage(page.canvas, config, context)
         document.finishPage(page)
     }
 
-    private fun drawPage(canvas: Canvas, config: BookletConfig, context: Context) {
+    private fun drawPage(canvas: Canvas, config: BookletByConfig, context: Context) {
         canvas.drawColor(Color.WHITE)
         val gridHeight = PAGE_HEIGHT - INSTRUCTION_HEIGHT
         val cellW = PAGE_WIDTH / 4f
         val cellH = gridHeight / 2f
-        val pages = BookletData.getPages(config)
+        val pages = BookletByData.getPages(config)
         val isBW = config.isBlackAndWhite
         val mainColor = if (isBW) Color.BLACK else Color.parseColor("#33691E")
         val lineColor = if (isBW) Color.LTGRAY else Color.parseColor("#C8E6C9")
@@ -79,7 +79,7 @@ object BookletPdfDrawer {
             canvas.drawLine(cellW, cellH, cellW * 3, cellH, cutPaint)
         }
 
-        fun safePage(index: Int): PageContent =
+        fun safePage(index: Int): PageByContent =
             if (index < pages.size) pages[index] else pages.last()
 
         drawCell(canvas, safePage(7), config, 0, 0, cellW, cellH, mainColor, lineColor, false, context, 8)
@@ -95,7 +95,7 @@ object BookletPdfDrawer {
         val cutLinePaint = Paint().apply { color = Color.GRAY; strokeWidth = 1f; style = Paint.Style.STROKE; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
         canvas.drawLine(0f, cutLineY, PAGE_WIDTH, cutLineY, cutLinePaint)
         val instructionPaint = Paint().apply { isAntiAlias = true; textSize = 8f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
-        canvas.drawText("✂ Отрежьте полоску. Сложите пополам 3 раза, надрежьте по жирной линии, разверните, сложите вдоль и сдвиньте края — книжка соберётся сама.", 10f, cutLineY + 12f, instructionPaint)
+        canvas.drawText("✂ Адрэжце палоску. Складзіце напалову 3 разы, надражце па тоўстай лініі, разгарніце, складзіце ўдоўж і зрушце краі — кніжка збярыцца сама.", 10f, cutLineY + 12f, instructionPaint)
     }
 
     private fun drawWrappedCenter(canvas: Canvas, text: String, cx: Float, startY: Float, paint: Paint, maxWidth: Float, lineH: Float): Float {
@@ -120,7 +120,7 @@ object BookletPdfDrawer {
     }
 
     private fun drawCell(
-        canvas: Canvas, page: PageContent, config: BookletConfig,
+        canvas: Canvas, page: PageByContent, config: BookletByConfig,
         col: Int, row: Int, cellW: Float, cellH: Float,
         mainColor: Int, lineColor: Int, isRotated: Boolean,
         context: Context, pageNum: Int
@@ -145,12 +145,12 @@ object BookletPdfDrawer {
 
         if (page.isCover) {
             val coverTitlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 18f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
-            canvas.drawText("МОЯ ПЕРВАЯ КНИГА", centerX, top + 20f, Paint().apply { isAntiAlias = true; textSize = 8f; color = Color.GRAY; textAlign = Paint.Align.CENTER })
-            val titleStr = if (config.title.isNotBlank()) config.title else "Моя книжка"
+            canvas.drawText("МАЯ ПЕРШАЯ КНІГА", centerX, top + 20f, Paint().apply { isAntiAlias = true; textSize = 8f; color = Color.GRAY; textAlign = Paint.Align.CENTER })
+            val titleStr = if (config.title.isNotBlank()) config.title else "Мая кніжка"
             val endY = drawWrappedCenter(canvas, titleStr, centerX, top + 50f, coverTitlePaint, width - 20f, 20f)
             val charFile = when (config.character) {
-                BookletCharacter.BOY -> "1"
-                BookletCharacter.GIRL -> "2"
+                BookletByCharacter.BOY -> "1"
+                BookletByCharacter.GIRL -> "2"
                 else -> null
             }
             if (config.customCoverImage != null) {
@@ -177,13 +177,13 @@ object BookletPdfDrawer {
                 val boxPaint = Paint().apply { color = if (isBW) Color.LTGRAY else lineColor; style = Paint.Style.STROKE; strokeWidth = 1f; pathEffect = DashPathEffect(floatArrayOf(5f, 5f), 0f) }
                 canvas.drawRect(boxRect, boxPaint)
             }
-            val authorStr = if (config.author.isNotBlank()) config.author else "Автор:"
+            val authorStr = if (config.author.isNotBlank()) config.author else "Аўтар:"
             canvas.drawText(authorStr, centerX, bottom - 20f, bodyPaint)
             canvas.drawLine(left + 20f, bottom - 10f, right - 20f, bottom - 10f, linePaint)
         } else if (page.isEnd) {
             if (page.riddleAnswers != null) {
                 val tableTitlePaint = Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 12f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER }
-                canvas.drawText("Ответы на загадки:", centerX, startY + 25f, tableTitlePaint)
+                canvas.drawText("Адказы на загадкі:", centerX, startY + 25f, tableTitlePaint)
                 val tableTop = startY + 35f
                 val tableBottom = startY + cellH / 2f - 30f
                 val rowHeight = (tableBottom - tableTop) / page.riddleAnswers.size
@@ -192,14 +192,14 @@ object BookletPdfDrawer {
                     val y = tableTop + i * rowHeight + rowHeight / 2f + 3f
                     canvas.drawText("${i + 1}. ${page.riddleAnswers[i]}", centerX, y, answerPaint)
                 }
-                canvas.drawText("Конец", centerX, startY + cellH / 2f + 20f, Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 20f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER })
+                canvas.drawText("Канец", centerX, startY + cellH / 2f + 20f, Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 20f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER })
             } else {
-                canvas.drawText("Конец", centerX, startY + cellH / 2f, Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 20f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER })
+                canvas.drawText("Канец", centerX, startY + cellH / 2f, Paint().apply { isAntiAlias = true; textSize = ts(config.titleFont, 20f); color = mainColor; typeface = tf; textAlign = Paint.Align.CENTER })
             }
         } else {
             var curY = top + 20f
             if (page.prompt != null) {
-                val promptPaint = if (config.type == BookletType.RIDDLES) Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER } else titlePaint
+                val promptPaint = if (config.type == BookletByType.RIDDLES) Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.DKGRAY; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER } else titlePaint
                 curY = drawWrappedCenter(canvas, page.prompt, centerX, curY, promptPaint, width - 10f, 15f)
                 curY += 10f
             } else if (page.title != null) {
@@ -218,13 +218,13 @@ object BookletPdfDrawer {
                 val linesBottom = bottom - numberReserve
                 if (page.fullPageLines) {
                     val step = when (config.ruling) {
-                        BookletRuling.LINE_8MM -> 8f * 2.83f
-                        BookletRuling.WIDE_10MM -> 10f * 2.83f
-                        BookletRuling.GRID_5MM -> 5f * 2.83f
-                        BookletRuling.NONE -> 0f
+                        BookletByRuling.LINE_8MM -> 8f * 2.83f
+                        BookletByRuling.WIDE_10MM -> 10f * 2.83f
+                        BookletByRuling.GRID_5MM -> 5f * 2.83f
+                        BookletByRuling.NONE -> 0f
                     }
                     if (step > 0f) {
-                        if (config.ruling == BookletRuling.GRID_5MM) {
+                        if (config.ruling == BookletByRuling.GRID_5MM) {
                             var y = curY
                             while (y + step <= linesBottom) {
                                 canvas.drawLine(left, y, right, y, linePaint)
@@ -245,7 +245,7 @@ object BookletPdfDrawer {
                     }
                 } else {
                     when (config.ruling) {
-                        BookletRuling.LINE_8MM -> {
+                        BookletByRuling.LINE_8MM -> {
                             val linesCount = if (page.prompt != null || page.title != null) 3 else 4
                             val step = 8f * 2.83f
                             for (i in 0 until linesCount) {
@@ -254,7 +254,7 @@ object BookletPdfDrawer {
                                 canvas.drawLine(left, curY, right, curY, linePaint)
                             }
                         }
-                        BookletRuling.WIDE_10MM -> {
+                        BookletByRuling.WIDE_10MM -> {
                             val linesCount = if (page.prompt != null || page.title != null) 2 else 3
                             val step = 10f * 2.83f
                             for (i in 0 until linesCount) {
@@ -263,7 +263,7 @@ object BookletPdfDrawer {
                                 canvas.drawLine(left, curY, right, curY, linePaint)
                             }
                         }
-                        BookletRuling.GRID_5MM -> {
+                        BookletByRuling.GRID_5MM -> {
                             val step = 5f * 2.83f
                             var y = curY
                             while (y <= linesBottom) {
@@ -276,7 +276,7 @@ object BookletPdfDrawer {
                                 y += step
                             }
                         }
-                        BookletRuling.NONE -> {}
+                        BookletByRuling.NONE -> {}
                     }
                 }
             }
