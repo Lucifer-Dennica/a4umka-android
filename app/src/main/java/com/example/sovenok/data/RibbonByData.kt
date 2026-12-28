@@ -25,7 +25,7 @@ object RibbonByData {
         RibbonByLetter("Лл", RibbonByColor.BOTH),
         RibbonByLetter("Мм", RibbonByColor.BOTH),
         RibbonByLetter("Нн", RibbonByColor.BOTH),
-        RibbonByLetter("Рр", RibbonByColor.BOTH),
+        RibbonByLetter("Рр", RibbonByColor.BLUE),
         RibbonByLetter("Йй", RibbonByColor.GREEN),
         RibbonByLetter("Ўў", RibbonByColor.BLUE),
         RibbonByLetter("Бб", RibbonByColor.BOTH),
@@ -45,7 +45,7 @@ object RibbonByData {
         RibbonByLetter("Сс", RibbonByColor.BOTH),
         RibbonByLetter("Хх", RibbonByColor.BOTH),
         RibbonByLetter("Цц", RibbonByColor.BLUE),
-        RibbonByLetter("Чч", RibbonByColor.GREEN)
+        RibbonByLetter("Чч", RibbonByColor.BLUE)
     )
 
     val signs = listOf(
