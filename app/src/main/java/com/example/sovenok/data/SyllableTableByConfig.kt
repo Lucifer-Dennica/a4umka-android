@@ -1,40 +1,48 @@
 package com.example.sovenok.data
 
-enum class SyllableWorkType { TABLE, CARDS }
-enum class SyllableVowelStep { FIRST, ALL }
-enum class SyllableType { OPEN, REVERSE, CLOSED, CLUSTER }
-enum class CardFrameColor { NEUTRAL, GREEN, BLUE, RED }
+enum class SyllableByWorkType { TABLE, CARDS }
+enum class SyllableByVowelStep { FIRST, ALL }
+enum class SyllableByType { OPEN, REVERSE, CLOSED, CLUSTER }
+enum class CardByFrameColor { NEUTRAL, GREEN, BLUE, RED }
 
-data class SyllableTableConfig(
-    val workType: SyllableWorkType = SyllableWorkType.TABLE,
+data class SyllableTableByConfig(
+    val workType: SyllableByWorkType = SyllableByWorkType.TABLE,
     val consonants: Set<String> = setOf("Л", "М", "Н", "Р", "С"),
     val clusters: Set<String> = setOf("СТ", "СК", "ТР", "КР", "ПЛ"),
-    val vowelStep: SyllableVowelStep = SyllableVowelStep.FIRST,
-    val syllableType: SyllableType = SyllableType.OPEN,
+    val vowelStep: SyllableByVowelStep = SyllableByVowelStep.FIRST,
+    val syllableType: SyllableByType = SyllableByType.OPEN,
     val shuffle: Boolean = false,
     val findGame: Boolean = true,
     val findSeed: Int = 0,
     val syllableOfTheDay: Boolean = true,
     val closedSuffix: String = "М",
-    val cardFrameColor: CardFrameColor = CardFrameColor.NEUTRAL
+    val cardFrameColor: CardByFrameColor = CardByFrameColor.NEUTRAL
 )
 
-object SyllableTableData {
-    val allConsonants = listOf("Б", "В", "Г", "Д", "Ж", "З", "К", "Л", "М", "Н", "П", "Р", "С", "Т", "Ф", "Х", "Ц", "Ч", "Ш", "Щ")
+object SyllableTableByData {
+    val allConsonants = listOf("Б", "В", "Г", "Д", "ДЗ", "ДЖ", "Ж", "З", "К", "Л", "М", "Н", "П", "Р", "С", "Т", "Ф", "Х", "Ц", "Ч", "Ш", "Й")
     val firstConsonants = listOf("М", "Н", "Л", "Р", "С")
     val allClusters = listOf("СТ", "СК", "СП", "СМ", "СН", "СЛ", "СВ", "ШК", "ШТ", "ЗД", "ЗВ", "ТР", "ДР", "КР", "ГР", "ПР", "БР", "ФР", "ХР", "ВР", "КЛ", "ПЛ", "БЛ", "ГЛ", "ФЛ", "ХЛ", "ТВ", "КВ", "ДВ", "ЗН")
     val firstClusters = listOf("СТ", "СК", "ТР", "КР", "ПЛ")
-    val vowelsFirst = listOf("А", "О", "У", "Ы", "И")
-    val vowelsAll = listOf("А", "О", "У", "Ы", "Э", "Я", "Ё", "Ю", "И", "Е")
 
-    fun getVowels(step: SyllableVowelStep): List<String> {
-        return if (step == SyllableVowelStep.FIRST) vowelsFirst else vowelsAll
+    val vowelsFirst = listOf("А", "Ы", "У", "О", "І")
+    val vowelsAll = listOf("А", "Ы", "У", "О", "І", "Я", "Ю", "Е", "Ё", "Ь")
+
+    fun getVowels(step: SyllableByVowelStep): List<String> {
+        return if (step == SyllableByVowelStep.FIRST) vowelsFirst else vowelsAll
     }
 
     fun isValidSyllable(cons: String, vowel: String): Boolean {
+        if (cons in listOf("Т", "Р") && vowel in listOf("І", "Я", "Ю", "Е", "Ё", "Ь")) return false
+        
         if (cons in listOf("Ж", "Ш") && vowel in listOf("Ы", "Я", "Ю")) return false
-        if (cons in listOf("Ч", "Щ") && vowel in listOf("Я", "Ю")) return false
-        if (cons in listOf("Г", "К", "Х") && vowel == "Ы") return false
+        
+        if (cons == "Ч" && vowel in listOf("Я", "Ю")) return false
+        
+        if (cons == "Ф" && vowel == "Ь") return false
+        
+        if (cons == "Й") return false
+        
         return true
     }
 
