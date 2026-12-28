@@ -27,7 +27,7 @@ object RibbonByData {
         RibbonByLetter("Нн", RibbonByColor.BOTH),
         RibbonByLetter("Рр", RibbonByColor.BOTH),
         RibbonByLetter("Йй", RibbonByColor.GREEN),
-        RibbonByLetter("Ўў", RibbonByColor.GREEN),
+        RibbonByLetter("Ўў", RibbonByColor.BLUE),
         RibbonByLetter("Бб", RibbonByColor.BOTH),
         RibbonByLetter("Вв", RibbonByColor.BOTH),
         RibbonByLetter("Гг", RibbonByColor.BOTH),
