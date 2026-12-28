@@ -374,12 +374,12 @@ object RibbonByPdfDrawer {
         var y = top + 34f
 
         legendItem(canvas, col1, y, colored, LegendKind.RED, "галосныя", " — А О У Ы Э — пасля цвёрдых,", "Я Ё Ю І Е — пасля мяккіх"); y += lh + 16f
-        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й Ч"); y += lh
+        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.WHITE, "гука не абазначае", " — Ь"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.ICON_HEADPHONES, "", "ніжні рад зычных — глухія")
 
         y = top + 34f
-        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Ж Ш Ц Ў"); y += lh
+        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Ж Ч Ш Р Ц Ў"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.BOTH, "цвёрдыя або мяккія", " — астатнія зычныя"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.ICON_BELL, "", "верхні рад зычных — звонкія")
     }
