@@ -287,8 +287,13 @@ object RibbonByPdfDrawer {
             RibbonByCase.UPPERCASE -> letter.char.substring(0, 1)
             RibbonByCase.LOWERCASE -> letter.char.substring(letter.char.length - 1)
         }
+
+        val wideLetters = setOf("Ж", "Ш", "Щ", "М", "Ы", "Ю", "ж", "ш", "щ", "м", "ы", "ю")
+        val isWide = text.any { it.toString() in wideLetters }
+        val adjustedRatio = if (isWide) textRatio * 0.85f else textRatio
+
         val textPaint = Paint().apply {
-            isAntiAlias = true; textSize = h * textRatio; typeface = Typeface.DEFAULT_BOLD
+            isAntiAlias = true; textSize = h * adjustedRatio; typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER
             color = if (filled && letter.color != RibbonByColor.WHITE) Color.WHITE else COL_TEXT
         }
