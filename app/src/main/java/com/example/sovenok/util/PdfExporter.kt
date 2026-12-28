@@ -320,4 +320,14 @@ object PdfExporter {
         }
         return saveDocument(context, document, fileName)
     }
+
+    fun exportSyllableTableBy(context: Context, config: SyllableTableByConfig, lang: LocaleManager.Language): String? {
+        val document = PdfDocument()
+        SyllableTableByPdfDrawer.drawDocument(document, config, context)
+        val fileName = when (lang) {
+            LocaleManager.Language.RU -> "Слоговая_таблица_${System.currentTimeMillis()}.pdf"
+            LocaleManager.Language.BE -> "Складовая_табліца_${System.currentTimeMillis()}.pdf"
+        }
+        return saveDocument(context, document, fileName)
+    }
 }
