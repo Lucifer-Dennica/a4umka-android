@@ -33,7 +33,9 @@ object RibbonByData {
         RibbonByLetter("Гг", RibbonByColor.BOTH),
         RibbonByLetter("Дд", RibbonByColor.BOTH),
         RibbonByLetter("Жж", RibbonByColor.BLUE),
-        RibbonByLetter("Зз", RibbonByColor.BOTH)
+        RibbonByLetter("Зз", RibbonByColor.BOTH),
+        RibbonByLetter("ДЗ", RibbonByColor.BOTH),
+        RibbonByLetter("ДЖ", RibbonByColor.BOTH)
     )
 
     val bottomConsonants = listOf(
