@@ -12,6 +12,7 @@ import com.example.sovenok.ui.screens.reading.RibbonByGeneratorScreen
 import com.example.sovenok.ui.screens.reading.InteractiveRibbonByScreen
 import com.example.sovenok.ui.screens.reading.DiaryByGeneratorScreen
 import com.example.sovenok.ui.screens.reading.BookletByGeneratorScreen
+import com.example.sovenok.ui.screens.reading.SyllableTableByGeneratorScreen
 import com.example.sovenok.ui.screens.CategoryScreen
 import com.example.sovenok.ui.screens.HomeScreen
 import com.example.sovenok.ui.screens.SettingsScreen
@@ -147,6 +148,7 @@ fun NavGraph() {
                 )
                 categoryId == "reading-by" && taskId == "diary-by" -> DiaryByGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading-by" && taskId == "booklet-by" -> BookletByGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading-by" && taskId == "syllable_tables-by" -> SyllableTableByGeneratorScreen(onBack = { navController.popBackStack() })
 
                 categoryId == "reading" && taskId == "syllables" -> SyllableGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "comprehension" -> ComprehensionGeneratorScreen(onBack = { navController.popBackStack() })
