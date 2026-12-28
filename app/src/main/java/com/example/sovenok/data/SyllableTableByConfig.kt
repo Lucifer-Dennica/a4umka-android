@@ -24,7 +24,7 @@ object SyllableTableByData {
     val firstConsonants = listOf("М", "Н", "Л", "Р", "С")
     val allClusters = listOf("СТ", "СК", "СП", "СМ", "СН", "СЛ", "СВ", "ШК", "ШТ", "ЗД", "ЗВ", "ТР", "ДР", "КР", "ГР", "ПР", "БР", "ФР", "ХР", "ВР", "КЛ", "ПЛ", "БЛ", "ГЛ", "ФЛ", "ХЛ", "ТВ", "КВ", "ДВ", "ЗН")
     val firstClusters = listOf("СТ", "СК", "ТР", "КР", "ПЛ")
-
+    
     val vowelsFirst = listOf("А", "Ы", "У", "О", "І")
     val vowelsAll = listOf("А", "Ы", "У", "О", "І", "Я", "Ю", "Е", "Ё", "Ь")
 
@@ -33,17 +33,18 @@ object SyllableTableByData {
     }
 
     fun isValidSyllable(cons: String, vowel: String): Boolean {
-        if (cons in listOf("Т", "Р") && vowel in listOf("І", "Я", "Ю", "Е", "Ё", "Ь")) return false
-        
-        if (cons in listOf("Ж", "Ш") && vowel in listOf("Ы", "Я", "Ю")) return false
-        
-        if (cons == "Ч" && vowel in listOf("Я", "Ю")) return false
+        if (cons in listOf("Т", "Р", "Ч", "Ж", "Ш") && vowel !in listOf("А", "Ы", "У", "О")) return false
         
         if (cons == "Ф" && vowel == "Ь") return false
         
         if (cons == "Й") return false
         
         return true
+    }
+
+    fun isValidReverseSyllable(cons: String, vowel: String): Boolean {
+        if (cons == "Й" && vowel == "Ь") return false  // ьй не бывает
+        return isValidSyllable(cons, vowel)
     }
 
     fun isClusterValid(cluster: String, vowel: String): Boolean =
