@@ -12,13 +12,13 @@ import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.*
 import kotlin.random.Random
 
-object SyllableTablePdfDrawer {
+object SyllableTableByPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
-    private val VOWELS = setOf("А", "О", "У", "Ы", "Э", "Я", "Ё", "Ю", "И", "Е")
+    private val VOWELS = setOf("А", "Ы", "У", "О", "І", "Я", "Ю", "Е", "Ё", "Ь")
 
-    fun generatePreview(config: SyllableTableConfig, context: Context): List<Bitmap> {
+    fun generatePreview(config: SyllableTableByConfig, context: Context): List<Bitmap> {
         val renderers = buildPages(config)
         return renderers.map { renderer ->
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
@@ -29,7 +29,7 @@ object SyllableTablePdfDrawer {
         }
     }
 
-    fun drawDocument(document: PdfDocument, config: SyllableTableConfig, context: Context) {
+    fun drawDocument(document: PdfDocument, config: SyllableTableByConfig, context: Context) {
         val renderers = buildPages(config)
         renderers.forEachIndexed { i, renderer ->
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), i + 1).create()
@@ -40,8 +40,8 @@ object SyllableTablePdfDrawer {
         }
     }
 
-    private fun buildPages(config: SyllableTableConfig): List<(Canvas) -> Unit> {
-        if (config.workType == SyllableWorkType.TABLE) {
+    private fun buildPages(config: SyllableTableByConfig): List<(Canvas) -> Unit> {
+        if (config.workType == SyllableByWorkType.TABLE) {
             return listOf { canvas -> drawTablePage(canvas, config) }
         }
         val syllables = buildCardSyllables(config)
@@ -56,41 +56,38 @@ object SyllableTablePdfDrawer {
 
     private fun drawEmptyMessage(canvas: Canvas) {
         val paint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("Выберите хотя бы одну букву", PAGE_WIDTH / 2f, PAGE_HEIGHT / 2f, paint)
+        canvas.drawText("Абярыце хаця б адну літару", PAGE_WIDTH / 2f, PAGE_HEIGHT / 2f, paint)
     }
 
-    // Слог для таблицы; null = пустая клетка
-    private fun buildSyllable(row: String, vowel: String, config: SyllableTableConfig): String? {
-        if (config.syllableType == SyllableType.CLUSTER) {
-            if (!SyllableTableData.isClusterValid(row, vowel)) return null
+    private fun buildSyllable(row: String, vowel: String, config: SyllableTableByConfig): String? {
+        if (config.syllableType == SyllableByType.CLUSTER) {
+            if (!SyllableTableByData.isClusterValid(row, vowel)) return null
             return (row + vowel.lowercase()).uppercase()
         }
-        if (!SyllableTableData.isValidSyllable(row, vowel)) return null
+        if (!SyllableTableByData.isValidSyllable(row, vowel)) return null
         return when (config.syllableType) {
-            SyllableType.OPEN -> (row + vowel.lowercase()).uppercase()
-            SyllableType.REVERSE -> (vowel + row.lowercase()).uppercase()
-            SyllableType.CLOSED -> (row + vowel.lowercase() + config.closedSuffix.lowercase()).uppercase()
+            SyllableByType.OPEN -> (row + vowel.lowercase()).uppercase()
+            SyllableByType.REVERSE -> (vowel + row.lowercase()).uppercase()
+            SyllableByType.CLOSED -> (row + vowel.lowercase() + config.closedSuffix.lowercase()).uppercase()
             else -> null
         }
     }
 
-    // Слоги для карточек: только 2-буквенные (открытый/обратный), закрытый/стечение → открытый
-    private fun buildCardSyllables(config: SyllableTableConfig): List<String> {
-        val vowels = SyllableTableData.getVowels(config.vowelStep)
+    private fun buildCardSyllables(config: SyllableTableByConfig): List<String> {
+        val vowels = SyllableTableByData.getVowels(config.vowelStep)
         val consonants = config.consonants.toList().sorted()
-        val type = if (config.syllableType == SyllableType.CLOSED || config.syllableType == SyllableType.CLUSTER)
-            SyllableType.OPEN else config.syllableType
+        val type = if (config.syllableType == SyllableByType.CLOSED || config.syllableType == SyllableByType.CLUSTER)
+            SyllableByType.OPEN else config.syllableType
         val list = mutableListOf<String>()
         for (cons in consonants) for (vowel in vowels) {
-            if (!SyllableTableData.isValidSyllable(cons, vowel)) continue
-            list.add(if (type == SyllableType.OPEN) (cons + vowel.lowercase()).uppercase()
+            if (!SyllableTableByData.isValidSyllable(cons, vowel)) continue
+            list.add(if (type == SyllableByType.OPEN) (cons + vowel.lowercase()).uppercase()
             else (vowel + cons.lowercase()).uppercase())
         }
         if (config.shuffle) list.shuffle()
         return list
     }
 
-    // Рисуем слог посимвольно: гласные красные, остальные синие
     private fun drawColored(canvas: Canvas, text: String, cx: Float, y: Float, size: Float, blue: Int, red: Int) {
         val paint = Paint().apply { isAntiAlias = true; textSize = size; typeface = Typeface.DEFAULT_BOLD }
         var total = 0f
@@ -105,7 +102,6 @@ object SyllableTablePdfDrawer {
         }
     }
 
-    // Подгоняем размер текста под ширину карточки
     private fun drawColoredFit(canvas: Canvas, text: String, cx: Float, y: Float, maxWidth: Float, blue: Int, red: Int) {
         var size = 90f
         val probe = Paint().apply { isAntiAlias = true; typeface = Typeface.DEFAULT_BOLD }
@@ -119,20 +115,20 @@ object SyllableTablePdfDrawer {
         drawColored(canvas, text, cx, y, size, blue, red)
     }
 
-    private fun frameColors(color: CardFrameColor): Pair<Int, Int> = when (color) {
-        CardFrameColor.NEUTRAL -> Color.parseColor("#C8A97A") to Color.parseColor("#DDDDDD")
-        CardFrameColor.GREEN -> Color.parseColor("#66BB6A") to Color.parseColor("#C8E6C9")
-        CardFrameColor.BLUE -> Color.parseColor("#42A5F5") to Color.parseColor("#BBDEFB")
-        CardFrameColor.RED -> Color.parseColor("#EF5350") to Color.parseColor("#FFCDD2")
+    private fun frameColors(color: CardByFrameColor): Pair<Int, Int> = when (color) {
+        CardByFrameColor.NEUTRAL -> Color.parseColor("#C8A97A") to Color.parseColor("#DDDDDD")
+        CardByFrameColor.GREEN -> Color.parseColor("#66BB6A") to Color.parseColor("#C8E6C9")
+        CardByFrameColor.BLUE -> Color.parseColor("#42A5F5") to Color.parseColor("#BBDEFB")
+        CardByFrameColor.RED -> Color.parseColor("#EF5350") to Color.parseColor("#FFCDD2")
     }
 
-    private fun drawTablePage(canvas: Canvas, config: SyllableTableConfig) {
+    private fun drawTablePage(canvas: Canvas, config: SyllableTableByConfig) {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
         val redColor = Color.parseColor("#D32F2F")
         val blueColor = Color.parseColor("#1976D2")
 
-        val rows = if (config.syllableType == SyllableType.CLUSTER)
+        val rows = if (config.syllableType == SyllableByType.CLUSTER)
             config.clusters.toList().sorted() else config.consonants.toList().sorted()
         if (rows.isEmpty()) { drawEmptyMessage(canvas); return }
 
@@ -141,31 +137,31 @@ object SyllableTablePdfDrawer {
         canvas.drawText("Дата:", margin, 40f, headerPaint)
         canvas.drawLine(margin + 30f, 42f, margin + 100f, 42f, linePaint)
 
-        val lettersStr = "Буквы: " + rows.joinToString(" ")
+        val lettersStr = "Літары: " + rows.joinToString(" ")
         val lettersWidth = headerPaint.measureText(lettersStr)
         val rectPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - lettersWidth / 2f - 10f, 25f, PAGE_WIDTH / 2f + lettersWidth / 2f + 10f, 45f), 5f, 5f, rectPaint)
         canvas.drawText(lettersStr, PAGE_WIDTH / 2f - lettersWidth / 2f, 40f, headerPaint)
 
-        canvas.drawText("Время:", PAGE_WIDTH - 120f, 40f, headerPaint)
+        canvas.drawText("Час:", PAGE_WIDTH - 120f, 40f, headerPaint)
         canvas.drawLine(PAGE_WIDTH - 85f, 42f, PAGE_WIDTH - margin, 42f, linePaint)
 
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 28f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Слоговая таблица", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText("Складовая табліца", PAGE_WIDTH / 2f, 90f, titlePaint)
 
         val subtitleText = when (config.syllableType) {
-            SyllableType.OPEN -> "читай слоги по строкам • прочитал строку — закрась кружочек"
-            SyllableType.REVERSE -> "обратные слоги: гласная впереди • прочитал строку — закрась кружочек"
-            SyllableType.CLOSED -> "закрытые слоги: третья буква в конце • прочитал строку — закрась кружочек"
-            SyllableType.CLUSTER -> "слоги со стечением согласных — читай не спеша • прочитал строку — закрась кружочек"
+            SyllableByType.OPEN -> "чытай склады па радках • прачытаў радок — замалюй кружочак"
+            SyllableByType.REVERSE -> "адваротныя склады: галосная наперадзе • прачытаў радок — замалюй кружочак"
+            SyllableByType.CLOSED -> "закрытыя склады: трэцяя літара ў канцы • прачытаў радок — замалюй кружочак"
+            SyllableByType.CLUSTER -> "склады са стеченнем зычных — чытай не спяшаючыся • прачытаў радок — замалюй кружочак"
         }
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText(subtitleText, PAGE_WIDTH / 2f, 110f, subtitlePaint)
 
-        val vowels = SyllableTableData.getVowels(config.vowelStep)
+        val vowels = SyllableTableByData.getVowels(config.vowelStep)
         val cols = vowels.size
         val tableTop = 160f
         val tableLeft = margin + 40f
@@ -179,7 +175,7 @@ object SyllableTablePdfDrawer {
 
         var sylSize = 22f
         val probe = Paint().apply { isAntiAlias = true; typeface = Typeface.DEFAULT_BOLD }
-        val longest = if (config.syllableType == SyllableType.CLUSTER) "СТЫ" else "ЛЫР"
+        val longest = if (config.syllableType == SyllableByType.CLUSTER) "СТЫ" else "ЛЫР"
         while (sylSize > 10f) {
             probe.textSize = sylSize
             if (probe.measureText(longest) <= cellW - 8f) break
@@ -238,7 +234,7 @@ object SyllableTablePdfDrawer {
         if (config.findGame && allSyllables.isNotEmpty()) {
             val bottomY = PAGE_HEIGHT - 80f
             val findPaint = Paint().apply { isAntiAlias = true; textSize = 14f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
-            canvas.drawText("🔍 Найди и обведи в таблице слоги:", margin, bottomY, findPaint)
+            canvas.drawText("🔍 Знайдзі і абвядзі ў табліцы склады:", margin, bottomY, findPaint)
 
             val rnd = if (config.findSeed == 0) Random else Random(config.findSeed)
             val picked = allSyllables.shuffled(rnd).distinct().take(3)
@@ -249,7 +245,7 @@ object SyllableTablePdfDrawer {
             val widths = picked.map { boxProbe.measureText(it) + 24f }
             val totalW = widths.sum() + gap * (picked.size - 1)
             var xOffset = PAGE_WIDTH - margin - totalW
-            val labelEnd = margin + findPaint.measureText("🔍 Найди и обведи в таблице слоги:") + 10f
+            val labelEnd = margin + findPaint.measureText("🔍 Знайдзі і абвядзі ў табліцы склады:") + 10f
             if (xOffset < labelEnd) xOffset = labelEnd
 
             picked.forEachIndexed { i, syl ->
@@ -261,7 +257,7 @@ object SyllableTablePdfDrawer {
         }
     }
 
-    private fun drawCardsPage(canvas: Canvas, config: SyllableTableConfig, syllables: List<String>, pageIdx: Int, pageCount: Int) {
+    private fun drawCardsPage(canvas: Canvas, config: SyllableTableByConfig, syllables: List<String>, pageIdx: Int, pageCount: Int) {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
         val redColor = Color.parseColor("#D32F2F")
@@ -273,13 +269,13 @@ object SyllableTablePdfDrawer {
         canvas.drawLine(margin + 30f, 42f, margin + 100f, 42f, linePaint)
 
         val consonants = config.consonants.toList().sorted()
-        val lettersStr = "Буквы: " + consonants.joinToString(" ")
+        val lettersStr = "Літары: " + consonants.joinToString(" ")
         val lw = headerPaint.measureText(lettersStr)
         val chipPaint = Paint().apply { color = Color.parseColor("#C8E6C9"); style = Paint.Style.FILL }
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - lw / 2f - 10f, 25f, PAGE_WIDTH / 2f + lw / 2f + 10f, 45f), 5f, 5f, chipPaint)
         canvas.drawText(lettersStr, PAGE_WIDTH / 2f - lw / 2f, 40f, headerPaint)
 
-        val pageStr = "Лист $pageIdx / $pageCount"
+        val pageStr = "Ліст $pageIdx / $pageCount"
         val pw = headerPaint.measureText(pageStr)
         val pageChipPaint = Paint().apply { color = Color.parseColor("#F5E6C8"); style = Paint.Style.FILL }
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - pw - 16f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, pageChipPaint)
@@ -289,9 +285,9 @@ object SyllableTablePdfDrawer {
             isAntiAlias = true; textSize = 28f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Слоговые карточки", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText("Складовыя карткі", PAGE_WIDTH / 2f, 90f, titlePaint)
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("вырежьте карточки по контуру · читайте и составляйте слова", PAGE_WIDTH / 2f, 110f, subtitlePaint)
+        canvas.drawText("выражце карткі па контуры · чытайце і складайце словы", PAGE_WIDTH / 2f, 110f, subtitlePaint)
 
         val (outerColor, innerColor) = frameColors(config.cardFrameColor)
         val gap = 24f
