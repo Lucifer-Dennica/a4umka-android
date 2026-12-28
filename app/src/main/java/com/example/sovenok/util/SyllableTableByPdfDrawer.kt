@@ -64,10 +64,14 @@ object SyllableTableByPdfDrawer {
             if (!SyllableTableByData.isClusterValid(row, vowel)) return null
             return (row + vowel.lowercase()).uppercase()
         }
+        if (config.syllableType == SyllableByType.REVERSE) {
+            if (row == "Й" && !SyllableTableByData.isValidReverseSyllable(row, vowel)) return null
+            else if (row != "Й" && !SyllableTableByData.isValidSyllable(row, vowel)) return null
+            return (vowel + row.lowercase()).uppercase()
+        }
         if (!SyllableTableByData.isValidSyllable(row, vowel)) return null
         return when (config.syllableType) {
             SyllableByType.OPEN -> (row + vowel.lowercase()).uppercase()
-            SyllableByType.REVERSE -> (vowel + row.lowercase()).uppercase()
             SyllableByType.CLOSED -> (row + vowel.lowercase() + config.closedSuffix.lowercase()).uppercase()
             else -> null
         }
@@ -80,7 +84,11 @@ object SyllableTableByPdfDrawer {
             SyllableByType.OPEN else config.syllableType
         val list = mutableListOf<String>()
         for (cons in consonants) for (vowel in vowels) {
-            if (!SyllableTableByData.isValidSyllable(cons, vowel)) continue
+            val valid = if (type == SyllableByType.REVERSE) 
+                SyllableTableByData.isValidReverseSyllable(cons, vowel)
+            else 
+                SyllableTableByData.isValidSyllable(cons, vowel)
+            if (!valid) continue
             list.add(if (type == SyllableByType.OPEN) (cons + vowel.lowercase()).uppercase()
             else (vowel + cons.lowercase()).uppercase())
         }
