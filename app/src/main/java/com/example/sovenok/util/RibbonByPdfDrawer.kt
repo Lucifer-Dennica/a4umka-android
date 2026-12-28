@@ -99,7 +99,6 @@ object RibbonByPdfDrawer {
 
     fun drawRibbon(canvas: Canvas, config: RibbonByConfig, context: Context, isAnswerKey: Boolean = false) {
         drawBackground(canvas, config)
-
         val font = Typeface.DEFAULT
         val titleFont = ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
 
@@ -154,7 +153,7 @@ object RibbonByPdfDrawer {
             missingSet.addAll(allLetters.shuffled(random).take(countToHide))
         }
 
-        val cellW = 34f; val cellH = 44f; val gap = 3f
+        val cellW = 31f; val cellH = 44f; val gap = 3f
         val colW = cellW + gap; val rowH = cellH + gap
         val vowelStartX = 40f
         val consonantStartX = vowelStartX + 5 * colW + 26f
@@ -162,7 +161,7 @@ object RibbonByPdfDrawer {
         val startY = 214f
 
         drawSectionLabel(canvas, "галосныя", vowelStartX, 5 * colW - gap, startY - 26f, startY - 14f, COL_RED)
-        drawSectionLabel(canvas, "зычныя", consonantStartX, 11 * colW - gap, startY - 26f, startY - 14f, COL_BLUE)
+        drawSectionLabel(canvas, "зычныя", consonantStartX, 15 * colW - gap, startY - 26f, startY - 14f, COL_BLUE)
         drawSectionLabel(canvas, "знакі", signX, cellW, startY - 26f, startY - 14f, Color.parseColor("#8D6E63"))
 
         val iconPaint = Paint().apply { isAntiAlias = true; textSize = 18f; textAlign = Paint.Align.CENTER }
@@ -177,7 +176,7 @@ object RibbonByPdfDrawer {
             drawColoredCell(canvas, letter, config, consonantStartX + i * colW, startY, cellW, cellH, font, missing = letter.char in missingSet)
         }
         RibbonByData.bottomConsonants.forEachIndexed { i, letter ->
-            drawColoredCell(canvas, letter, config, consonantStartX + (i + 5) * colW, startY + rowH, cellW, cellH, font, missing = letter.char in missingSet)
+            drawColoredCell(canvas, letter, config, consonantStartX + (i + 6) * colW, startY + rowH, cellW, cellH, font, missing = letter.char in missingSet)
         }
         RibbonByData.signs.forEachIndexed { i, letter ->
             drawColoredCell(canvas, letter, config, signX, startY + i * rowH, cellW, cellH, font, missing = false)
@@ -201,7 +200,7 @@ object RibbonByPdfDrawer {
         else "Галосныя — чырвоным, заўсёды цвёрдыя — сінім, заўсёды мяккія — зялёным, цвёрдыя або мяккія — напалам: сінім і зялёным"
         drawTitle(canvas, title, subtitle, titleFont)
 
-        val cellW = 34f; val cellH = 44f; val gap = 3f
+        val cellW = 31f; val cellH = 44f; val gap = 3f
         val colW = cellW + gap; val rowH = cellH + gap
         val vowelStartX = 40f
         val consonantStartX = vowelStartX + 5 * colW + 26f
@@ -209,7 +208,7 @@ object RibbonByPdfDrawer {
         val startY = 214f
 
         drawSectionLabel(canvas, "галосныя", vowelStartX, 5 * colW - gap, startY - 26f, startY - 14f, COL_RED)
-        drawSectionLabel(canvas, "зычныя", consonantStartX, 11 * colW - gap, startY - 26f, startY - 14f, COL_BLUE)
+        drawSectionLabel(canvas, "зычныя", consonantStartX, 15 * colW - gap, startY - 26f, startY - 14f, COL_BLUE)
         drawSectionLabel(canvas, "знакі", signX, cellW, startY - 26f, startY - 14f, Color.parseColor("#8D6E63"))
 
         val iconPaint = Paint().apply { isAntiAlias = true; textSize = 18f; textAlign = Paint.Align.CENTER }
@@ -224,7 +223,7 @@ object RibbonByPdfDrawer {
             drawColoredCell(canvas, letter, config, consonantStartX + i * colW, startY, cellW, cellH, font, filled = isAnswerKey)
         }
         RibbonByData.bottomConsonants.forEachIndexed { i, letter ->
-            drawColoredCell(canvas, letter, config, consonantStartX + (i + 5) * colW, startY + rowH, cellW, cellH, font, filled = isAnswerKey)
+            drawColoredCell(canvas, letter, config, consonantStartX + (i + 6) * colW, startY + rowH, cellW, cellH, font, filled = isAnswerKey)
         }
         RibbonByData.signs.forEachIndexed { i, letter ->
             drawColoredCell(canvas, letter, config, signX, startY + i * rowH, cellW, cellH, font, filled = isAnswerKey)
@@ -375,7 +374,7 @@ object RibbonByPdfDrawer {
         var y = top + 34f
 
         legendItem(canvas, col1, y, colored, LegendKind.RED, "галосныя", " — А О У Ы Э — пасля цвёрдых,", "Я Ё Ю І Е — пасля мяккіх"); y += lh + 16f
-        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й Ч"); y += lh
+        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й Ў Ч"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.WHITE, "гука не абазначае", " — Ь"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.ICON_HEADPHONES, "", "ніжні рад зычных — глухія")
 
@@ -450,10 +449,10 @@ object RibbonByPdfDrawer {
     )
 
     private fun getBoardPages(): List<BoardPage> {
-        val sonorants = RibbonByData.topConsonants.subList(0, 5)
-        val pairedVoiced = RibbonByData.topConsonants.subList(5, 11)
-        val pairedVoiceless = RibbonByData.bottomConsonants.subList(0, 6)
-        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(6, 9)
+        val sonorants = RibbonByData.topConsonants.subList(0, 6)        
+        val pairedVoiced = RibbonByData.topConsonants.subList(6, 12)     
+        val pairedVoiceless = RibbonByData.bottomConsonants.subList(0, 6) 
+        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(6, 9) 
         val signsVertical = RibbonByData.signs.map { listOf(it) }
 
         return listOf(
@@ -491,7 +490,6 @@ object RibbonByPdfDrawer {
 
     private fun drawBoardPage(canvas: Canvas, config: RibbonByConfig, page: BoardPage, pageNum: Int, totalPages: Int, context: Context) {
         drawBackground(canvas, config)
-
         val titleFont = ResourcesCompat.getFont(context, R.font.caveat_regular) ?: Typeface.DEFAULT
         val font = Typeface.DEFAULT
 
