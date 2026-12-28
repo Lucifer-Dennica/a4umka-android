@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -132,12 +133,12 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             LetterByDropdown(
                                 label = LocalizedStrings.get(currentLang, "from"), selectedIndex = config.startLetterIndex,
-                                onSelect = { config = config.copy(startLetterIndex = it.coerceAtMost(config.endLetterIndex)) },
+                                onSelect = { idx -> config = config.copy(startLetterIndex = idx.coerceAtMost(config.endLetterIndex)) },
                                 modifier = Modifier.weight(1f)
                             )
                             LetterByDropdown(
                                 label = LocalizedStrings.get(currentLang, "to"), selectedIndex = config.endLetterIndex,
-                                onSelect = { config = config.copy(endLetterIndex = it.coerceAtLeast(config.startLetterIndex)) },
+                                onSelect = { idx -> config = config.copy(endLetterIndex = idx.coerceAtLeast(config.startLetterIndex)) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -239,6 +240,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                                     )
                                 }
                             }
+                        }
                         if (config.iconPack == 3) {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
@@ -251,7 +253,7 @@ fun AlphabetByGeneratorScreen(onBack: () -> Unit) {
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(LocalizedStrings.get(currentLang, "refresh_images"))
                             }
-                        }    
+                        }
                     }
                 }
             }
