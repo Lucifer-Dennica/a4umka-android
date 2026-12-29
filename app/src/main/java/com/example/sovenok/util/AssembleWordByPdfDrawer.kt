@@ -12,21 +12,21 @@ import android.graphics.pdf.PdfDocument
 import com.example.sovenok.data.*
 import kotlin.math.ceil
 
-object AssembleWordPdfDrawer {
+object AssembleWordByPdfDrawer {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
 
-    private val VOWELS = setOf('а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я')
+    private val VOWELS = setOf('а', 'е', 'ё', 'і', 'о', 'у', 'ы', 'э', 'ю', 'я')
 
-    fun generatePreview(config: AssembleWordConfig, context: Context): List<Bitmap> {
+    fun generatePreview(config: AssembleWordByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val words = AssembleWordData.getWordsForTask(config)
+        val words = AssembleWordByData.getWordsForTask(config)
         var bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
         var canvas = Canvas(bmp)
         canvas.drawColor(Color.WHITE)
         drawMainPage(canvas, config, words)
         pages.add(bmp)
-        if (config.addAnswerSheet && config.taskType != AssembleTaskType.CARDS) {
+        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
             bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
             canvas = Canvas(bmp)
             canvas.drawColor(Color.WHITE)
@@ -36,15 +36,15 @@ object AssembleWordPdfDrawer {
         return pages
     }
 
-    fun drawDocument(document: PdfDocument, config: AssembleWordConfig, context: Context) {
+    fun drawDocument(document: PdfDocument, config: AssembleWordByConfig, context: Context) {
         var pageNum = 1
-        val words = AssembleWordData.getWordsForTask(config)
+        val words = AssembleWordByData.getWordsForTask(config)
         var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
         var page = document.startPage(pageInfo)
         page.canvas.drawColor(Color.WHITE)
         drawMainPage(page.canvas, config, words)
         document.finishPage(page)
-        if (config.addAnswerSheet && config.taskType != AssembleTaskType.CARDS) {
+        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
             pageNum++
             pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
             page = document.startPage(pageInfo)
@@ -84,14 +84,14 @@ object AssembleWordPdfDrawer {
         return total
     }
 
-    private fun fitPictureWords(words: List<WordItem>): List<WordItem> {
+    private fun fitPictureWords(words: List<WordByItem>): List<WordByItem> {
         val boxH = 45f
         val rowGap = 16f
         val groupGap = 34f
         val startY = 160f
         val bottomLimit = PAGE_HEIGHT - 50f
         var y = startY
-        val result = mutableListOf<WordItem>()
+        val result = mutableListOf<WordByItem>()
         for (w in words) {
             val rows = ceil(w.syllables.size / 3f).toInt()
             val h = rows * boxH + (rows - 1) * rowGap
@@ -102,10 +102,10 @@ object AssembleWordPdfDrawer {
         return result
     }
 
-    private fun drawMainPage(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawMainPage(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
-        val displayWords = if (config.taskType == AssembleTaskType.PICTURE) fitPictureWords(words) else words
+        val displayWords = if (config.taskType == AssembleByTaskType.PICTURE) fitPictureWords(words) else words
 
         val headerPaint = Paint().apply { isAntiAlias = true; textSize = 10f; color = Color.DKGRAY; typeface = Typeface.DEFAULT }
         val linePaint = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
@@ -116,38 +116,38 @@ object AssembleWordPdfDrawer {
         canvas.drawText("Дата:", margin + 8f, 39f, headerPaint)
         canvas.drawLine(margin + 42f, 38f, margin + 100f, 38f, linePaint)
 
-        val countStr = "Слов: ${displayWords.size}"
+        val countStr = "Слоў: ${displayWords.size}"
         val countWidth = headerPaint.measureText(countStr)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipFillPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipBorderPaint)
         canvas.drawText(countStr, PAGE_WIDTH / 2f - countWidth / 2f, 39f, headerPaint)
 
         canvas.drawRoundRect(RectF(PAGE_WIDTH - margin - 110f, 25f, PAGE_WIDTH - margin, 45f), 5f, 5f, chipBorderPaint)
-        canvas.drawText("Время:", PAGE_WIDTH - margin - 102f, 39f, headerPaint)
+        canvas.drawText("Час:", PAGE_WIDTH - margin - 102f, 39f, headerPaint)
         canvas.drawLine(PAGE_WIDTH - margin - 58f, 38f, PAGE_WIDTH - margin - 10f, 38f, linePaint)
 
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 32f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Собери слово", PAGE_WIDTH / 2f, 90f, titlePaint)
+        canvas.drawText("Складзі слова", PAGE_WIDTH / 2f, 90f, titlePaint)
 
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         val subtitle = when (config.taskType) {
-            AssembleTaskType.CONNECT -> "проведи линии от слога к слогу — получатся слова"
-            AssembleTaskType.PICTURE -> "посмотри на картинку, расставь слоги и впиши слово в клеточки"
-            AssembleTaskType.CARDS -> "разрежь карточки по пунктиру и собери из них слова"
+            AssembleByTaskType.CONNECT -> "правядзі лініі ад склада да склада — атрымаюцца словы"
+            AssembleByTaskType.PICTURE -> "паглядзі на малюнак, расстаў склады і ўпішы слова ў клетачкі"
+            AssembleByTaskType.CARDS -> "разраж карткі па пункціры і складзі з іх словы"
         }
         canvas.drawText(subtitle, PAGE_WIDTH / 2f, 110f, subtitlePaint)
 
         when (config.taskType) {
-            AssembleTaskType.CONNECT -> drawConnectTask(canvas, config, displayWords)
-            AssembleTaskType.PICTURE -> drawPictureTask(canvas, config, displayWords)
-            AssembleTaskType.CARDS -> drawCardsTask(canvas, config, displayWords)
+            AssembleByTaskType.CONNECT -> drawConnectTask(canvas, config, displayWords)
+            AssembleByTaskType.PICTURE -> drawPictureTask(canvas, config, displayWords)
+            AssembleByTaskType.CARDS -> drawCardsTask(canvas, config, displayWords)
         }
     }
 
-    private fun drawConnectTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawConnectTask(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
         val startY = 170f
         val rowHeight = 75f
         val textPaint = Paint().apply { isAntiAlias = true; textSize = 22f; typeface = Typeface.DEFAULT_BOLD }
@@ -201,7 +201,7 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    private fun drawPictureTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawPictureTask(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
         val margin = 40f
         val startY = 160f
         val boxW = 70f
@@ -257,7 +257,7 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    private fun drawCardsTask(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawCardsTask(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
         val margin = 40f
         val textSize = 32f
         val textPaint = Paint().apply { isAntiAlias = true; this.textSize = textSize; typeface = Typeface.DEFAULT_BOLD }
@@ -276,7 +276,7 @@ object AssembleWordPdfDrawer {
         val rows = ceil(allSyllables.size / cols.toFloat()).toInt().coerceAtMost(4)
 
         val footerPaint = Paint().apply { isAntiAlias = true; this.textSize = 13f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val prefix = "✂ Разрежь по пунктиру и собери слова: "
+        val prefix = "✂ Разраж па пункціры і складзі словы: "
         val list = words.joinToString(" · ") { "${it.emoji} ${it.word.uppercase()}" }
         val footerY = PAGE_HEIGHT - 70f
 
@@ -306,17 +306,17 @@ object AssembleWordPdfDrawer {
         }
     }
 
-    private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordConfig, words: List<WordItem>) {
+    private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
         val textColor = Color.parseColor("#33691E")
 
         val titlePaint = Paint().apply {
             isAntiAlias = true; textSize = 32f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Ответ", PAGE_WIDTH / 2f, 80f, titlePaint)
+        canvas.drawText("Адказ", PAGE_WIDTH / 2f, 80f, titlePaint)
 
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("слова, которые должны получиться", PAGE_WIDTH / 2f, 105f, subtitlePaint)
+        canvas.drawText("словы, якія павінны атрымацца", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
         val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f; textAlign = Paint.Align.CENTER }
         val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD }
