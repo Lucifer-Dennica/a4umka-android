@@ -15,6 +15,8 @@ object LocalizedStrings {
 
         "refresh" to "Обновить",
         "assemble_sheets" to "Листов",
+        "assemble_compact" to "Экономия листов",
+        "assemble_compact_sub" to "Все ответы на одном листе в 2 колонки",
 
         // алфавит
         "alphabet_title" to "Алфавит-плакат",
@@ -408,6 +410,8 @@ object LocalizedStrings {
 
         "refresh" to "Абнавіць",
         "assemble_sheets" to "Лістоў",
+        "assemble_compact" to "Эканомія лістоў",
+        "assemble_compact_sub" to "Усе адказы на адным лісце ў 2 слупкі",
 
         // алфавит
         "alphabet_title" to "Алфавіт-плакат",
