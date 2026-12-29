@@ -341,7 +341,7 @@ object AssembleWordByPdfDrawer {
 
     private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>, compact: Boolean = false) {
         if (words.isEmpty()) return
-        val margin = 40f
+        val margin = if (compact) 24f else 40f
         val textColor = Color.parseColor("#33691E")
 
         val titlePaint = Paint().apply {
@@ -354,42 +354,58 @@ object AssembleWordByPdfDrawer {
         canvas.drawText(if (compact) "усе словы на адным лісце" else "словы, якія павінны атрымацца", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
         val cols = if (compact) 2 else 1
-        val colGap = 28f
-        val colW = (PAGE_WIDTH - margin * 2 - colGap * (cols - 1)) / cols
-        val emojiSize = if (compact) 16f else 22f
-        val sylSize = if (compact) 14f else 20f
-        val arrowSize = if (compact) 16f else 20f
-        val wordSize = if (compact) 18f else 24f
+        val colGap = 24f
+        var emojiSize = if (compact) 16f else 22f
+        var sylSize = if (compact) 14f else 20f
+        var arrowSize = if (compact) 16f else 20f
+        var wordSize = if (compact) 18f else 24f
         val rowHeight = if (compact) 46f else 80f
         val startY = if (compact) 140f else 180f
         val gap = if (compact) 10f else 18f
         val emojiColW = if (compact) 20f else 28f
 
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = emojiSize; textAlign = Paint.Align.CENTER }
-        val sylPaint = Paint().apply { isAntiAlias = true; textSize = sylSize; typeface = Typeface.DEFAULT_BOLD }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = arrowSize; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = Typeface.DEFAULT_BOLD }
+        val emojiPaint = Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER }
+        val sylPaint = Paint().apply { isAntiAlias = true; typeface = Typeface.DEFAULT_BOLD }
+        val arrowPaint = Paint().apply { isAntiAlias = true; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; color = textColor; typeface = Typeface.DEFAULT_BOLD }
+
+        emojiPaint.textSize = emojiSize
+        sylPaint.textSize = sylSize
+        arrowPaint.textSize = arrowSize
+        wordPaint.textSize = wordSize
 
         val half = ceil(words.size / cols.toFloat()).toInt()
+        val slice0 = words.subList(0, minOf(half, words.size))
+        val slice1 = if (cols == 2) words.subList(minOf(half, words.size), words.size) else emptyList()
+
+        var w0 = answerColWidth(slice0, sylSize, wordSize, arrowSize, emojiColW, gap, config.colorSyllables, sylPaint, wordPaint, arrowPaint)
+        var w1 = answerColWidth(slice1, sylSize, wordSize, arrowSize, emojiColW, gap, config.colorSyllables, sylPaint, wordPaint, arrowPaint)
+        if (cols == 2) {
+            val need = margin * 2 + w0 + colGap + w1
+            if (need > PAGE_WIDTH) {
+                val scale = (PAGE_WIDTH - margin * 2 - colGap) / (w0 + w1)
+                emojiSize *= scale; sylSize *= scale; arrowSize *= scale; wordSize *= scale
+                emojiPaint.textSize = emojiSize; sylPaint.textSize = sylSize
+                arrowPaint.textSize = arrowSize; wordPaint.textSize = wordSize
+                w0 = answerColWidth(slice0, sylSize, wordSize, arrowSize, emojiColW, gap, config.colorSyllables, sylPaint, wordPaint, arrowPaint)
+                w1 = answerColWidth(slice1, sylSize, wordSize, arrowSize, emojiColW, gap, config.colorSyllables, sylPaint, wordPaint, arrowPaint)
+            }
+        }
+
+        val leftXs = if (cols == 1) listOf((PAGE_WIDTH - w0) / 2f)
+        else listOf(margin, margin + w0 + colGap)
+
+        val slices = listOf(slice0, slice1)
         for (col in 0 until cols) {
-            val from = col * half
-            val to = minOf(from + half, words.size)
-            if (from >= to) continue
-            val slice = words.subList(from, to)
+            val slice = slices[col]
+            if (slice.isEmpty()) continue
+            val startX = leftXs[col]
+            val emojiX = startX + emojiColW / 2f
+            val sylX = startX + emojiColW + gap
             val maxSylW = slice.maxOf {
                 measureColoredSyllable(it.syllables.joinToString("-").uppercase(), sylSize, sylPaint, config.colorSyllables)
             }
-            val maxWordW = slice.maxOf { wordPaint.measureText(it.word.uppercase()) }
             val arrowW = arrowPaint.measureText("→")
-            val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
-            val colLeft = margin + col * (colW + colGap)
-            val startX = when {
-                cols == 1 -> colLeft + (colW - totalW) / 2f
-                col == 0 -> colLeft + 8f
-                else -> colLeft + colW - totalW - 8f
-            }
-            val emojiX = startX + emojiColW / 2f
-            val sylX = startX + emojiColW + gap
             val arrowX = sylX + maxSylW + gap + arrowW / 2f
             val wordX = sylX + maxSylW + gap + arrowW + gap
             for (i in slice.indices) {
@@ -406,10 +422,24 @@ object AssembleWordByPdfDrawer {
     }
 
     private fun answerChunks(words: List<WordByItem>, compact: Boolean): List<List<WordByItem>> {
-        val rowsPerCol = if (compact) 14 else 7
-        val cols = if (compact) 2 else 1
-        val perSheet = rowsPerCol * cols
+        if (!compact) return listOf(words)
+        val rowsPerCol = 14
+        val perSheet = rowsPerCol * 2
         if (words.size <= perSheet) return listOf(words)
         return words.chunked(perSheet)
+    }
+
+    private fun answerColWidth(
+        slice: List<WordByItem>, sylSize: Float, wordSize: Float, arrowSize: Float,
+        emojiColW: Float, gap: Float, colorize: Boolean,
+        sylPaint: Paint, wordPaint: Paint, arrowPaint: Paint
+    ): Float {
+        if (slice.isEmpty()) return 0f
+        val maxSylW = slice.maxOf {
+            measureColoredSyllable(it.syllables.joinToString("-").uppercase(), sylSize, sylPaint, colorize)
+        }
+        val maxWordW = slice.maxOf { wordPaint.measureText(it.word.uppercase()) }
+        val arrowW = arrowPaint.measureText("→")
+        return emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
     }
 } 
