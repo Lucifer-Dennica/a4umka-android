@@ -330,4 +330,14 @@ object PdfExporter {
         }
         return saveDocument(context, document, fileName)
     }
+
+    fun exportAssembleWordBy(context: Context, config: AssembleWordByConfig, lang: LocaleManager.Language): String? {
+        val document = PdfDocument()
+        AssembleWordByPdfDrawer.drawDocument(document, config, context)
+        val fileName = when (lang) {
+            LocaleManager.Language.RU -> "Собери_слово_${System.currentTimeMillis()}.pdf"
+            LocaleManager.Language.BE -> "Складзі_слова_${System.currentTimeMillis()}.pdf"
+        }
+        return saveDocument(context, document, fileName)
+    }
 }
