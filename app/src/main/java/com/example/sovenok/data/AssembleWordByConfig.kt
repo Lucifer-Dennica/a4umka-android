@@ -1,11 +1,11 @@
 package com.example.sovenok.data
 
-enum class AssembleTaskType { CONNECT, PICTURE, CARDS }
-enum class AssembleDifficulty { EASY, MEDIUM, HARD, SUPER_HARD }
+enum class AssembleByTaskType { CONNECT, PICTURE, CARDS }
+enum class AssembleByDifficulty { EASY, MEDIUM, HARD, SUPER_HARD }
 
-data class AssembleWordConfig(
-    val taskType: AssembleTaskType = AssembleTaskType.CONNECT,
-    val difficulty: AssembleDifficulty = AssembleDifficulty.EASY,
+data class AssembleWordByConfig(
+    val taskType: AssembleByTaskType = AssembleByTaskType.CONNECT,
+    val difficulty: AssembleByDifficulty = AssembleByDifficulty.EASY,
     val colorSyllables: Boolean = true,
     val firstStepVowelsOnly: Boolean = false,
     val emojiHints: Boolean = false,
@@ -13,18 +13,18 @@ data class AssembleWordConfig(
     val wordCount: Int = 7
 ) {
     fun maxWordCount(): Int = when (taskType) {
-        AssembleTaskType.CONNECT -> 8
-        AssembleTaskType.CARDS -> when (difficulty) {
-            AssembleDifficulty.EASY -> 8
-            AssembleDifficulty.MEDIUM -> 5
-            AssembleDifficulty.HARD -> 5
-            AssembleDifficulty.SUPER_HARD -> 4
+        AssembleByTaskType.CONNECT -> 8
+        AssembleByTaskType.CARDS -> when (difficulty) {
+            AssembleByDifficulty.EASY -> 8
+            AssembleByDifficulty.MEDIUM -> 5
+            AssembleByDifficulty.HARD -> 5
+            AssembleByDifficulty.SUPER_HARD -> 4
         }
-        AssembleTaskType.PICTURE -> when (difficulty) {
-            AssembleDifficulty.EASY -> 8
-            AssembleDifficulty.MEDIUM -> 8
-            AssembleDifficulty.HARD -> 8
-            AssembleDifficulty.SUPER_HARD -> 5
+        AssembleByTaskType.PICTURE -> when (difficulty) {
+            AssembleByDifficulty.EASY -> 8
+            AssembleByDifficulty.MEDIUM -> 8
+            AssembleByDifficulty.HARD -> 8
+            AssembleByDifficulty.SUPER_HARD -> 5
         }
     }
 }
