@@ -20,6 +20,7 @@ object AssembleWordByPdfDrawer {
 
     fun generatePreview(config: AssembleWordByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
+        val wantAnswers = config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS
         for (s in 0 until config.sheetCount) {
             val words = AssembleWordByData.getWordsForTask(config, s)
             val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
@@ -27,20 +28,28 @@ object AssembleWordByPdfDrawer {
             canvas.drawColor(Color.WHITE)
             drawMainPage(canvas, config, words, s, config.sheetCount)
             pages.add(bmp)
+            if (wantAnswers && !config.compactAnswers) {
+                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val ansCanvas = Canvas(ansBmp)
+                ansCanvas.drawColor(Color.WHITE)
+                drawAnswerSheet(ansCanvas, config, words, compact = false)
+                pages.add(ansBmp)
+            }
         }
-        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
+        if (wantAnswers && config.compactAnswers) {
             val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
-            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bmp)
-            canvas.drawColor(Color.WHITE)
-            drawAnswerSheet(canvas, config, allWords)
-            pages.add(bmp)
+            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val ansCanvas = Canvas(ansBmp)
+            ansCanvas.drawColor(Color.WHITE)
+            drawAnswerSheet(ansCanvas, config, allWords, compact = true)
+            pages.add(ansBmp)
         }
         return pages
     }
 
     fun drawDocument(document: PdfDocument, config: AssembleWordByConfig, context: Context) {
         var pageNum = 1
+        val wantAnswers = config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS
         for (s in 0 until config.sheetCount) {
             val words = AssembleWordByData.getWordsForTask(config, s)
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
@@ -48,14 +57,21 @@ object AssembleWordByPdfDrawer {
             page.canvas.drawColor(Color.WHITE)
             drawMainPage(page.canvas, config, words, s, config.sheetCount)
             document.finishPage(page)
+            if (wantAnswers && !config.compactAnswers) {
+                val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                val ansPage = document.startPage(ansInfo)
+                ansPage.canvas.drawColor(Color.WHITE)
+                drawAnswerSheet(ansPage.canvas, config, words, compact = false)
+                document.finishPage(ansPage)
+            }
         }
-        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
+        if (wantAnswers && config.compactAnswers) {
             val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
-            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-            val page = document.startPage(pageInfo)
-            page.canvas.drawColor(Color.WHITE)
-            drawAnswerSheet(page.canvas, config, allWords)
-            document.finishPage(page)
+            val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
+            val ansPage = document.startPage(ansInfo)
+            ansPage.canvas.drawColor(Color.WHITE)
+            drawAnswerSheet(ansPage.canvas, config, allWords, compact = true)
+            document.finishPage(ansPage)
         }
     }
 
@@ -311,52 +327,63 @@ object AssembleWordByPdfDrawer {
         }
     }
 
-    private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
+    private fun drawAnswerSheet(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>, compact: Boolean = false) {
+        if (words.isEmpty()) return
+        val margin = 40f
         val textColor = Color.parseColor("#33691E")
 
         val titlePaint = Paint().apply {
-            isAntiAlias = true; textSize = 32f; color = textColor
+            isAntiAlias = true; textSize = if (compact) 26f else 32f; color = textColor
             typeface = Typeface.create("cursive", Typeface.BOLD); textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Адказ", PAGE_WIDTH / 2f, 80f, titlePaint)
+        canvas.drawText("Адказы", PAGE_WIDTH / 2f, 80f, titlePaint)
 
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 12f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
-        canvas.drawText("словы, якія павінны атрымацца", PAGE_WIDTH / 2f, 105f, subtitlePaint)
+        canvas.drawText(if (compact) "усе словы на адным лісце" else "словы, якія павінны атрымацца", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
-        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = 22f; textAlign = Paint.Align.CENTER }
-        val sylPaint = Paint().apply { isAntiAlias = true; textSize = 20f; typeface = Typeface.DEFAULT_BOLD }
-        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = 20f; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
-        val wordPaint = Paint().apply { isAntiAlias = true; textSize = 24f; color = textColor; typeface = Typeface.DEFAULT_BOLD }
+        val cols = if (compact) 2 else 1
+        val colW = (PAGE_WIDTH - margin * 2) / cols
+        val emojiSize = if (compact) 16f else 22f
+        val sylSize = if (compact) 14f else 20f
+        val arrowSize = if (compact) 16f else 20f
+        val wordSize = if (compact) 18f else 24f
+        val rowHeight = if (compact) 46f else 80f
+        val startY = if (compact) 140f else 180f
+        val gap = if (compact) 10f else 18f
+        val emojiColW = if (compact) 20f else 28f
 
-        val startY = 180f
-        val rowHeight = 80f
-        val gap = 18f
+        val emojiPaint = Paint().apply { isAntiAlias = true; textSize = emojiSize; textAlign = Paint.Align.CENTER }
+        val sylPaint = Paint().apply { isAntiAlias = true; textSize = sylSize; typeface = Typeface.DEFAULT_BOLD }
+        val arrowPaint = Paint().apply { isAntiAlias = true; textSize = arrowSize; color = Color.DKGRAY; textAlign = Paint.Align.CENTER }
+        val wordPaint = Paint().apply { isAntiAlias = true; textSize = wordSize; color = textColor; typeface = Typeface.DEFAULT_BOLD }
 
-        val emojiColW = 28f
-        val maxSylW = words.maxOf {
-            measureColoredSyllable(it.syllables.joinToString("-").uppercase(), 20f, sylPaint, config.colorSyllables)
-        }
-        val maxWordW = words.maxOf { wordPaint.measureText(it.word.uppercase()) }
-        val arrowW = arrowPaint.measureText("→")
-
-        val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
-        val startX = (PAGE_WIDTH - totalW) / 2f
-
-        val emojiX = startX + emojiColW / 2f
-        val sylX = startX + emojiColW + gap
-        val arrowX = sylX + maxSylW + gap + arrowW / 2f
-        val wordX = sylX + maxSylW + gap + arrowW + gap
-
-        for (i in words.indices) {
-            val word = words[i]
-            val y = startY + i * rowHeight
-            val fullWord = word.syllables.joinToString("-").uppercase()
-            val joined = word.word.uppercase()
-
-            canvas.drawText(word.emoji, emojiX, y + 8f, emojiPaint)
-            drawColoredSyllable(canvas, sylX, y + 8f, fullWord, 20f, sylPaint, config.colorSyllables)
-            canvas.drawText("→", arrowX, y + 8f, arrowPaint)
-            canvas.drawText(joined, wordX, y + 8f, wordPaint)
+        val half = ceil(words.size / cols.toFloat()).toInt()
+        for (col in 0 until cols) {
+            val from = col * half
+            val to = minOf(from + half, words.size)
+            if (from >= to) continue
+            val slice = words.subList(from, to)
+            val maxSylW = slice.maxOf {
+                measureColoredSyllable(it.syllables.joinToString("-").uppercase(), sylSize, sylPaint, config.colorSyllables)
+            }
+            val maxWordW = slice.maxOf { wordPaint.measureText(it.word.uppercase()) }
+            val arrowW = arrowPaint.measureText("→")
+            val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
+            val colLeft = margin + col * colW
+            val startX = colLeft + (colW - totalW) / 2f
+            val emojiX = startX + emojiColW / 2f
+            val sylX = startX + emojiColW + gap
+            val arrowX = sylX + maxSylW + gap + arrowW / 2f
+            val wordX = sylX + maxSylW + gap + arrowW + gap
+            for (i in slice.indices) {
+                val word = slice[i]
+                val y = startY + i * rowHeight
+                val fullWord = word.syllables.joinToString("-").uppercase()
+                val joined = word.word.uppercase()
+                canvas.drawText(word.emoji, emojiX, y + 8f, emojiPaint)
+                drawColoredSyllable(canvas, sylX, y + 8f, fullWord, sylSize, sylPaint, config.colorSyllables)
+                canvas.drawText("→", arrowX, y + 8f, arrowPaint)
+                canvas.drawText(joined, wordX, y + 8f, wordPaint)
+            }
         }
     }
-}
