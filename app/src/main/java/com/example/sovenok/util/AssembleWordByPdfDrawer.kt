@@ -29,20 +29,26 @@ object AssembleWordByPdfDrawer {
             drawMainPage(canvas, config, words, s, config.sheetCount)
             pages.add(bmp)
             if (wantAnswers && !config.compactAnswers) {
-                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-                val ansCanvas = Canvas(ansBmp)
-                ansCanvas.drawColor(Color.WHITE)
-                drawAnswerSheet(ansCanvas, config, words, compact = false)
-                pages.add(ansBmp)
+                for (chunk in answerChunks(words, false)) {
+                    val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                    val ansCanvas = Canvas(ansBmp)
+                    ansCanvas.drawColor(Color.WHITE)
+                    drawAnswerSheet(ansCanvas, config, chunk, compact = false)
+                    pages.add(ansBmp)
+                }
             }
         }
         if (wantAnswers && config.compactAnswers) {
-            val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
-            val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            val ansCanvas = Canvas(ansBmp)
-            ansCanvas.drawColor(Color.WHITE)
-            drawAnswerSheet(ansCanvas, config, allWords, compact = true)
-            pages.add(ansBmp)
+            val allWords = (0 until config.sheetCount)
+                .flatMap { AssembleWordByData.getWordsForTask(config, it) }
+                .distinctBy { it.word }
+            for (chunk in answerChunks(allWords, true)) {
+                val ansBmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+                val ansCanvas = Canvas(ansBmp)
+                ansCanvas.drawColor(Color.WHITE)
+                drawAnswerSheet(ansCanvas, config, chunk, compact = true)
+                pages.add(ansBmp)
+            }
         }
         return pages
     }
@@ -58,20 +64,26 @@ object AssembleWordByPdfDrawer {
             drawMainPage(page.canvas, config, words, s, config.sheetCount)
             document.finishPage(page)
             if (wantAnswers && !config.compactAnswers) {
-                val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
-                val ansPage = document.startPage(ansInfo)
-                ansPage.canvas.drawColor(Color.WHITE)
-                drawAnswerSheet(ansPage.canvas, config, words, compact = false)
-                document.finishPage(ansPage)
+                for (chunk in answerChunks(words, false)) {
+                    val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                    val ansPage = document.startPage(ansInfo)
+                    ansPage.canvas.drawColor(Color.WHITE)
+                    drawAnswerSheet(ansPage.canvas, config, chunk, compact = false)
+                    document.finishPage(ansPage)
+                }
             }
         }
         if (wantAnswers && config.compactAnswers) {
-            val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
-            val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-            val ansPage = document.startPage(ansInfo)
-            ansPage.canvas.drawColor(Color.WHITE)
-            drawAnswerSheet(ansPage.canvas, config, allWords, compact = true)
-            document.finishPage(ansPage)
+            val allWords = (0 until config.sheetCount)
+                .flatMap { AssembleWordByData.getWordsForTask(config, it) }
+                .distinctBy { it.word }
+            for (chunk in answerChunks(allWords, true)) {
+                val ansInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+                val ansPage = document.startPage(ansInfo)
+                ansPage.canvas.drawColor(Color.WHITE)
+                drawAnswerSheet(ansPage.canvas, config, chunk, compact = true)
+                document.finishPage(ansPage)
+            }
         }
     }
 
@@ -392,5 +404,12 @@ object AssembleWordByPdfDrawer {
                 canvas.drawText(joined, wordX, y + 8f, wordPaint)
             }
         }
+        
+    private fun answerChunks(words: List<WordByItem>, compact: Boolean): List<List<WordByItem>> {
+        val rowsPerCol = if (compact) 14 else 7
+        val cols = if (compact) 2 else 1
+        val perSheet = rowsPerCol * cols
+        if (words.size <= perSheet) return listOf(words)
+        return words.chunked(perSheet)
     }
 }
