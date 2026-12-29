@@ -13,6 +13,9 @@ object LocalizedStrings {
         "task_letter_ribbon-by_title" to "Лента букв",
         "task_letter_ribbon-by_desc" to "Гласные и согласные, звонкие и глухие",
 
+        "refresh" to "Обновить",
+        "assemble_sheets" to "Листов",
+
         // алфавит
         "alphabet_title" to "Алфавит-плакат",
         "sheet_type" to "Вид листа",
@@ -402,6 +405,9 @@ object LocalizedStrings {
         "task_alphabet-by_desc" to "Генератар плакатаў і картак з літарамі",
         "task_letter_ribbon-by_title" to "Стужка літар",
         "task_letter_ribbon-by_desc" to "Галосныя і зычныя, звонкія і глухія",
+
+        "refresh" to "Абнавіць",
+        "assemble_sheets" to "Лістоў",
 
         // алфавит
         "alphabet_title" to "Алфавіт-плакат",
