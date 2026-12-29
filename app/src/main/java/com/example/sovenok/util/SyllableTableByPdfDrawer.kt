@@ -164,7 +164,7 @@ object SyllableTableByPdfDrawer {
             SyllableByType.OPEN -> "чытай склады па радках • прачытаў радок — замалюй кружочак"
             SyllableByType.REVERSE -> "адваротныя склады: галосная наперадзе • прачытаў радок — замалюй кружочак"
             SyllableByType.CLOSED -> "закрытыя склады: трэцяя літара ў канцы • прачытаў радок — замалюй кружочак"
-            SyllableByType.CLUSTER -> "склады са стеченнем зычных — чытай не спяшаючыся • прачытаў радок — замалюй кружочак"
+            SyllableByType.CLUSTER -> "склады са спалучэннем зычных — чытай не спяшаючыся • прачытаў радок — замалюй кружочак"
         }
         val subtitlePaint = Paint().apply { isAntiAlias = true; textSize = 11f; color = Color.GRAY; textAlign = Paint.Align.CENTER }
         canvas.drawText(subtitleText, PAGE_WIDTH / 2f, 110f, subtitlePaint)
