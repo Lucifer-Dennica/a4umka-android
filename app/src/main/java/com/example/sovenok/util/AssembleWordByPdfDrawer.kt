@@ -20,17 +20,20 @@ object AssembleWordByPdfDrawer {
 
     fun generatePreview(config: AssembleWordByConfig, context: Context): List<Bitmap> {
         val pages = mutableListOf<Bitmap>()
-        val words = AssembleWordByData.getWordsForTask(config)
-        var bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-        var canvas = Canvas(bmp)
-        canvas.drawColor(Color.WHITE)
-        drawMainPage(canvas, config, words)
-        pages.add(bmp)
-        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
-            bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
-            canvas = Canvas(bmp)
+        for (s in 0 until config.sheetCount) {
+            val words = AssembleWordByData.getWordsForTask(config, s)
+            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
             canvas.drawColor(Color.WHITE)
-            drawAnswerSheet(canvas, config, words)
+            drawMainPage(canvas, config, words, s, config.sheetCount)
+            pages.add(bmp)
+        }
+        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
+            val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
+            val bmp = Bitmap.createBitmap(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            canvas.drawColor(Color.WHITE)
+            drawAnswerSheet(canvas, config, allWords)
             pages.add(bmp)
         }
         return pages
@@ -38,18 +41,20 @@ object AssembleWordByPdfDrawer {
 
     fun drawDocument(document: PdfDocument, config: AssembleWordByConfig, context: Context) {
         var pageNum = 1
-        val words = AssembleWordByData.getWordsForTask(config)
-        var pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-        var page = document.startPage(pageInfo)
-        page.canvas.drawColor(Color.WHITE)
-        drawMainPage(page.canvas, config, words)
-        document.finishPage(page)
-        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
-            pageNum++
-            pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
-            page = document.startPage(pageInfo)
+        for (s in 0 until config.sheetCount) {
+            val words = AssembleWordByData.getWordsForTask(config, s)
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum++).create()
+            val page = document.startPage(pageInfo)
             page.canvas.drawColor(Color.WHITE)
-            drawAnswerSheet(page.canvas, config, words)
+            drawMainPage(page.canvas, config, words, s, config.sheetCount)
+            document.finishPage(page)
+        }
+        if (config.addAnswerSheet && config.taskType != AssembleByTaskType.CARDS) {
+            val allWords = (0 until config.sheetCount).flatMap { AssembleWordByData.getWordsForTask(config, it) }.distinctBy { it.word }
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageNum).create()
+            val page = document.startPage(pageInfo)
+            page.canvas.drawColor(Color.WHITE)
+            drawAnswerSheet(page.canvas, config, allWords)
             document.finishPage(page)
         }
     }
