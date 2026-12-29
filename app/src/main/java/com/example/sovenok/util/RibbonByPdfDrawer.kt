@@ -153,7 +153,7 @@ object RibbonByPdfDrawer {
             missingSet.addAll(allLetters.shuffled(random).take(countToHide))
         }
 
-        val cellW = 30f; val cellH = 44f; val gap = 3f
+        val cellW = 28f; val cellH = 44f; val gap = 3f
         val colW = cellW + gap; val rowH = cellH + gap
         val vowelStartX = 40f
         val consonantStartX = vowelStartX + 5 * colW + 26f
