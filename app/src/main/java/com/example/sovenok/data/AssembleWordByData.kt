@@ -87,7 +87,7 @@ object AssembleWordByData {
 
     private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'і')
 
-    fun getWordsForTask(config: AssembleWordByConfig): List<WordByItem> {
+    fun getWordsForTask(config: AssembleWordByConfig, sheetIndex: Int = 0): List<WordByItem> {
         var filtered = allWords.filter {
             when (config.difficulty) {
                 AssembleByDifficulty.EASY -> it.difficulty == AssembleByDifficulty.EASY
@@ -96,12 +96,17 @@ object AssembleWordByData {
                 AssembleByDifficulty.SUPER_HARD -> it.difficulty == AssembleByDifficulty.SUPER_HARD
             }
         }
+        if (config.taskType == AssembleByTaskType.CONNECT) {
+            filtered = filtered.filter { it.syllables.size >= 2 }
+        }
         if (config.firstStepVowelsOnly) {
             filtered = filtered.filter { word ->
                 word.word.all { char -> char.lowercaseChar() !in "яёюе" }
             }
         }
         val limit = minOf(config.wordCount, config.maxWordCount())
-        return filtered.shuffled().take(limit)
+        val effectiveSeed = if (config.seed == 0L) 0L else config.seed + sheetIndex
+        return if (effectiveSeed == 0L) filtered.shuffled().take(limit)
+        else filtered.shuffled(Random(effectiveSeed)).take(limit)
     }
 }
