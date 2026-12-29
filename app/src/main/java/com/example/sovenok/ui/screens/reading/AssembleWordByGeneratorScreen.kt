@@ -205,6 +205,26 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
+                        var sheetsExpanded by remember { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(expanded = sheetsExpanded, onExpandedChange = { sheetsExpanded = it }) {
+                            OutlinedTextField(
+                                value = "${LocalizedStrings.get(currentLang, "assemble_sheets")}: ${config.sheetCount}",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text(LocalizedStrings.get(currentLang, "assemble_sheets")) },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sheetsExpanded) },
+                                modifier = Modifier.menuAnchor().width(180.dp)
+                            )
+                            ExposedDropdownMenu(expanded = sheetsExpanded, onDismissRequest = { sheetsExpanded = false }) {
+                                (1..6).toList().forEach { count ->
+                                    DropdownMenuItem(
+                                        text = { Text("$count") },
+                                        onClick = { config = config.copy(sheetCount = count); sheetsExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         var countExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }) {
                             OutlinedTextField(
