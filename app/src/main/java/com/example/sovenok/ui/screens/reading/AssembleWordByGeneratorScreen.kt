@@ -61,8 +61,6 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                         Icon(Icons.Default.Refresh, contentDescription = LocalizedStrings.get(currentLang, "refresh"))
                     }
                     IconButton(onClick = { showInfoSheet = true }) {
-                actions = {
-                    IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
                     }
                     IconButton(onClick = {
