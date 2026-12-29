@@ -12,7 +12,8 @@ data class AssembleWordByConfig(
     val addAnswerSheet: Boolean = true,
     val wordCount: Int = 7,
     val seed: Long = 0L,
-    val sheetCount: Int = 1
+    val sheetCount: Int = 1,
+    val compactAnswers: Boolean = false
 ) {
     fun maxWordCount(): Int = when (taskType) {
         AssembleByTaskType.CONNECT -> 8
