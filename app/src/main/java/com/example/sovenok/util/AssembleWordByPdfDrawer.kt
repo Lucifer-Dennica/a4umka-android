@@ -107,7 +107,7 @@ object AssembleWordByPdfDrawer {
         return result
     }
 
-    private fun drawMainPage(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>) {
+    private fun drawMainPage(canvas: Canvas, config: AssembleWordByConfig, words: List<WordByItem>, sheetIndex: Int = 0, totalSheets: Int = 1) {
         val margin = 40f
         val textColor = Color.parseColor("#33691E")
         val displayWords = if (config.taskType == AssembleByTaskType.PICTURE) fitPictureWords(words) else words
@@ -121,7 +121,7 @@ object AssembleWordByPdfDrawer {
         canvas.drawText("Дата:", margin + 8f, 39f, headerPaint)
         canvas.drawLine(margin + 42f, 38f, margin + 100f, 38f, linePaint)
 
-        val countStr = "Слоў: ${displayWords.size}"
+        val countStr = if (totalSheets > 1) "Ліст ${sheetIndex + 1}/$totalSheets" else "Слоў: ${displayWords.size}"
         val countWidth = headerPaint.measureText(countStr)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipFillPaint)
         canvas.drawRoundRect(RectF(PAGE_WIDTH / 2f - countWidth / 2f - 12f, 25f, PAGE_WIDTH / 2f + countWidth / 2f + 12f, 45f), 5f, 5f, chipBorderPaint)
