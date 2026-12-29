@@ -239,7 +239,6 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))                        
-                        }
                         if (config.taskType != AssembleByTaskType.CARDS) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = config.addAnswerSheet, onCheckedChange = { config = config.copy(addAnswerSheet = it) })
