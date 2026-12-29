@@ -153,7 +153,7 @@ object RibbonByPdfDrawer {
             missingSet.addAll(allLetters.shuffled(random).take(countToHide))
         }
 
-        val cellW = 28f; val cellH = 44f; val gap = 3f
+        val cellW = 30f; val cellH = 44f; val gap = 3f
         val colW = cellW + gap; val rowH = cellH + gap
         val vowelStartX = 40f
         val consonantStartX = vowelStartX + 5 * colW + 26f
@@ -379,12 +379,12 @@ object RibbonByPdfDrawer {
         var y = top + 34f
 
         legendItem(canvas, col1, y, colored, LegendKind.RED, "галосныя", " — А О У Ы Э — пасля цвёрдых,", "Я Ё Ю І Е — пасля мяккіх"); y += lh + 16f
-        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й"); y += lh
+        legendItem(canvas, col1, y, colored, LegendKind.GREEN, "заўсёды мяккія", " — Й ДЗ Ц Ч"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.WHITE, "гука не абазначае", " — Ь"); y += lh
         legendItem(canvas, col1, y, colored, LegendKind.ICON_HEADPHONES, "", "ніжні рад зычных — глухія")
 
         y = top + 34f
-        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Ж Ч Ш Р Ц Ў"); y += lh
+        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Р Ў Д Ж Ш Т"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.BOTH, "цвёрдыя або мяккія", " — астатнія зычныя"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.ICON_BELL, "", "верхні рад зычных — звонкія")
     }
