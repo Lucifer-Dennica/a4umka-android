@@ -342,7 +342,8 @@ object AssembleWordByPdfDrawer {
         canvas.drawText(if (compact) "усе словы на адным лісце" else "словы, якія павінны атрымацца", PAGE_WIDTH / 2f, 105f, subtitlePaint)
 
         val cols = if (compact) 2 else 1
-        val colW = (PAGE_WIDTH - margin * 2) / cols
+        val colGap = 28f
+        val colW = (PAGE_WIDTH - margin * 2 - colGap * (cols - 1)) / cols
         val emojiSize = if (compact) 16f else 22f
         val sylSize = if (compact) 14f else 20f
         val arrowSize = if (compact) 16f else 20f
@@ -370,8 +371,12 @@ object AssembleWordByPdfDrawer {
             val maxWordW = slice.maxOf { wordPaint.measureText(it.word.uppercase()) }
             val arrowW = arrowPaint.measureText("→")
             val totalW = emojiColW + gap + maxSylW + gap + arrowW + gap + maxWordW
-            val colLeft = margin + col * colW
-            val startX = colLeft + (colW - totalW) / 2f
+            val colLeft = margin + col * (colW + colGap)
+            val startX = when {
+                cols == 1 -> colLeft + (colW - totalW) / 2f
+                col == 0 -> colLeft + 8f
+                else -> colLeft + colW - totalW - 8f
+            }
             val emojiX = startX + emojiColW / 2f
             val sylX = startX + emojiColW + gap
             val arrowX = sylX + maxSylW + gap + arrowW / 2f
