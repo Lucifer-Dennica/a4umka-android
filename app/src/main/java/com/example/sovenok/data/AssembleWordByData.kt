@@ -2,97 +2,103 @@ package com.example.sovenok.data
 
 import kotlin.random.Random
 
-data class WordItem(
+data class WordByItem(
     val word: String,
     val syllables: List<String>,
     val emoji: String,
-    val difficulty: AssembleDifficulty
+    val difficulty: AssembleByDifficulty
 )
 
-object AssembleWordData {
+object AssembleWordByData {
     val allWords = listOf(
+        // Лёгкія (2 склады)
+        WordByItem("мама", listOf("ма", "ма"), "👩", AssembleByDifficulty.EASY),
+        WordByItem("тата", listOf("та", "та"), "👨", AssembleByDifficulty.EASY),
+        WordByItem("каша", listOf("ка", "ша"), "🥣", AssembleByDifficulty.EASY),
+        WordByItem("вада", listOf("ва", "да"), "💧", AssembleByDifficulty.EASY),
+        WordByItem("нага", listOf("на", "га"), "🦵", AssembleByDifficulty.EASY),
+        WordByItem("рука", listOf("ру", "ка"), "✋", AssembleByDifficulty.EASY),
+        WordByItem("каза", listOf("ка", "за"), "🐐", AssembleByDifficulty.EASY),
+        WordByItem("луна", listOf("лу", "на"), "🌙", AssembleByDifficulty.EASY),
+        WordByItem("сова", listOf("со", "ва"), "🦉", AssembleByDifficulty.EASY),
+        WordByItem("рыба", listOf("ры", "ба"), "🐟", AssembleByDifficulty.EASY),
+        WordByItem("муха", listOf("му", "ха"), "🪰", AssembleByDifficulty.EASY),
+        WordByItem("жаба", listOf("жа", "ба"), "🐸", AssembleByDifficulty.EASY),
+        WordByItem("ліса", listOf("лі", "са"), "🦊", AssembleByDifficulty.EASY),
+        WordByItem("кава", listOf("ка", "ва"), "☕", AssembleByDifficulty.EASY),
+        WordByItem("вата", listOf("ва", "та"), "☁️", AssembleByDifficulty.EASY),
+        WordByItem("саны", listOf("са", "ны"), "🛷", AssembleByDifficulty.EASY),
+        WordByItem("малы", listOf("ма", "лы"), "👶", AssembleByDifficulty.EASY),
+        WordByItem("дамы", listOf("да", "мы"), "🏠", AssembleByDifficulty.EASY),
+        WordByItem("косы", listOf("ко", "сы"), "💇", AssembleByDifficulty.EASY),
+        WordByItem("поле", listOf("по", "ле"), "🌾", AssembleByDifficulty.EASY),
+        WordByItem("мора", listOf("мо", "ра"), "🌊", AssembleByDifficulty.EASY),
+        WordByItem("восы", listOf("во", "сы"), "🐝", AssembleByDifficulty.EASY),
+        WordByItem("носы", listOf("но", "сы"), "👃", AssembleByDifficulty.EASY),
+        WordByItem("домы", listOf("до", "мы"), "🏘️", AssembleByDifficulty.EASY),
+        WordByItem("горы", listOf("го", "ры"), "⛰️", AssembleByDifficulty.EASY),
+        WordByItem("гусь", listOf("гусь"), "🪿", AssembleByDifficulty.EASY),
+        WordByItem("пеўнік", listOf("пеў", "нік"), "🐓", AssembleByDifficulty.EASY),
+        WordByItem("краб", listOf("краб"), "🦀", AssembleByDifficulty.EASY),
+        WordByItem("жук", listOf("жук"), "🪲", AssembleByDifficulty.EASY),
+        WordByItem("павук", listOf("па", "вук"), "🕷️", AssembleByDifficulty.EASY),
+        WordByItem("пчала", listOf("пча", "ла"), "🐝", AssembleByDifficulty.EASY),
+        WordByItem("мурашка", listOf("му", "раш", "ка"), "🐜", AssembleByDifficulty.EASY),
+        WordByItem("матыль", listOf("ма", "тыль"), "🦋", AssembleByDifficulty.EASY),
+        WordByItem("слімак", listOf("слі", "мак"), "🐌", AssembleByDifficulty.EASY),
         
-        WordItem("лиса", listOf("ли", "са"), "🦊", AssembleDifficulty.EASY),
-        WordItem("коза", listOf("ко", "за"), "🐐", AssembleDifficulty.EASY),
-        WordItem("луна", listOf("лу", "на"), "🌙", AssembleDifficulty.EASY),
-        WordItem("мама", listOf("ма", "ма"), "👩", AssembleDifficulty.EASY),
-        WordItem("рыба", listOf("ры", "ба"), "🐟", AssembleDifficulty.EASY),
-        WordItem("вода", listOf("во", "да"), "💧", AssembleDifficulty.EASY),
-        WordItem("рука", listOf("ру", "ка"), "✋", AssembleDifficulty.EASY),
-        WordItem("нога", listOf("но", "га"), "🦵", AssembleDifficulty.EASY),
-        WordItem("гора", listOf("го", "ра"), "⛰️", AssembleDifficulty.EASY),
-        WordItem("зима", listOf("зи", "ма"), "❄️", AssembleDifficulty.EASY),
-        WordItem("лето", listOf("ле", "то"), "☀️", AssembleDifficulty.EASY),
-        WordItem("мыло", listOf("мы", "ло"), "🧼", AssembleDifficulty.EASY),
-        WordItem("кино", listOf("ки", "но"), "🎬", AssembleDifficulty.EASY),
-        WordItem("небо", listOf("не", "бо"), "☁️", AssembleDifficulty.EASY),
-        WordItem("море", listOf("мо", "ре"), "🌊", AssembleDifficulty.EASY),
-        WordItem("утка", listOf("ут", "ка"), "🦆", AssembleDifficulty.EASY),
-        WordItem("гусь", listOf("гусь"), "🪿", AssembleDifficulty.EASY),
-        WordItem("петух", listOf("пе", "тух"), "🐓", AssembleDifficulty.EASY),
-        WordItem("сова", listOf("со", "ва"), "🦉", AssembleDifficulty.EASY),
-        WordItem("жаба", listOf("жа", "ба"), "🐸", AssembleDifficulty.EASY),
-        WordItem("рыба", listOf("ры", "ба"), "🐟", AssembleDifficulty.EASY),
-        WordItem("краб", listOf("краб"), "🦀", AssembleDifficulty.EASY),
-        WordItem("жук", listOf("жук"), "🪲", AssembleDifficulty.EASY),
-        WordItem("муха", listOf("му", "ха"), "🪰", AssembleDifficulty.EASY),
-        WordItem("пчела", listOf("пче", "ла"), "🐝", AssembleDifficulty.EASY),
-        WordItem("муравей", listOf("му", "ра", "вей"), "🐜", AssembleDifficulty.EASY),
-        WordItem("бабочка", listOf("ба", "боч", "ка"), "🦋", AssembleDifficulty.EASY),
-        WordItem("улитка", listOf("у", "лит", "ка"), "🐌", AssembleDifficulty.EASY),
-        WordItem("паук", listOf("па", "ук"), "🕷️", AssembleDifficulty.EASY),
-        
-        WordItem("машина", listOf("ма", "ши", "на"), "🚗", AssembleDifficulty.MEDIUM),
-        WordItem("собака", listOf("со", "ба", "ка"), "🐶", AssembleDifficulty.MEDIUM),
-        WordItem("корова", listOf("ко", "ро", "ва"), "🐮", AssembleDifficulty.MEDIUM),
-        WordItem("молоко", listOf("мо", "ло", "ко"), "🥛", AssembleDifficulty.MEDIUM),
-        WordItem("ворона", listOf("во", "ро", "на"), "🐦", AssembleDifficulty.MEDIUM),
-        WordItem("береза", listOf("бе", "ре", "за"), "🌳", AssembleDifficulty.MEDIUM),
-        WordItem("карета", listOf("ка", "ре", "та"), "🎠", AssembleDifficulty.MEDIUM),
-        WordItem("бананы", listOf("ба", "на", "ны"), "🍌", AssembleDifficulty.MEDIUM),
-        WordItem("помидор", listOf("по", "ми", "дор"), "🍅", AssembleDifficulty.MEDIUM),
-        WordItem("огурец", listOf("о", "гу", "рец"), "🥒", AssembleDifficulty.MEDIUM),
-        WordItem("телефон", listOf("те", "ле", "фон"), "📱", AssembleDifficulty.MEDIUM),
-        WordItem("черепаха", listOf("че", "ре", "па", "ха"), "🐢", AssembleDifficulty.MEDIUM),
-        WordItem("ящерица", listOf("я", "ще", "ри", "ца"), "🦎", AssembleDifficulty.MEDIUM),
-        WordItem("попугай", listOf("по", "пу", "гай"), "🦜", AssembleDifficulty.MEDIUM),
-        WordItem("павлин", listOf("пав", "лин"), "🦚", AssembleDifficulty.MEDIUM),
-        WordItem("фламинго", listOf("фла", "мин", "го"), "🦩", AssembleDifficulty.MEDIUM),
-        WordItem("жираф", listOf("жи", "раф"), "🦒", AssembleDifficulty.MEDIUM),
-        WordItem("зебра", listOf("зе", "бра"), "🦓", AssembleDifficulty.MEDIUM),
-        WordItem("кенгуру", listOf("кен", "гу", "ру"), "🦘", AssembleDifficulty.MEDIUM),
-        WordItem("панда", listOf("пан", "да"), "🐼", AssembleDifficulty.MEDIUM),
-        WordItem("коала", listOf("ко", "а", "ла"), "🐨", AssembleDifficulty.MEDIUM),
+        // Сярэднія (3 склады)
+        WordByItem("машына", listOf("ма", "шы", "на"), "🚗", AssembleByDifficulty.MEDIUM),
+        WordByItem("сабака", listOf("са", "ба", "ка"), "🐶", AssembleByDifficulty.MEDIUM),
+        WordByItem("карова", listOf("ка", "ро", "ва"), "🐮", AssembleByDifficulty.MEDIUM),
+        WordByItem("малако", listOf("ма", "ла", "ко"), "🥛", AssembleByDifficulty.MEDIUM),
+        WordByItem("варона", listOf("ва", "ро", "на"), "🐦", AssembleByDifficulty.MEDIUM),
+        WordByItem("бяроза", listOf("бя", "ро", "за"), "🌳", AssembleByDifficulty.MEDIUM),
+        WordByItem("карэта", listOf("ка", "рэ", "та"), "🎠", AssembleByDifficulty.MEDIUM),
+        WordByItem("бананы", listOf("ба", "на", "ны"), "🍌", AssembleByDifficulty.MEDIUM),
+        WordByItem("памідор", listOf("па", "мі", "дор"), "🍅", AssembleByDifficulty.MEDIUM),
+        WordByItem("агурок", listOf("а", "гу", "рок"), "🥒", AssembleByDifficulty.MEDIUM),
+        WordByItem("тэлефон", listOf("тэ", "ле", "фон"), "📱", AssembleByDifficulty.MEDIUM),
+        WordByItem("чарапаха", listOf("ча", "ра", "па", "ха"), "🐢", AssembleByDifficulty.MEDIUM),
+        WordByItem("яшчарка", listOf("яш", "чар", "ка"), "🦎", AssembleByDifficulty.MEDIUM),
+        WordByItem("папугай", listOf("па", "пу", "гай"), "🦜", AssembleByDifficulty.MEDIUM),
+        WordByItem("паўлін", listOf("паў", "лін"), "🦚", AssembleByDifficulty.MEDIUM),
+        WordByItem("фламінга", listOf("фла", "мін", "га"), "🦩", AssembleByDifficulty.MEDIUM),
+        WordByItem("жыраф", listOf("жы", "раф"), "🦒", AssembleByDifficulty.MEDIUM),
+        WordByItem("зебра", listOf("зе", "бра"), "🦓", AssembleByDifficulty.MEDIUM),
+        WordByItem("кенгуру", listOf("кен", "гу", "ру"), "🦘", AssembleByDifficulty.MEDIUM),
+        WordByItem("панда", listOf("пан", "да"), "🐼", AssembleByDifficulty.MEDIUM),
+        WordByItem("каала", listOf("ка", "а", "ла"), "🐨", AssembleByDifficulty.MEDIUM),
 
-        WordItem("черепаха", listOf("че", "ре", "па", "ха"), "🐢", AssembleDifficulty.SUPER_HARD),
-        WordItem("кукуруза", listOf("ку", "ку", "ру", "за"), "🌽", AssembleDifficulty.SUPER_HARD),
-        WordItem("гусеница", listOf("гу", "се", "ни", "ца"), "🐛", AssembleDifficulty.SUPER_HARD),
-        WordItem("пирамида", listOf("пи", "ра", "ми", "да"), "🔺", AssembleDifficulty.SUPER_HARD),
-        WordItem("велосипед", listOf("ве", "ло", "си", "пед"), "🚲", AssembleDifficulty.SUPER_HARD),
-        WordItem("мотоцикл", listOf("мо", "то", "цикл"), "🏍️", AssembleDifficulty.SUPER_HARD),
-        WordItem("самолет", listOf("са", "мо", "лет"), "✈️", AssembleDifficulty.SUPER_HARD),
-        WordItem("динозавр", listOf("ди", "но", "завр"), "🦕", AssembleDifficulty.SUPER_HARD),
-        WordItem("крокодил", listOf("кро", "ко", "дил"), "🐊", AssembleDifficulty.SUPER_HARD),
-        WordItem("бегемот", listOf("бе", "ге", "мот"), "🦛", AssembleDifficulty.SUPER_HARD),
-        WordItem("носорог", listOf("но", "со", "рог"), "🦏", AssembleDifficulty.SUPER_HARD),
-        WordItem("верблюд", listOf("вер", "блюд"), "🐪", AssembleDifficulty.SUPER_HARD),
-        WordItem("обезьяна", listOf("о", "безь", "я", "на"), "🐵", AssembleDifficulty.SUPER_HARD)
+        // Суперскладаныя (4 склады)
+        WordByItem("кукуруза", listOf("ку", "ку", "ру", "за"), "🌽", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("гусеніца", listOf("гу", "се", "ні", "ца"), "🐛", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("піраміда", listOf("пі", "ра", "мі", "да"), "🔺", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("веласіпед", listOf("ве", "ла", "сі", "пед"), "🚲", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("матацыкл", listOf("ма", "та", "цыкл"), "🏍️", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("самалёт", listOf("са", "ма", "лёт"), "✈️", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("дыназаўр", listOf("ды", "на", "заўр"), "🦕", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("кракадзіл", listOf("кра", "ка", "дзіл"), "🐊", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("бегемот", listOf("бе", "ге", "мот"), "🦛", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("насарог", listOf("на", "са", "рог"), "🦏", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("вярблюд", listOf("вяр", "блюд"), "🐪", AssembleByDifficulty.SUPER_HARD),
+        WordByItem("абезьяна", listOf("а", "безь", "я", "на"), "🐵", AssembleByDifficulty.SUPER_HARD)
     )
 
-    private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'и')
+    private val firstStepVowels = setOf('а', 'о', 'у', 'ы', 'і')
 
-    fun getWordsForTask(config: AssembleWordConfig): List<WordItem> {
+    fun getWordsForTask(config: AssembleWordByConfig): List<WordByItem> {
         var filtered = allWords.filter {
             when (config.difficulty) {
-                AssembleDifficulty.EASY -> it.difficulty == AssembleDifficulty.EASY
-                AssembleDifficulty.MEDIUM -> it.difficulty == AssembleDifficulty.MEDIUM
-                AssembleDifficulty.HARD -> it.difficulty == AssembleDifficulty.EASY || it.difficulty == AssembleDifficulty.MEDIUM
-                AssembleDifficulty.SUPER_HARD -> it.difficulty == AssembleDifficulty.SUPER_HARD
+                AssembleByDifficulty.EASY -> it.difficulty == AssembleByDifficulty.EASY
+                AssembleByDifficulty.MEDIUM -> it.difficulty == AssembleByDifficulty.MEDIUM
+                AssembleByDifficulty.HARD -> it.difficulty == AssembleByDifficulty.EASY || it.difficulty == AssembleByDifficulty.MEDIUM
+                AssembleByDifficulty.SUPER_HARD -> it.difficulty == AssembleByDifficulty.SUPER_HARD
             }
         }
         if (config.firstStepVowelsOnly) {
             filtered = filtered.filter { word ->
-                word.word.all { char -> char !in "яёюе" }
+                word.word.all { char -> char.lowercaseChar() !in "яёюе" }
             }
         }
         val limit = minOf(config.wordCount, config.maxWordCount())
