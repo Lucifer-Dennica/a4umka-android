@@ -347,7 +347,8 @@ object AssembleWordByPdfDrawer {
         val sylSize = if (compact) 14f else 20f
         val arrowSize = if (compact) 16f else 20f
         val wordSize = if (compact) 18f else 24f
-        val rowHeight = if (compact) 46f else 80f
+        val rowsPerCol = if (compact) ceil(words.size / cols.toFloat()).toInt().coerceAtLeast(1) else words.size
+        val rowHeight = if (compact) minOf(46f, (PAGE_HEIGHT - 170f) / rowsPerCol) else 80f
         val startY = if (compact) 140f else 180f
         val gap = if (compact) 10f else 18f
         val emojiColW = if (compact) 20f else 28f
