@@ -207,7 +207,7 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             var sheetsExpanded by remember { mutableStateOf(false) }
                             ExposedDropdownMenuBox(expanded = sheetsExpanded, onExpandedChange = { sheetsExpanded = it }, modifier = Modifier.weight(1f)) {
                                 OutlinedTextField(
-                                    value = "${LocalizedStrings.get(currentLang, "assemble_sheets")}: ${config.sheetCount}",
+                                    value = "${config.sheetCount}",
                                     onValueChange = {},
                                     readOnly = true,
                                     label = { Text(LocalizedStrings.get(currentLang, "assemble_sheets")) },
@@ -223,7 +223,7 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             var countExpanded by remember { mutableStateOf(false) }
                             ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }, modifier = Modifier.weight(1f)) {
                                 OutlinedTextField(
-                                    value = "${LocalizedStrings.get(currentLang, "assemble_word_count")}: ${config.wordCount}",
+                                    value = "${config.wordCount}",
                                     onValueChange = {},
                                     readOnly = true,
                                     label = { Text(LocalizedStrings.get(currentLang, "assemble_word_count")) },
@@ -238,26 +238,7 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        var countExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }) {
-                            OutlinedTextField(
-                                value = "Слоў: ${config.wordCount}",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(LocalizedStrings.get(currentLang, "assemble_word_count")) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countExpanded) },
-                                modifier = Modifier.menuAnchor().width(180.dp)
-                            )
-                            ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
-                                val maxCount = config.maxWordCount()
-                                (minOf(5, maxCount)..maxCount).toList().forEach { count ->
-                                    DropdownMenuItem(
-                                        text = { Text("$count") },
-                                        onClick = { config = config.copy(wordCount = count); countExpanded = false }
-                                    )
-                                }
-                            }
+                        Spacer(modifier = Modifier.height(8.dp))                        
                         }
                         if (config.taskType != AssembleByTaskType.CARDS) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
