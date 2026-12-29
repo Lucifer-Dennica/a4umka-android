@@ -22,16 +22,16 @@ object RibbonByData {
     )
 
     val topConsonants = listOf(
-        RibbonByLetter("Вв", RibbonByColor.BOTH),
-        RibbonByLetter("Йй", RibbonByColor.GREEN),
         RibbonByLetter("Лл", RibbonByColor.BOTH),
         RibbonByLetter("Мм", RibbonByColor.BOTH),
         RibbonByLetter("Нн", RibbonByColor.BOTH),
         RibbonByLetter("Рр", RibbonByColor.BLUE),
+        RibbonByLetter("Йй", RibbonByColor.GREEN),
         RibbonByLetter("Ўў", RibbonByColor.BLUE),
         RibbonByLetter("Бб", RibbonByColor.BOTH),
+        RibbonByLetter("Вв", RibbonByColor.BOTH),
         RibbonByLetter("Гг", RibbonByColor.BOTH),
-        RibbonByLetter("Дд", RibbonByColor.BOTH),
+        RibbonByLetter("Дд", RibbonByColor.BLUE),
         RibbonByLetter("Дз", RibbonByColor.GREEN),
         RibbonByLetter("Дж", RibbonByColor.BLUE),
         RibbonByLetter("Зз", RibbonByColor.BOTH),
@@ -40,14 +40,14 @@ object RibbonByData {
 
     val bottomConsonants = listOf(
         RibbonByLetter("Пп", RibbonByColor.BOTH),
-        RibbonByLetter("Хх", RibbonByColor.BOTH),
+        RibbonByLetter("Фф", RibbonByColor.BOTH),
+        RibbonByLetter("Кк", RibbonByColor.BOTH),
         RibbonByLetter("Тт", RibbonByColor.BLUE),
-        RibbonByLetter("Цц", RibbonByColor.BOTH),
+        RibbonByLetter("Цц", RibbonByColor.GREEN),
         RibbonByLetter("Чч", RibbonByColor.GREEN),
         RibbonByLetter("Сс", RibbonByColor.BOTH),
         RibbonByLetter("Шш", RibbonByColor.BLUE),
-        RibbonByLetter("Кк", RibbonByColor.BOTH),
-        RibbonByLetter("Фф", RibbonByColor.BOTH)
+        RibbonByLetter("Хх", RibbonByColor.BOTH)
     )
 
     val signs = listOf(
