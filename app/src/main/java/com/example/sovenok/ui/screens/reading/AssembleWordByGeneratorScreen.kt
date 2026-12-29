@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -55,6 +56,11 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = LocalizedStrings.get(currentLang, "back"))
                     }
                 },
+                actions = {
+                    IconButton(onClick = { config = config.copy(seed = System.currentTimeMillis()) }) {
+                        Icon(Icons.Default.Refresh, contentDescription = LocalizedStrings.get(currentLang, "refresh"))
+                    }
+                    IconButton(onClick = { showInfoSheet = true }) {
                 actions = {
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = LocalizedStrings.get(currentLang, "info"))
