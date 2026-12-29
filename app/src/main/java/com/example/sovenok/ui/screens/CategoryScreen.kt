@@ -188,24 +188,43 @@ fun CategoryScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskTile(task: TaskItem, compact: Boolean, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        if (compact) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(task.emoji, fontSize = 22.sp)
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
-        } else {
-            Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                Text(task.emoji, fontSize = 28.sp)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(task.description, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            }
+OutlinedCard(
+    onClick = { onTaskClick(task.id) },
+    modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 120.dp) 
+) {
+    Row(
+        modifier = Modifier.padding(16.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+
+        Text(
+            text = task.emoji,
+            fontSize = 32.sp,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+        
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+
+            Text(
+                text = task.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(
+                text = task.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
