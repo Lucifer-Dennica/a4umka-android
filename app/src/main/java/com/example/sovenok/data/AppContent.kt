@@ -70,6 +70,7 @@ object AppContent {
         TaskItem("diary-by", "Чытацкі дзённік", "Шаблоны для запаўнення пасля прачытання кніг", "📚"),
         TaskItem("booklet-by", "Кніжка-малышка", "Складзі ліст А4 у міні-кніжку на 8 старонак", "📕"),
         TaskItem("syllable_tables-by", "Складовыя табліцы", "Трэнажор для чытання складоў па радках", "🔡")
+        TaskItem("assemble_word-by", "Складзі слова", "Злучы склады, малюнкі і карткі", "🧩")
     )
 
     private val handTasks = listOf(
