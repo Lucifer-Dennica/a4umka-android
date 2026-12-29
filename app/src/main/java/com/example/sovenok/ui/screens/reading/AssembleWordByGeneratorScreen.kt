@@ -203,22 +203,38 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        var sheetsExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = sheetsExpanded, onExpandedChange = { sheetsExpanded = it }) {
-                            OutlinedTextField(
-                                value = "${LocalizedStrings.get(currentLang, "assemble_sheets")}: ${config.sheetCount}",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(LocalizedStrings.get(currentLang, "assemble_sheets")) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sheetsExpanded) },
-                                modifier = Modifier.menuAnchor().width(180.dp)
-                            )
-                            ExposedDropdownMenu(expanded = sheetsExpanded, onDismissRequest = { sheetsExpanded = false }) {
-                                (1..6).toList().forEach { count ->
-                                    DropdownMenuItem(
-                                        text = { Text("$count") },
-                                        onClick = { config = config.copy(sheetCount = count); sheetsExpanded = false }
-                                    )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            var sheetsExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = sheetsExpanded, onExpandedChange = { sheetsExpanded = it }, modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = "${LocalizedStrings.get(currentLang, "assemble_sheets")}: ${config.sheetCount}",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text(LocalizedStrings.get(currentLang, "assemble_sheets")) },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sheetsExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(expanded = sheetsExpanded, onDismissRequest = { sheetsExpanded = false }) {
+                                    (1..6).toList().forEach { count ->
+                                        DropdownMenuItem(text = { Text("$count") }, onClick = { config = config.copy(sheetCount = count); sheetsExpanded = false })
+                                    }
+                                }
+                            }
+                            var countExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }, modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = "${LocalizedStrings.get(currentLang, "assemble_word_count")}: ${config.wordCount}",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text(LocalizedStrings.get(currentLang, "assemble_word_count")) },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
+                                    val maxCount = config.maxWordCount()
+                                    (minOf(5, maxCount)..maxCount).toList().forEach { count ->
+                                        DropdownMenuItem(text = { Text("$count") }, onClick = { config = config.copy(wordCount = count); countExpanded = false })
+                                    }
                                 }
                             }
                         }
@@ -247,6 +263,15 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = config.addAnswerSheet, onCheckedChange = { config = config.copy(addAnswerSheet = it) })
                                 Text(LocalizedStrings.get(currentLang, "assemble_answer_sheet"), fontSize = 14.sp)
+                            }
+                            if (config.addAnswerSheet) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = config.compactAnswers, onCheckedChange = { config = config.copy(compactAnswers = it) })
+                                    Column {
+                                        Text(LocalizedStrings.get(currentLang, "assemble_compact"), fontSize = 14.sp)
+                                        Text(LocalizedStrings.get(currentLang, "assemble_compact_sub"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    }
+                                }
                             }
                         }
                     }
