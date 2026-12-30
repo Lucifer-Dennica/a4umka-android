@@ -313,6 +313,8 @@ object LocalizedStrings {
         "booklet_info_10_4" to "• как читательский отчёт: пересказать прочитанное своей книжкой",
 
         // слоговые таблицы
+        "task_syllable_tables-by_title" to "Слоговые таблицы",
+        "task_syllable_tables-by_desc" to "Тренажёр для чтения слогов по строкам",
         "syllable_table_title" to "Слоговая таблица",
         "syllable_work_type" to "Вид работы",
         "syllable_table" to "Таблица",
