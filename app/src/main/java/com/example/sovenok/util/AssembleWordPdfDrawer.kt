@@ -189,8 +189,9 @@ object AssembleWordPdfDrawer {
         val dotPaint = Paint().apply { color = Color.parseColor("#8B7355"); style = Paint.Style.FILL }
 
         val maxSyllables = words.maxOfOrNull { it.syllables.size } ?: 2
-        val boxW = if (maxSyllables >= 4) 64f else 70f
-        val colGap = if (maxSyllables >= 4) 40f else 60f
+        val colGap = if (maxSyllables >= 4) 30f else 50f
+        val availW = PAGE_WIDTH - 90f - (if (config.emojiHints) 30f else 0f)
+        val boxW = ((availW - (maxSyllables - 1) * colGap) / maxSyllables).coerceIn(40f, 70f)
         val boxH = 45f
 
         val totalWidth = maxSyllables * boxW + (maxSyllables - 1) * colGap
