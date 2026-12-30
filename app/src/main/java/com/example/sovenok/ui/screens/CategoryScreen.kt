@@ -49,7 +49,7 @@ fun CategoryScreen(
     val allTasks = remember(categoryId, uiLang) { AppContent.tasksFor(categoryId, uiLang) }
     LaunchedEffect(categoryId) { LocaleManager.loadSectionLanguage(context, categoryId) }
     val layout by vm.layout.collectAsState()
-    val compact = layout.compactTasks
+    val compact = layout.compactTasks[categoryId] ?: false
     val searchEnabled = layout.searchEnabled
 
     val savedOrder = layout.taskOrder[categoryId] ?: emptyList()
@@ -127,7 +127,7 @@ fun CategoryScreen(
                                 Icon(if (showSearch) Icons.Default.Close else Icons.Default.Search, contentDescription = "Поиск")
                             }
                         }
-                        IconButton(onClick = { vm.toggleCompactTasks() }) {
+                        IconButton(onClick = { vm.toggleCompactTasks(categoryId) }) {
                             Icon(if (compact) Icons.Default.ViewDay else Icons.Default.ViewCompact, contentDescription = "Компактные карточки")
                         }
                         IconButton(onClick = { startEdit() }) { Icon(Icons.Default.Edit, contentDescription = "Редактировать") }
@@ -193,16 +193,16 @@ fun TaskTile(task: TaskItem, compact: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (compact) 80.dp else 120.dp)
+            .heightIn(min = if (compact) 64.dp else 120.dp)
     ) {
         Row(
-            modifier = Modifier.padding(if (compact) 8.dp else 16.dp),
-            verticalAlignment = Alignment.Top
+            modifier = Modifier.padding(if (compact) 10.dp else 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = task.emoji,
-                fontSize = if (compact) 24.sp else 32.sp,
-                modifier = Modifier.padding(end = if (compact) 8.dp else 12.dp)
+                fontSize = if (compact) 28.sp else 32.sp,
+                modifier = Modifier.padding(end = if (compact) 10.dp else 12.dp)
             )
             
             Column(
@@ -211,9 +211,9 @@ fun TaskTile(task: TaskItem, compact: Boolean, onClick: () -> Unit) {
             ) {
                 Text(
                     text = task.title,
-                    style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                    style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = if (compact) 1 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
