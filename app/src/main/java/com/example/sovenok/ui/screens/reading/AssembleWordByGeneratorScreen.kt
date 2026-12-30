@@ -47,8 +47,7 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
 
     val pagerState = rememberPagerState(pageCount = { previewPages.size.coerceAtLeast(1) })
 
-    key(currentLang) {
-        Scaffold(
+    Scaffold(
             topBar = {
                 TopAppBar(
                     title = { Text(LocalizedStrings.get(currentLang, "assemble_title")) },
@@ -121,7 +120,6 @@ fun AssembleWordByGeneratorScreen(onBack: () -> Unit) {
                                         }
                                     )
                                     Text(LocalizedStrings.get(currentLang, "assemble_cards"))
-                                }
                             }
                         }
                     }
