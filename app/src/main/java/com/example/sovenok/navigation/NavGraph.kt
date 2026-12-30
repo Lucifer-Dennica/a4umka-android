@@ -150,7 +150,12 @@ fun NavGraph() {
                 categoryId == "reading-by" && taskId == "diary-by" -> DiaryByGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading-by" && taskId == "booklet-by" -> BookletByGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading-by" && taskId == "syllable_tables-by" -> SyllableTableByGeneratorScreen(onBack = { navController.popBackStack() })
-                categoryId == "reading-by" && taskId == "assemble_word-by" -> AssembleWordByGeneratorScreen(onBack = { navController.popBackStack() })
+                categoryId == "reading-by" && taskId == "assemble_word-by" -> {
+                    val lang by LocaleManager.getSectionUiLanguage("reading-by").collectAsState()
+                    key(lang) {
+                        AssembleWordByGeneratorScreen(onBack = { navController.popBackStack() })
+                    }
+                }
 
                 categoryId == "reading" && taskId == "syllables" -> SyllableGeneratorScreen(onBack = { navController.popBackStack() })
                 categoryId == "reading" && taskId == "comprehension" -> ComprehensionGeneratorScreen(onBack = { navController.popBackStack() })
