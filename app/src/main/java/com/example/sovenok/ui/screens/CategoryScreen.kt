@@ -45,7 +45,7 @@ fun CategoryScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uiLang by LocaleManager.getSectionUiLanguage(categoryId).collectAsState()
-    val be = uiLang == LocaleManager.Language.BE
+    val be = categoryId == "reading-by" && uiLang == LocaleManager.Language.BE
     val allTasks = remember(categoryId, uiLang) { AppContent.tasksFor(categoryId, uiLang) }
     LaunchedEffect(categoryId) { LocaleManager.loadSectionLanguage(context, categoryId) }
     val layout by vm.layout.collectAsState()
