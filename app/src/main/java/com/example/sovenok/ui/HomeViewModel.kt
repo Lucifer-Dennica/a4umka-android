@@ -51,6 +51,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    fun applyCategoryDraft(order: List<String>, hidden: Set<String>) {
+        save(_layout.value.copy(order = order, hidden = hidden))
+    }
+
     fun toggleFavorite(id: String) {
         val cur = _layout.value.favorites
         save(_layout.value.copy(favorites = if (id in cur) cur - id else cur + id))
