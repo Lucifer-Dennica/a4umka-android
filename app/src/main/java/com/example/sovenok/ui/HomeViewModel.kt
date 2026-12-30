@@ -39,7 +39,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         save(_layout.value.copy(order = list))
     }
 
-    fun toggleCompactTasks() = save(_layout.value.copy(compactTasks = !_layout.value.compactTasks))
+    fun toggleCompactTasks(categoryId: String) {
+        val current = _layout.value.compactTasks[categoryId] ?: false
+        save(_layout.value.copy(compactTasks = _layout.value.compactTasks + (categoryId to !current)))
+    }
     fun toggleSearchEnabled() = save(_layout.value.copy(searchEnabled = !_layout.value.searchEnabled))
 
     fun applyTaskDraft(categoryId: String, order: List<String>, hidden: Set<String>) {
