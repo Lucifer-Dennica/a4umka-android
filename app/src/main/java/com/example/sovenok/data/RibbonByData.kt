@@ -32,7 +32,7 @@ object RibbonByData {
         RibbonByLetter("Вв", RibbonByColor.BOTH),
         RibbonByLetter("Гг", RibbonByColor.BOTH),
         RibbonByLetter("Дд", RibbonByColor.BLUE),
-        RibbonByLetter("Дз", RibbonByColor.GREEN),
+        RibbonByLetter("Дз", RibbonByColor.BOTH),
         RibbonByLetter("Дж", RibbonByColor.BLUE),
         RibbonByLetter("Зз", RibbonByColor.BOTH),
         RibbonByLetter("Жж", RibbonByColor.BLUE)
@@ -41,13 +41,13 @@ object RibbonByData {
     val bottomConsonants = listOf(
         RibbonByLetter("Пп", RibbonByColor.BOTH),
         RibbonByLetter("Фф", RibbonByColor.BOTH),
-        RibbonByLetter("Кк", RibbonByColor.BOTH),
+        RibbonByLetter("Хх", RibbonByColor.BOTH),
         RibbonByLetter("Тт", RibbonByColor.BLUE),
-        RibbonByLetter("Цц", RibbonByColor.GREEN),
-        RibbonByLetter("Чч", RibbonByColor.GREEN),
+        RibbonByLetter("Цц", RibbonByColor.BLUE),
+        RibbonByLetter("Чч", RibbonByColor.BLUE),
         RibbonByLetter("Сс", RibbonByColor.BOTH),
         RibbonByLetter("Шш", RibbonByColor.BLUE),
-        RibbonByLetter("Хх", RibbonByColor.BOTH)
+        RibbonByLetter("Кк", RibbonByColor.BOTH)
     )
 
     val signs = listOf(
