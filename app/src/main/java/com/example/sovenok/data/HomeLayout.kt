@@ -9,7 +9,7 @@ data class HomeLayout(
     val iconStyle: IconStyle,
     val taskOrder: Map<String, List<String>> = emptyMap(),
     val hiddenTasks: Map<String, Set<String>> = emptyMap(),
-    val compactTasks: Boolean = false,
+    val compactTasks: Map<String, Boolean> = emptyMap(),
     val searchEnabled: Boolean = true
 ) {
     companion object {
