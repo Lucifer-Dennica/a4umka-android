@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -55,6 +56,9 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { config = config.copy(seed = System.currentTimeMillis()) }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    }
                     IconButton(onClick = { showInfoSheet = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Справка")
                     }
@@ -200,40 +204,60 @@ fun AssembleWordGeneratorScreen(onBack: () -> Unit) {
                                 Text("Эмодзи-подсказки", fontSize = 14.sp)
                             }
                         }
-                        // Количество слов — dropdown от 5 до 10
                         Spacer(modifier = Modifier.height(8.dp))
-                        var countExpanded by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }) {
-                            OutlinedTextField(
-                                value = "Слов: ${config.wordCount}",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Количество слов") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countExpanded) },
-                                modifier = Modifier.menuAnchor().width(180.dp)
-                            )
-                            ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
-                                val maxCount = config.maxWordCount()
-                                (minOf(5, maxCount)..maxCount).toList().forEach { count ->
-                                    DropdownMenuItem(
-                                        text = { Text("$count") },
-                                        onClick = { config = config.copy(wordCount = count); countExpanded = false }
-                                    )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            var sheetsExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = sheetsExpanded, onExpandedChange = { sheetsExpanded = it }, modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = "${config.sheetCount}",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Листов") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sheetsExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(expanded = sheetsExpanded, onDismissRequest = { sheetsExpanded = false }) {
+                                    (1..6).toList().forEach { count ->
+                                        DropdownMenuItem(text = { Text("$count") }, onClick = { config = config.copy(sheetCount = count); sheetsExpanded = false })
+                                    }
+                                }
+                            }
+                            var countExpanded by remember { mutableStateOf(false) }
+                            ExposedDropdownMenuBox(expanded = countExpanded, onExpandedChange = { countExpanded = it }, modifier = Modifier.weight(1f)) {
+                                OutlinedTextField(
+                                    value = "${config.wordCount}",
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Слов") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countExpanded) },
+                                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                                )
+                                ExposedDropdownMenu(expanded = countExpanded, onDismissRequest = { countExpanded = false }) {
+                                    val maxCount = config.maxWordCount()
+                                    (minOf(5, maxCount)..maxCount).toList().forEach { count ->
+                                        DropdownMenuItem(text = { Text("$count") }, onClick = { config = config.copy(wordCount = count); countExpanded = false })
+                                    }
                                 }
                             }
                         }
-                        // Лист с ответами — только не для карточек (там ответы уже внизу)
+                        Spacer(modifier = Modifier.height(8.dp))                        
                         if (config.taskType != AssembleTaskType.CARDS) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = config.addAnswerSheet, onCheckedChange = { config = config.copy(addAnswerSheet = it) })
                                 Text("Добавить лист с ответами", fontSize = 14.sp)
                             }
+                            if (config.addAnswerSheet) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = config.compactAnswers, onCheckedChange = { config = config.copy(compactAnswers = it) })
+                                    Column {
+                                        Text("Экономия листов", fontSize = 14.sp)
+                                        Text("Все ответы на одном листе в 2 колонки", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    }
+                                }
+                            }
                         }
-                    }
-                }
             }
 
-            // ПРЕДПРОСМОТР
             item {
                 Text("Предпросмотр листа A4 (4K):", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 if (previewPages.size > 1) {
