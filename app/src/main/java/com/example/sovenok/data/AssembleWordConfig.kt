@@ -10,7 +10,10 @@ data class AssembleWordConfig(
     val firstStepVowelsOnly: Boolean = false,
     val emojiHints: Boolean = false,
     val addAnswerSheet: Boolean = true,
-    val wordCount: Int = 7
+    val wordCount: Int = 7,
+    val seed: Long = 0L,
+    val sheetCount: Int = 1,
+    val compactAnswers: Boolean = false
 ) {
     fun maxWordCount(): Int = when (taskType) {
         AssembleTaskType.CONNECT -> 8
