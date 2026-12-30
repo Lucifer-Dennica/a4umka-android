@@ -384,7 +384,7 @@ object RibbonByPdfDrawer {
         legendItem(canvas, col1, y, colored, LegendKind.ICON_HEADPHONES, "", "ніжні рад зычных — глухія")
 
         y = top + 34f
-        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Р Ў Д Ж Ш Т"); y += lh
+        legendItem(canvas, col2, y, colored, LegendKind.BLUE, "заўсёды цвёрдыя", " — Р Ў Д ДЖ Ж Т Ц Ч Ш"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.BOTH, "цвёрдыя або мяккія", " — астатнія зычныя"); y += lh
         legendItem(canvas, col2, y, colored, LegendKind.ICON_BELL, "", "верхні рад зычных — звонкія")
     }
@@ -454,10 +454,10 @@ object RibbonByPdfDrawer {
     )
 
     private fun getBoardPages(): List<BoardPage> {
-        val sonorants = RibbonByData.topConsonants.subList(0, 6)
-        val pairedVoiced = RibbonByData.topConsonants.subList(6, 14)
-        val pairedVoiceless = RibbonByData.bottomConsonants.subList(0, 8)
-        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(8, 9)
+        val sonorants = RibbonByData.topConsonants.subList(0, 6)        
+        val pairedVoiced = RibbonByData.topConsonants.subList(6, 14)     
+        val pairedVoiceless = RibbonByData.bottomConsonants.subList(0, 8) 
+        val unpairedVoiceless = RibbonByData.bottomConsonants.subList(8, 9) 
         val signsVertical = RibbonByData.signs.map { listOf(it) }
 
         return listOf(
