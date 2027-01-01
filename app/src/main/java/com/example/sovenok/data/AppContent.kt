@@ -16,7 +16,7 @@ data class TaskItem(
 object AppContent {
     fun getCategories(lang: LocaleManager.Language): List<Category> = listOf(
         Category("reading", if (lang == LocaleManager.Language.RU) "Чтение (Русский язык)" else "Чытанне (Руская мова)", Icons.Default.MenuBook, isReady = true),
-        Category("reading-by", if (lang == LocaleManager.Language.RU) "Чтение (Белорусский язык)" else "Чытанне (Беларуская мова)", Icons.Default.MenuBook, isReady = true),
+        Category("reading-by", if (lang == LocaleManager.Language.RU) "Чтение (Белорусский язык)" else "Чытанне (Беларуская мова)", Icons.Default.MenuBook, isReady = false),
         Category("hand", "Рука и моторика", Icons.Default.Edit, isReady = false),
         Category("logic", "Логика и внимание", Icons.Default.Extension, isReady = false),
         Category("math", "Математика", Icons.Default.Calculate, isReady = false),
