@@ -48,5 +48,5 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.4")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("io.coil-kt:coil-compose:2.5.0")
-    implementation("com.yandex.android:mobileads:7.11.0")
+    implementation("com.yandex.android:mobileads:8.8.1")
 }
