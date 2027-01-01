@@ -4,7 +4,7 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        maven("https://maven.yandex.ru/")
+        maven("https://ads.maven.yandex.net/")
     }
 }
 dependencyResolutionManagement {
@@ -12,7 +12,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://maven.yandex.ru/")
+        maven("https://ads.maven.yandex.net/")
     }
 }
 
