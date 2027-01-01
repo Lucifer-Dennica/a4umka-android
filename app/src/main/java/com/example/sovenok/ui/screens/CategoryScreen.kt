@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sovenok.data.*
 import com.example.sovenok.ui.HomeViewModel
+import com.example.sovenok.ui.components.YandexBannerAd
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -163,7 +164,7 @@ fun CategoryScreen(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(16.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -182,6 +183,7 @@ fun CategoryScreen(
                     }
                 }
             }
+            YandexBannerAd(adUnitId = "demo-banner-yandex")
         }
     }
 }
