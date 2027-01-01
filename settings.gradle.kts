@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "A4Umka"
+rootProject.name = "Sovenok"
 include(":app")
