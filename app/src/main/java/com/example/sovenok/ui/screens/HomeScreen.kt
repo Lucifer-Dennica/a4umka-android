@@ -24,6 +24,7 @@ import com.example.sovenok.data.Category
 import com.example.sovenok.data.IconStyle
 import com.example.sovenok.data.LocaleManager
 import com.example.sovenok.ui.HomeViewModel
+import com.example.sovenok.ui.components.YandexBannerAd
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,7 +110,7 @@ fun HomeScreen(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(16.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -134,6 +135,7 @@ fun HomeScreen(
                     }
                 }
             }
+            YandexBannerAd(adUnitId = "demo-banner-yandex")
         }
     }
 }
