@@ -29,9 +29,9 @@ object HomePrefs {
         val style = if (p[KEY_STYLE] == "compact") IconStyle.COMPACT else IconStyle.NORMAL
         val taskOrder = decodeMap(p[KEY_TASK_ORDER] ?: "")
         val hiddenTasks = decodeMap(p[KEY_HIDDEN_TASKS] ?: "").mapValues { it.value.toSet() }
-        val compact = p[KEY_COMPACT_TASKS] == "1"
+        val compactMap = decodeBoolMap(p[KEY_COMPACT_TASKS] ?: "")
         val search = p[KEY_SEARCH] != "0"
-        HomeLayout(order, hidden, favorites, style, taskOrder, hiddenTasks, compact, search)
+        HomeLayout(order, hidden, favorites, style, taskOrder, hiddenTasks, compactMap, search)
     }
 
     suspend fun write(context: Context, l: HomeLayout) {
@@ -42,7 +42,7 @@ object HomePrefs {
             p[KEY_STYLE] = if (l.iconStyle == IconStyle.COMPACT) "compact" else "normal"
             p[KEY_TASK_ORDER] = encodeMap(l.taskOrder)
             p[KEY_HIDDEN_TASKS] = encodeMap(l.hiddenTasks.mapValues { it.value.toList() })
-            p[KEY_COMPACT_TASKS] = if (l.compactTasks) "1" else "0"
+            p[KEY_COMPACT_TASKS] = encodeBoolMap(l.compactTasks)
             p[KEY_SEARCH] = if (l.searchEnabled) "1" else "0"
         }
     }
@@ -56,6 +56,18 @@ object HomePrefs {
             val idx = part.indexOf(':')
             if (idx < 0) null
             else part.substring(0, idx) to part.substring(idx + 1).split(",").filter { it.isNotBlank() }
+        }.toMap()
+    }
+
+    private fun encodeBoolMap(map: Map<String, Boolean>): String =
+        map.entries.joinToString(";") { (k, v) -> "$k:${if (v) "1" else "0"}" }
+
+    private fun decodeBoolMap(s: String): Map<String, Boolean> {
+        if (s.isBlank()) return emptyMap()
+        return s.split(";").mapNotNull { part ->
+            val idx = part.indexOf(':')
+            if (idx < 0) null
+            else part.substring(0, idx) to (part.substring(idx + 1) == "1")
         }.toMap()
     }
 }
