@@ -20,16 +20,23 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystoreBase64 = System.getenv("KEYSTORE_BASE64")
-            if (!keystoreBase64.isNullOrBlank()) {
-                val decoded = Base64.getDecoder().decode(keystoreBase64)
-                val tempFile = File.createTempFile("keystore", ".jks")
-                tempFile.deleteOnExit()
-                tempFile.writeBytes(decoded)
-                storeFile = tempFile
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+            try {
+                val keystoreBase64 = System.getenv("KEYSTORE_BASE64")
+                if (!keystoreBase64.isNullOrBlank()) {
+                    val decoded = Base64.getDecoder().decode(keystoreBase64.trim())
+                    val tempFile = File.createTempFile("keystore", ".jks")
+                    tempFile.deleteOnExit()
+                    tempFile.writeBytes(decoded)
+                    storeFile = tempFile
+                    storePassword = System.getenv("KEYSTORE_PASSWORD")
+                    keyAlias = System.getenv("KEY_ALIAS")
+                    keyPassword = System.getenv("KEY_PASSWORD")
+                    println("Release keystore loaded OK, alias=$keyAlias")
+                } else {
+                    println("KEYSTORE_BASE64 not set — release will be unsigned")
+                }
+            } catch (e: Exception) {
+                println("Keystore decode failed: ${e.message}")
             }
         }
     }
