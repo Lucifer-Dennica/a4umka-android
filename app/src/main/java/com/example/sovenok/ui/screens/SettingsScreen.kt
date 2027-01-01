@@ -107,16 +107,6 @@ fun SettingsScreen(
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Компактные карточки заданий", style = MaterialTheme.typography.bodyLarge)
-                    Text("Внутри разделов показывать только название", style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked = layout.compactTasks, onCheckedChange = { vm.toggleCompactTasks() })
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
                     Text("Строка поиска в разделах", style = MaterialTheme.typography.bodyLarge)
                     Text("Показывать поле поиска по названию задания", style = MaterialTheme.typography.bodySmall)
                 }
